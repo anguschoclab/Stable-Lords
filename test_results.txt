@@ -52339,3 +52339,26 @@ Failed to background archive bout tf_t_iron_26_97c560ba-52c0-4df7-aa1c-05daa8e1a
    × boutProcessor - generatePairings > should generate pairings for player and rival 3ms
      → Cannot convert undefined or null to object
    ✓ boutProcessor - resolveBout > should update records after a bout 6ms
+stdout | src/scripts/simulation.test.ts > Headless Simulation Harness > runs a 52-week simulation deterministically
+
+[Sim] Starting 52-week simulation with seed: 12345
+
+[Sim] Monthly Pulse Report:
+Week | Gold | Roster | Dead | Rivals | Avg Rival Gold
+---- | ---- | ------ | ---- | ------ | --------------
+5    | -1420 | 4      | 0    | 45     | 173
+9    | -3340 | 4      | 0    | 45     | 2000
+13   | -3820 | 3      | 11   | 45     | 10750
+17   | -3880 | 3      | 11   | 45     | 7826
+21   | -5320 | 3      | 11   | 45     | 5302
+25   | -6760 | 3      | 11   | 45     | 2778
+29   | -3210 | 2      | 20   | 45     | 4664
+33   | -4250 | 2      | 20   | 45     | 3020
+37   | -5290 | 2      | 20   | 45     | 1376
+41   | -5610 | 2      | 31   | 45     | 162
+45   | -6650 | 2      | 31   | 45     | 2000
+49   | -7690 | 2      | 31   | 45     | 1148
+53   | -3920 | 2      | 38   | 45     | 8328
+
+[Sim] Determinism verified: Run 1 and Run 2 are identical.
+

@@ -1,56 +1,54 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-const electron_1 = require("electron");
+import { contextBridge, ipcRenderer } from 'electron';
 // Expose protected methods that allow the renderer process to use
 // the ipcRenderer without exposing the entire object
-electron_1.contextBridge.exposeInMainWorld('electronAPI', {
+contextBridge.exposeInMainWorld('electronAPI', {
     // File system operations
-    saveGame: (slotId, state) => electron_1.ipcRenderer.invoke('save-game', slotId, state),
-    loadGame: (slotId) => electron_1.ipcRenderer.invoke('load-game', slotId),
-    listSaves: () => electron_1.ipcRenderer.invoke('list-saves'),
-    deleteSave: (slotId) => electron_1.ipcRenderer.invoke('delete-save', slotId),
+    saveGame: (slotId, state) => ipcRenderer.invoke('save-game', slotId, state),
+    loadGame: (slotId) => ipcRenderer.invoke('load-game', slotId),
+    listSaves: () => ipcRenderer.invoke('list-saves'),
+    deleteSave: (slotId) => ipcRenderer.invoke('delete-save', slotId),
     // Archive operations
-    archiveBoutLog: (year, season, boutId, logData) => electron_1.ipcRenderer.invoke('archive-bout-log', year, season, boutId, logData),
-    retrieveBoutLog: (year, season, boutId) => electron_1.ipcRenderer.invoke('retrieve-bout-log', year, season, boutId),
-    archiveGazette: (season, week, markdown) => electron_1.ipcRenderer.invoke('archive-gazette', season, week, markdown),
-    retrieveGazette: (season, week) => electron_1.ipcRenderer.invoke('retrieve-gazette', season, week),
+    archiveBoutLog: (year, season, boutId, logData) => ipcRenderer.invoke('archive-bout-log', year, season, boutId, logData),
+    retrieveBoutLog: (year, season, boutId) => ipcRenderer.invoke('retrieve-bout-log', year, season, boutId),
+    archiveGazette: (season, week, markdown) => ipcRenderer.invoke('archive-gazette', season, week, markdown),
+    retrieveGazette: (season, week) => ipcRenderer.invoke('retrieve-gazette', season, week),
     // Store operations (electron-store)
-    storeGet: (key) => electron_1.ipcRenderer.invoke('store-get', key),
-    storeSet: (key, value) => electron_1.ipcRenderer.invoke('store-set', key, value),
-    storeDelete: (key) => electron_1.ipcRenderer.invoke('store-delete', key),
+    storeGet: (key) => ipcRenderer.invoke('store-get', key),
+    storeSet: (key, value) => ipcRenderer.invoke('store-set', key, value),
+    storeDelete: (key) => ipcRenderer.invoke('store-delete', key),
     // App info
-    getAppInfo: () => electron_1.ipcRenderer.invoke('get-app-info'),
+    getAppInfo: () => ipcRenderer.invoke('get-app-info'),
     // Notifications
-    showNotification: (options) => electron_1.ipcRenderer.invoke('show-notification', options),
+    showNotification: (options) => ipcRenderer.invoke('show-notification', options),
     // Menu event listeners
     onMenuNewGame: (callback) => {
         const handler = () => callback();
-        electron_1.ipcRenderer.on('menu-new-game', handler);
-        return () => electron_1.ipcRenderer.removeListener('menu-new-game', handler);
+        ipcRenderer.on('menu-new-game', handler);
+        return () => ipcRenderer.removeListener('menu-new-game', handler);
     },
     onMenuSaveGame: (callback) => {
         const handler = () => callback();
-        electron_1.ipcRenderer.on('menu-save-game', handler);
-        return () => electron_1.ipcRenderer.removeListener('menu-save-game', handler);
+        ipcRenderer.on('menu-save-game', handler);
+        return () => ipcRenderer.removeListener('menu-save-game', handler);
     },
     onMenuLoadGame: (callback) => {
         const handler = () => callback();
-        electron_1.ipcRenderer.on('menu-load-game', handler);
-        return () => electron_1.ipcRenderer.removeListener('menu-load-game', handler);
+        ipcRenderer.on('menu-load-game', handler);
+        return () => ipcRenderer.removeListener('menu-load-game', handler);
     },
     onMenuExportSave: (callback) => {
         const handler = (_event, filePath) => callback(filePath);
-        electron_1.ipcRenderer.on('menu-export-save', handler);
-        return () => electron_1.ipcRenderer.removeListener('menu-export-save', handler);
+        ipcRenderer.on('menu-export-save', handler);
+        return () => ipcRenderer.removeListener('menu-export-save', handler);
     },
     onMenuImportSave: (callback) => {
         const handler = (_event, filePath) => callback(filePath);
-        electron_1.ipcRenderer.on('menu-import-save', handler);
-        return () => electron_1.ipcRenderer.removeListener('menu-import-save', handler);
+        ipcRenderer.on('menu-import-save', handler);
+        return () => ipcRenderer.removeListener('menu-import-save', handler);
     },
     onMenuAbout: (callback) => {
         const handler = () => callback();
-        electron_1.ipcRenderer.on('menu-about', handler);
-        return () => electron_1.ipcRenderer.removeListener('menu-about', handler);
+        ipcRenderer.on('menu-about', handler);
+        return () => ipcRenderer.removeListener('menu-about', handler);
     },
 });

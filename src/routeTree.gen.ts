@@ -36,6 +36,7 @@ import { Route as StableFinanceRouteImport } from './routes/stable/finance'
 import { Route as StableEquipmentRouteImport } from './routes/stable/equipment'
 import { Route as StableContractsRouteImport } from './routes/stable/contracts'
 import { Route as StableIdRouteImport } from './routes/stable/$id'
+import { Route as OpsPromotersRouteImport } from './routes/ops/promoters'
 import { Route as OpsPersonnelRouteImport } from './routes/ops/personnel'
 import { Route as OpsOffseasonRouteImport } from './routes/ops/offseason'
 import { Route as OpsFinanceRouteImport } from './routes/ops/finance'
@@ -180,6 +181,11 @@ const StableIdRoute = StableIdRouteImport.update({
   path: '/stable/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OpsPromotersRoute = OpsPromotersRouteImport.update({
+  id: '/ops/promoters',
+  path: '/ops/promoters',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OpsPersonnelRoute = OpsPersonnelRouteImport.update({
   id: '/ops/personnel',
   path: '/ops/personnel',
@@ -255,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/ops/finance': typeof OpsFinanceRoute
   '/ops/offseason': typeof OpsOffseasonRoute
   '/ops/personnel': typeof OpsPersonnelRoute
+  '/ops/promoters': typeof OpsPromotersRoute
   '/stable/$id': typeof StableIdRoute
   '/stable/contracts': typeof StableContractsRoute
   '/stable/equipment': typeof StableEquipmentRoute
@@ -295,6 +302,7 @@ export interface FileRoutesByTo {
   '/ops/finance': typeof OpsFinanceRoute
   '/ops/offseason': typeof OpsOffseasonRoute
   '/ops/personnel': typeof OpsPersonnelRoute
+  '/ops/promoters': typeof OpsPromotersRoute
   '/stable/$id': typeof StableIdRoute
   '/stable/contracts': typeof StableContractsRoute
   '/stable/equipment': typeof StableEquipmentRoute
@@ -333,6 +341,7 @@ export interface FileRoutesById {
   '/ops/finance': typeof OpsFinanceRoute
   '/ops/offseason': typeof OpsOffseasonRoute
   '/ops/personnel': typeof OpsPersonnelRoute
+  '/ops/promoters': typeof OpsPromotersRoute
   '/stable/$id': typeof StableIdRoute
   '/stable/contracts': typeof StableContractsRoute
   '/stable/equipment': typeof StableEquipmentRoute
@@ -375,6 +384,7 @@ export interface FileRouteTypes {
     | '/ops/finance'
     | '/ops/offseason'
     | '/ops/personnel'
+    | '/ops/promoters'
     | '/stable/$id'
     | '/stable/contracts'
     | '/stable/equipment'
@@ -415,6 +425,7 @@ export interface FileRouteTypes {
     | '/ops/finance'
     | '/ops/offseason'
     | '/ops/personnel'
+    | '/ops/promoters'
     | '/stable/$id'
     | '/stable/contracts'
     | '/stable/equipment'
@@ -452,6 +463,7 @@ export interface FileRouteTypes {
     | '/ops/finance'
     | '/ops/offseason'
     | '/ops/personnel'
+    | '/ops/promoters'
     | '/stable/$id'
     | '/stable/contracts'
     | '/stable/equipment'
@@ -493,6 +505,7 @@ export interface RootRouteChildren {
   OpsFinanceRoute: typeof OpsFinanceRoute
   OpsOffseasonRoute: typeof OpsOffseasonRoute
   OpsPersonnelRoute: typeof OpsPersonnelRoute
+  OpsPromotersRoute: typeof OpsPromotersRoute
   StableIdRoute: typeof StableIdRoute
   StableContractsRoute: typeof StableContractsRoute
   StableEquipmentRoute: typeof StableEquipmentRoute
@@ -706,6 +719,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StableIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ops/promoters': {
+      id: '/ops/promoters'
+      path: '/ops/promoters'
+      fullPath: '/ops/promoters'
+      preLoaderRoute: typeof OpsPromotersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ops/personnel': {
       id: '/ops/personnel'
       path: '/ops/personnel'
@@ -805,6 +825,7 @@ const rootRouteChildren: RootRouteChildren = {
   OpsFinanceRoute: OpsFinanceRoute,
   OpsOffseasonRoute: OpsOffseasonRoute,
   OpsPersonnelRoute: OpsPersonnelRoute,
+  OpsPromotersRoute: OpsPromotersRoute,
   StableIdRoute: StableIdRoute,
   StableContractsRoute: StableContractsRoute,
   StableEquipmentRoute: StableEquipmentRoute,

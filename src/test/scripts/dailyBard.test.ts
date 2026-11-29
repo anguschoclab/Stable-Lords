@@ -250,6 +250,13 @@ describe('commit_to_archive', () => {
       /strikes\.nope\.deep/
     );
   });
+
+  // megaplan V33 W2: a dry run must never persist MOCK output — not to the
+  // domain files, not even the report (the workflow would commit both).
+  it('writes nothing when dryRun is true, even with fresh templates', async () => {
+    await commit_to_archive({ 'strikes.slash': ['brand new %A line'] }, true);
+    expect(writeFileMock).not.toHaveBeenCalled();
+  });
 });
 
 describe('isStringArray', () => {

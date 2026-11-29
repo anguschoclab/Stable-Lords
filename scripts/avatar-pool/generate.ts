@@ -18,6 +18,7 @@ import path from 'node:path';
 
 import { planPortraitSpecs, type PortraitSpec } from './planMatrix';
 import { logger } from '@/utils/logger';
+import { cryptoRandom } from '@/utils/cryptoRandom';
 
 const DIR = import.meta.dirname;
 const LEDGER_PATH = path.join(DIR, 'spec-ledger.json');
@@ -76,7 +77,7 @@ async function generateOne(key: string, spec: PortraitSpec): Promise<Buffer> {
     });
     if (res.status === 429 || res.status >= 500) {
       // Paid-tier RPM limits need real backoff, not the free-tier 1-8s ladder.
-      const backoff = Math.min(90_000, 5000 * 2 ** attempt) + Math.floor(Math.random() * 1000);
+      const backoff = Math.min(90_000, 5000 * 2 ** attempt) + Math.floor(cryptoRandom() * 1000);
       logger.warn(`${spec.id}: HTTP ${res.status} — retry in ${backoff}ms`);
       await new Promise((r) => setTimeout(r, backoff));
       continue;
@@ -115,7 +116,9 @@ async function main(): Promise<void> {
       const png = await generateOne(key, spec);
       writeFileSync(path.join(RAW_DIR, `${spec.id}.png`), png);
     } catch (err) {
-      logger.error(`${spec.id}: ${err instanceof Error ? err.message : err} — skipped, rerun resumes`);
+      logger.error(
+        `${spec.id}: ${err instanceof Error ? err.message : err} — skipped, rerun resumes`
+      );
       failed.push(spec.id);
     }
     if (++done % 25 === 0) logger.log(`  ${done}/${pending.length}`);

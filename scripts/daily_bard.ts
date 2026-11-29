@@ -294,7 +294,10 @@ export async function validate_with_retry(
 /**
  * Atomic merge and write to the archive.
  */
-export async function commit_to_archive(newTemplatesMap: Record<string, string[]>) {
+export async function commit_to_archive(
+  newTemplatesMap: Record<string, string[]>,
+  dryRun: boolean = DRY_RUN
+) {
   const rawData = await readMergedNarrative();
   const data: ValidatedJSON = JSON.parse(JSON.stringify(rawData));
 
@@ -316,6 +319,10 @@ export async function commit_to_archive(newTemplatesMap: Record<string, string[]
   }
 
   if (addedCount > 0) {
+    if (dryRun) {
+      logger.log(`[DRY_RUN] Would commit ${addedCount} new templates — skipping writes.`);
+      return;
+    }
     await writeSplitNarrative(data);
     await fs.writeFile(REPORT_FILE, report, 'utf-8');
     logger.log(`Successfully added ${addedCount} new templates.`);
@@ -424,10 +431,12 @@ async function main() {
   await commit_to_archive(newTemplatesMap);
 
   // 4. Final Full-Sweep Cleanup (ensures even static/legacy duplicates are purged)
-  const freshRaw = await readMergedNarrative();
-  const freshData = JSON.parse(JSON.stringify(freshRaw));
-  deduplicate_full_archive(freshData);
-  await writeSplitNarrative(freshData);
+  if (!DRY_RUN) {
+    const freshRaw = await readMergedNarrative();
+    const freshData = JSON.parse(JSON.stringify(freshRaw));
+    deduplicate_full_archive(freshData);
+    await writeSplitNarrative(freshData);
+  }
 
   logger.log('✅ Bardic duties complete.');
 }

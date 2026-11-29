@@ -27,6 +27,19 @@ const SKILL_DIRS = ['.claude/skills', '.devin/skills', '.agents/skills'];
 // Prefixes that count as repo paths when they appear in skill docs.
 const PATH_RE = /(?<![\w./-])(src|scripts|docs|e2e|test|public|\.github)\/[A-Za-z0-9_./{}*+\\-]+/g;
 const TRAILING = /[.,;:)\]`'"]+$/;
+
+/**
+ * Directories of generated script output. Skill docs legitimately point at
+ * these — "run X, report lands here" — but the files are gitignored, so a
+ * clean CI checkout has none of them. They resolve by convention, not by
+ * existence on disk.
+ */
+export const GENERATED_PREFIXES = ['scripts/out'];
+
+export function isGeneratedPath(p) {
+  return GENERATED_PREFIXES.some((pre) => p === pre || p.startsWith(`${pre}/`));
+}
+
 const PROBED_SUFFIXES = [
   '',
   '.ts',
@@ -103,7 +116,8 @@ function extractPaths(text) {
   return [...found].sort();
 }
 
-function resolvePath(p, fileIndex) {
+export function resolvePath(p, fileIndex) {
+  if (isGeneratedPath(p)) return p;
   if (p.includes('*')) {
     for (const expanded of expandBraces(p)) {
       const re = globToRe(expanded);
@@ -118,32 +132,36 @@ function resolvePath(p, fileIndex) {
   return null;
 }
 
-const fileIndex = repoFileIndex();
-const report = { skills: [], missing: [] };
+const isMain = import.meta.url === pathToFileURL(process.argv[1] ?? '').href;
 
-for (const file of skillFiles()) {
-  const skill = path.basename(path.dirname(file));
-  const refs = extractPaths(fs.readFileSync(file, 'utf8'));
-  const unresolved = [];
-  for (const ref of refs) {
-    if (!resolvePath(ref, fileIndex)) unresolved.push(ref);
+if (isMain) {
+  const fileIndex = repoFileIndex();
+  const report = { skills: [], missing: [] };
+
+  for (const file of skillFiles()) {
+    const skill = path.basename(path.dirname(file));
+    const refs = extractPaths(fs.readFileSync(file, 'utf8'));
+    const unresolved = [];
+    for (const ref of refs) {
+      if (!resolvePath(ref, fileIndex)) unresolved.push(ref);
+    }
+    report.skills.push({ skill, refs: refs.length, unresolved });
+    for (const ref of unresolved) report.missing.push({ skill, path: ref });
   }
-  report.skills.push({ skill, refs: refs.length, unresolved });
-  for (const ref of unresolved) report.missing.push({ skill, path: ref });
-}
 
-fs.mkdirSync(OUT_DIR, { recursive: true });
-fs.writeFileSync(
-  path.join(OUT_DIR, 'skill-path-scan.json'),
-  JSON.stringify(report, null, 2) + '\n'
-);
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  fs.writeFileSync(
+    path.join(OUT_DIR, 'skill-path-scan.json'),
+    JSON.stringify(report, null, 2) + '\n'
+  );
 
-const totalRefs = report.skills.reduce((n, s) => n + s.refs, 0);
-console.log(`scanned ${report.skills.length} skills, ${totalRefs} path references`);
-if (report.missing.length === 0) {
-  console.log('all skill-doc paths resolve.');
-} else {
-  for (const m of report.missing) console.log(`  MISSING  ${m.skill}: ${m.path}`);
-  console.log(`${report.missing.length} unresolved path(s) — stale skill doc(s)`);
-  process.exit(1);
+  const totalRefs = report.skills.reduce((n, s) => n + s.refs, 0);
+  console.log(`scanned ${report.skills.length} skills, ${totalRefs} path references`);
+  if (report.missing.length === 0) {
+    console.log('all skill-doc paths resolve.');
+  } else {
+    for (const m of report.missing) console.log(`  MISSING  ${m.skill}: ${m.path}`);
+    console.log(`${report.missing.length} unresolved path(s) — stale skill doc(s)`);
+    process.exit(1);
+  }
 }

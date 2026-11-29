@@ -63,6 +63,34 @@ describe('workflow-config', () => {
     expect(yml).not.toContain('git push origin HEAD:main');
   });
 
+  // megaplan V33 W3: protected main rejects direct pushes (GH006) — report
+  // commits must land via a dated bot branch + PR with auto-merge instead.
+  const dailies = ['.github/workflows/daily_sim.yml', '.github/workflows/daily_bard.yml'];
+
+  it.each(dailies)('%s pushes a dated bot branch, never the checkout ref', (f) => {
+    const yml = readFile(f);
+    expect(yml).toContain('git push -u origin HEAD');
+    expect(yml).not.toMatch(/git push\s*$/m);
+    expect(yml).not.toContain('git push origin HEAD:main');
+  });
+
+  it.each(dailies)('%s opens a PR and enables auto-merge', (f) => {
+    const yml = readFile(f);
+    expect(yml).toContain('gh pr create');
+    expect(yml).toMatch(/gh pr merge --auto/);
+  });
+
+  it.each(dailies)('%s declares pull-requests: write', (f) => {
+    expect(readFile(f)).toContain('pull-requests: write');
+  });
+
+  // megaplan V33 W2: MOCK output must never be committed — the commit step
+  // is skipped entirely when the run is a dry run.
+  it('daily_bard.yml skips the commit step under DRY_RUN', () => {
+    const yml = readFile('.github/workflows/daily_bard.yml');
+    expect(yml).toMatch(/if:[^\n]*DRY_RUN/);
+  });
+
   it('daily_bard.yml falls back to DRY_RUN when GEMINI_API_KEY is absent', () => {
     const yml = readFile('.github/workflows/daily_bard.yml');
     expect(yml).toContain('DRY_RUN:');

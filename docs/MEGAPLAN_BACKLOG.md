@@ -10,8 +10,13 @@ archive to `docs/archive/megaplans/` when a newer megaplan lands. Only the
 latest version's `MEGAPLAN_V<N>_{PLAN,FINDINGS,LEDGER,DEFERRED}.md` set stays
 at docs/ root.
 
-**Current latest:** MEGAPLAN V32 (painterly avatar art upgrade).
-**Compiled:** 2026-11-22 — V31 fold: `MEGAPLAN_V31_DEFERRED.md`'s two
+**Current latest:** MEGAPLAN V32 (painterly avatar art upgrade) — its open
+deferreds live in `MEGAPLAN_V32_DEFERRED.md` until close-out per convention.
+**Compiled:** 2026-11-29 — `~/.devin/plans/` session-plan sweep: all 10
+stable-lords session plans verified complete and deleted; every open item
+they carried was already registered below except the `.env` housekeeping
+pair (→ §A `SP-env`).
+2026-11-22 — V31 fold: `MEGAPLAN_V31_DEFERRED.md`'s two
 unregistered rows folded below (S6 probe-reject → §D, S6 guardrail-block
 → §C); V30's set archived to `docs/archive/megaplans/` and indexed in §6.
 2026-11-21 — fold-completeness pass: every `docs/archive/`
@@ -31,16 +36,22 @@ same day re-verified each open row's entry points against live code
 
 ## 1. Open deferred register
 
-Ordered by priority: **A** (cheap wins / coupled to in-flight work) →
-**B** (bounded canon & feature passes) → **C** (campaign-scale, own
-megaplan each) → **D** (standing & design deferrals) → **E** (resolved —
-kept for the audit trail). Prov tags: `V24-F*` = V24 FINDINGS' unticketed
-deferred register; `SP-*` = superpowers session plans; `S6` = V31 DN-S6
-Terrablood canon-claims scan (`matchup.ts` Pass-5 note is the detail).
+Ordered by priority: **A** (cheap wins / verified breakage / housekeeping)
+→ **B** (bounded canon & feature passes) → **C** (campaign-scale, own
+megaplan each) → **D** (standing & design deferrals — conditional
+features → design → scope boundaries) → **E** (resolved — kept for the
+audit trail). Prov tags: `V24-F*` = V24 FINDINGS' unticketed deferred
+register; `SP-*` = superpowers/session plans; `S6` = V31 DN-S6 Terrablood
+canon-claims scan (`matchup.ts` Pass-5 note is the detail); `CI` =
+workflow/nightly breakage.
 
 ### A — Quick wins & live couplings
 
-_Empty — both V30 re-baselines landed (see §E)._
+| Prov   | Item                                                                                                                                                                                                                                                                                                                                                                                                             | Severity    | Entry points              | Status                                                          |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------- | --------------------------------------------------------------- |
+| SP-env | **`GEMINI_API_KEY` rotation + `backup/pre-reset-env-fix` branch cleanup** — the key was committed in `7bfb896bd` (dropped via `reset --hard origin/main`; never reached origin, absent from `main` history) but likely transited GitHub via the web commit → revoke in Google AI Studio and replace in `.env`. Same key gates V32-D1's avatar art run — its replacement must be billing-enabled anyway. `backup/pre-reset-env-fix` confirmed unneeded — delete the local branch. | Housekeeping | `.env`, local git branches | **Open** — carried from the 2026-11-29 session-plan sweep (`plan-b40f30b1`) |
+| CI     | **`daily_sim`/`daily_bard` GH006 push failure + bard MOCK-commit gate** — verified failing (2026-11-21): both workflows run green then die at `git push` on the protected branch (main requires 4 status checks; the workflow token can't bypass); no report commits since `0bd4fe52a` (2026-03-21). Latent bug seen in the same run: the bard ran MOCK (no `GEMINI_API_KEY`) and committed mock-generated templates — gate the dry-run path so it can never commit once push is fixed. Fix path: push to a bot branch + auto-PR, or a bypass-capable token. | CI breakage | `.github/workflows/daily_{sim,bard}.yml`, `daily_bard.ts` MOCK gate | **Open** — promoted from §2 (verified breakage, not a metric) |
+| CI     | **Nightly `skillPathScan` red on clean CI** — `sim-diagnostics` SKILL.md references gitignored generated paths (`scripts/out/jscpd/` + `scripts/out/knip-report.json`) that don't exist in a fresh checkout (nightly run 44757730218). Fix = teach `scripts/skill-path-scan.mjs` to allowlist generated-output paths, or adjust the doc references. | CI breakage | `scripts/skill-path-scan.mjs`, `sim-diagnostics` SKILL.md | **Open** — promoted from §2 (verified breakage) |
 
 ### B — Bounded canon & feature passes
 
@@ -53,21 +64,23 @@ _Empty — both V30 re-baselines landed (see §E)._
 
 | Prov   | Item                                                                                                                                                                                                                                                                                                                               | Severity | Entry points                                                                                                                                   | Status                                                                                                                                                                                                         |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| S6     | ~~TP/ST rebalance campaign~~ — **moved to §E**: canon direction holds emergently; no campaign needed.                                                                                                                                                                                                                              | Balance  | §E resolved row                                                                                                                                | **RESOLVED (2026-11-22)**                                                                                                                                                                                      |
 | V22-D3 | **Pagan literal damage model** — canon: damage = ST + class-variance + weapon-variance; armor soak = weight + 12 + type-bonus; ≤1 → bounce. Current model is `(class+4)×locMult×variance` + flat mitigation — same shape, different parameters. Needs a soak-rework pass + end-to-end damage/KO/kill distribution re-verification. | Own pass | `src/engine/combat/mechanics/damageCalc.ts:16-24`, `src/engine/combat/mechanics/weaponArmor.ts` (V29 corrected path — `resolution/` was stale) | **Open** — V29 NO-GO reaffirmed: rewriting the damage scale invalidates every combat baseline (kill rates, bout length, mortality); requires its own campaign with a dedicated RED battery + soak verification |
 | V22-D4 | **ADM / graduation tier** — canon: basic caps 3–21, ADM caps 3–25; WL>21 grants INI bonus; graduation is a separate advancement tier.                                                                                                                                                                                              | Feature  | `ATTRIBUTE_MAX` (`types/shared/attributes.ts:40` = 25), `src/engine/warrior/potential.ts`, training passes                                     | **Open** — V29 NO-GO reaffirmed: caps are 3–25 throughout, no tier exists; design-level feature needing its own campaign                                                                                       |
+| V31    | **`balance.slow` 80/20 matchup-invariant red at HEAD** — `PARRY-STRIKE vs WALL OF STEEL` 81%, `STRIKING ATTACK vs BASHING ATTACK` 81% (stash-verified pre-V31). Retuning is guardrail-constrained — every V31 attempt breached the invariant elsewhere — so the fix is a dedicated balance campaign, companion of the resolved S6 TP/ST row (§E). | Balance  | `balance.slow.test.ts` matchup invariant; `MATCHUP_MATRIX` / `STYLE_PENALTIES` ratchet surfaces                                                | **Open** — promoted from §2 (verified breakage, campaign-scale)                                                                                                                                                 |
 
 ### D — Standing & design deferrals (conditional revisit only)
 
+Ordered most-likely-revisited first: conditional features → conditional
+tooling → design deferrals → scope boundaries.
+
 | Prov       | Item                                                                                                                                                                                                                                                                                                                                                                                                         | Severity       | Entry points                                                                     | Status                                                              |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| V24-D5     | **Out-of-scope game modes** — Bloodgames tournaments, Primus/ADM-tier play, PP (programmer prize) systems.                                                                                                                                                                                                                                                                                                   | Scope boundary | No engine surface exists to pin them to                                          | **Standing deferral** — revisit only if those modes ever land       |
-| V27-§5     | **Intentional design deferrals:** ~~knack~~ — V31 canon push landed the rumor surface (Expert-scout `Knack` insight tokens, vague, \|luckfactor\|≥3); knack-as-mechanic stays deferred. Duel2's separate Novices class (0-FE post-freeze debut folds into Rookies under our fold); freeze deeper than T−2 (2-week window chosen); FTF-style real-time social systems (already emergent via dossiers/decoys). | Intentional    | scout/intel surfaces; `TOURNAMENT_CLASSES` (`tournamentSelection/classes.ts:26`) | **Design deferrals** — revisit only on explicit canon push          |
-| V28        | **markdownlint CI adoption** — vestigial `markdownlint-disable` comments in this file + the master design bible, but no `.markdownlint*` config and no markdown lint step exists; `docsLayout` is the natural gate if it is ever adopted.                                                                                                                                                                    | Tooling        | `src/test/megaplan/docsLayout.guard.test.ts`                                     | **Standing deferral** — revisit only if markdown linting is adopted |
-| SP-spine   | **Progression-spine multi-tier escalating arc** — deferred MVP Option 3 from the 2026-06-22 win-condition plan.                                                                                                                                                                                                                                                                                              | Design         | No engine surface exists                                                         | **Design deferral** — revisit only on explicit product push         |
-| SP-bailout | **Player bailout/receivership economy** — declared non-goal in the world-sim-decouple plan; broke players climb out via promoter offers today.                                                                                                                                                                                                                                                               | Scope boundary | `src/engine/pipeline/tick/timeAdvance.ts` (`evaluateStopConditions`)             | **Standing deferral**                                               |
 | SP-reveal  | **prefight-advisor `revealLevel`** — style-only (no exact stats) forecast for partially-scouted opponents.                                                                                                                                                                                                                                                                                                   | Feature        | `src/engine/narrative/fightForecast.ts` (`buildFightForecast`)                   | **Conditional** — only if a partial-reveal tier is wanted           |
-| S6         | **TP>AB "scum answers the surgeon" — probe-rejected canon claim** — the archive's TP-over-AB dominance failed the two-source rule (N=400 style-typical probe: 35.8% TP; 2026-11-22 re-probe all-15s+AI: 47.3% TP). The matrix's AB edge stands. Fresh read: canon direction DOES hold on the world surface (TP>AB ≈61–70%) — via TP's global dominance, not a pair edge → adjudicated house divergence (§3). | Canon claim    | `matchup.ts` Pass-5 note; `terrablood-canon-claims.md` (S6 row)                  | **RESOLVED (2026-11-22)** — adjudicated divergence, registered §3   |
+| V28        | **markdownlint CI adoption** — vestigial `markdownlint-disable` comments in this file + the master design bible, but no `.markdownlint*` config and no markdown lint step exists; `docsLayout` is the natural gate if it is ever adopted.                                                                                                                                                                    | Tooling        | `src/test/megaplan/docsLayout.guard.test.ts`                                     | **Standing deferral** — revisit only if markdown linting is adopted |
+| V27-§5     | **Intentional design deferrals:** ~~knack~~ — V31 canon push landed the rumor surface (Expert-scout `Knack` insight tokens, vague, \|luckfactor\|≥3); knack-as-mechanic stays deferred. Duel2's separate Novices class (0-FE post-freeze debut folds into Rookies under our fold); freeze deeper than T−2 (2-week window chosen); FTF-style real-time social systems (already emergent via dossiers/decoys). | Intentional    | scout/intel surfaces; `TOURNAMENT_CLASSES` (`tournamentSelection/classes.ts:26`) | **Design deferrals** — revisit only on explicit canon push          |
+| SP-spine   | **Progression-spine multi-tier escalating arc** — deferred MVP Option 3 from the 2026-06-22 win-condition plan.                                                                                                                                                                                                                                                                                              | Design         | No engine surface exists                                                         | **Design deferral** — revisit only on explicit product push         |
+| V24-D5     | **Out-of-scope game modes** — Bloodgames tournaments, Primus/ADM-tier play, PP (programmer prize) systems.                                                                                                                                                                                                                                                                                                   | Scope boundary | No engine surface exists to pin them to                                          | **Standing deferral** — revisit only if those modes ever land       |
+| SP-bailout | **Player bailout/receivership economy** — declared non-goal in the world-sim-decouple plan; broke players climb out via promoter offers today.                                                                                                                                                                                                                                                               | Scope boundary | `src/engine/pipeline/tick/timeAdvance.ts` (`evaluateStopConditions`)             | **Standing deferral**                                               |
 
 ### E — Resolved (verified — kept for the audit trail)
 
@@ -90,42 +103,17 @@ _Empty — both V30 re-baselines landed (see §E)._
 | V26-D3      | **`meta.createdAt` wall-clock** — `createFreshState` now defaults `createdAt` to `weekToTimestamp(0)`; fresh states are bit-identical across calls.                                                                                                                                                                                                                                                                                                                                                                                   | Low           | `gameStateFactory.ts:109`                                                                                                          | **RESOLVED (V29)** — V29-D3 specs pin it                                                                                                                                                                                                                                                                                                                                       |
 | V26-D4      | **Gazette `t()` crypto fallback** — removed; array+no-rng picks the first template deterministically. Fallback was unreachable from all production callers.                                                                                                                                                                                                                                                                                                                                                                           | Low           | `gazetteTemplateHelpers.ts`                                                                                                        | **RESOLVED (V29)** — V29-D4 spec pins determinism                                                                                                                                                                                                                                                                                                                              |
 | S6          | **TP/ST canon direction — resolved emergently, no campaign needed** — V31 probe showed TP>ST at 52% but every matrix retune breached the 80/20 invariant. Controlled re-probe (N=400, all-15s + AI plans, both positions): TP>ST holds at **52.0%** on the isolated surface and **68–72%** on the world surface — the canon direction was never broken; the fixture's ~49% was a default-plan artifact. The matrix cell deliberately stays −1/+1; direction is pinned by a seeded win-rate spec.                                      | Balance       | `matchupMatrix.canon.test.ts` (emergent-direction block), `matchup.ts` Pass-5                                                      | **RESOLVED (2026-11-22)** — seeded win-rate pin green; matrix unchanged (guardrail-safe)                                                                                                                                                                                                                                                                                       |
+| S6          | **TP>AB "scum answers the surgeon" — probe-rejected canon claim** — the archive's TP-over-AB pair dominance failed the two-source rule (N=400 style-typical probe: 35.8% TP; 2026-11-22 re-probe all-15s+AI: 47.3% TP). The matrix's AB edge stands; canon direction holds on the world surface (≈61–70% TP) via TP's global dominance, not a pair edge → adjudicated house divergence (§3).                                                                                                                                                                                | Canon         | `matchup.ts` Pass-5 note; `terrablood-canon-claims.md` (S6 row)                                                                  | **RESOLVED (2026-11-22)** — adjudicated divergence, registered §3                                                                                                                                                                                                                                                                                                            |
 
 ## 2. Watch items
 
 Logged trends — re-measure at each world re-baseline, not per commit.
-Ordered by urgency: verified breakage → approaching ceilings → drift and
-world-metric watches → resolved items (kept at the tail for the audit
-trail).
+Actionable breakage lives in §1 (§A CI rows, §C balance-invariant row);
+this section is observational only. Ordered: world-metric watches →
+flakiness → resolved items (kept at the tail for the audit trail).
 
-- **`daily_sim`/`daily_bard` — VERIFIED FAILING** (V28 watch resolved
-  negative, 2026-11-21): both workflows run green then die at `git push` —
-  `GH006` protected-branch rejection (main requires 4 status checks; the
-  workflow token can't bypass). No report commits since `0bd4fe52a`
-  (2026-03-21) — the committed reports predate V28. No root-level `Daily_*`
-  files resurrected. Latent bug seen in the same run: the bard ran MOCK (no
-  `GEMINI_API_KEY`) and committed mock-generated templates — the dry-run
-  path must be gated so it can never commit once push is fixed. Fix path:
-  push to a bot branch + auto-PR, or a bypass-capable token.
-- **Nightly `skillPathScan` red** (found in 2026-11-21 audit; nightly run
-  44757730218): the slow guard fails on clean CI — `sim-diagnostics`
-  SKILL.md references gitignored generated paths `scripts/out/jscpd/` +
-  `scripts/out/knip-report.json` that don't exist in a fresh checkout.
-  Fix = teach `scripts/skill-path-scan.mjs` to allowlist generated-output
-  paths, or adjust the doc references.
-- **`balance.slow` 80/20 matchup invariant red at HEAD** (found in V31 slow
-  run, stash-verified pre-V31): `PARRY-STRIKE vs WALL OF STEEL` 81%,
-  `STRIKING ATTACK vs BASHING ATTACK` 81% — belongs to the next balance
-  campaign, not V31 scope. Companion of the S6 TP/ST row (§1-C).
-- ~~**`killDeathDivergence` 300wk vs 600s cap**~~ — **RESOLVED (2026-11-22)**:
-  re-measured at **253.9s under concurrent load** (was ~685s V29) — the
-  agent-sweep perf work (bolt memoization `aab91f55d`, perf-auditor scan
-  hoist `d3c67f4df`) cut per-week cost ~60%. The 900s cap now holds with
-  ~3.5× headroom; no rebaseline needed.
-- ~~**`fileBudget` ratchet-creep**~~ — **RESOLVED/stale (2026-11-22)**:
-  already green — V29's post-close-out WarningCard extraction restored the
-  > 80-function baseline to 19 rows (spec comment at `fileBudget.test.ts:65`).
-  > Watch stays conceptually; nothing to re-baseline.
+### World-metric watches
+
 - **TP world dominance: 63.0%** (fresh 1000-wk re-baseline, seed 12345,
   2026-11-22; was 62.9% V23 → 63.5–64.2% V26). Flat trend across the agent
   sweep — adjudicated canon-accurate (scum is the documented dominant
@@ -162,9 +150,24 @@ trail).
   completeness pass): `displaced` share of reign endings reflects stable
   churn more than title mechanics; `counterOfferRate` counts only standing
   offers — re-measure on the next soak series.
+
+### Flakiness
+
 - **Slow-suite flakes under load** (V22 §4): `killDeathDivergence`, perf
   160-stable ceiling, autosim timing, worldLiveness gradient each pass
   standalone — re-run clean before assuming a regression.
+
+### Resolved (audit trail)
+
+- ~~**`killDeathDivergence` 300wk vs 600s cap**~~ — **RESOLVED (2026-11-22)**:
+  re-measured at **253.9s under concurrent load** (was ~685s V29) — the
+  agent-sweep perf work (bolt memoization `aab91f55d`, perf-auditor scan
+  hoist `d3c67f4df`) cut per-week cost ~60%. The 900s cap now holds with
+  ~3.5× headroom; no rebaseline needed.
+- ~~**`fileBudget` ratchet-creep**~~ — **RESOLVED/stale (2026-11-22)**:
+  already green — V29's post-close-out WarningCard extraction restored the
+  > 80-function baseline to 19 rows (spec comment at `fileBudget.test.ts:65`).
+  > Watch stays conceptually; nothing to re-baseline.
 - ~~**Hook-timeout flake class — root-caused (V29)**~~ — **VERIFIED
   RESOLVED (2026-11-22)**: `hookTimeout: 30000` confirmed live in both
   `vitest.config.ts:27` and `vitest.config.slow.ts:15`; covers

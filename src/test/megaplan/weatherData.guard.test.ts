@@ -1,10 +1,3 @@
-/**
- * Merged guard spec — union of the version-stamped sources listed below.
- *   - v21Weather.guard.test.ts
- *   - v29WeatherStamina.guard.test.ts
- * Purely mechanical rows moved to invariants.baseline.json; what remains
- * here needs code (dynamic imports, fixture imports, regex drains).
- */
 import type { WeatherType } from '@/types/shared.types';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';

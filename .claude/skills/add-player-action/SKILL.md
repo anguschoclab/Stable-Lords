@@ -46,7 +46,7 @@ For anything that resolves synchronously from current state:
 
 `engineProxy` (`src/engine/runtime/workerProxy.ts`) → Comlink → FIFO
 `jobQueue` in `src/engine/runtime/worker.ts`. **`engineProxy.*` call sites are
-frozen by `src/test/megaplan/v14EntryPoints.guard.test.ts`** — production
+frozen by `src/test/megaplan/entryPoints.guard.test.ts`** — production
 calls may only live in:
 
 - `src/state/createStore.ts` (week/day advance → `commitWorkerResult` → `store.loadGame`)
@@ -77,7 +77,7 @@ slice — see the `week-pipeline` skill (`src/engine/pipeline/passes/` +
 
 ## What NOT to do
 
-- **Don't call `engineProxy` from a component or hook** — `v14EntryPoints`
+- **Don't call `engineProxy` from a component or hook** — `entryPoints`
   fails the suite. Slice it instead, or argue the guard change deliberately.
 - **Don't run sim work inside a `set()` updater** — slice actions are
   synchronous and main-thread; heavy work belongs in the worker lane.

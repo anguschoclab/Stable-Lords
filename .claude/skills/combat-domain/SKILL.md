@@ -65,7 +65,7 @@ mechanical stream (`determinism-debug` §4).
 `src/engine/combat/mechanics/weatherEffects/` (`table.ts`) driven by
 `src/constants/arena/weatherStats.ts`. The V21-B3 inconsistency was resolved in V29:
 `DRAIN N%` means `staminaMult = N / 100` (endurance-cost rate), not stamina
-remaining. Preserve `src/test/megaplan/v29WeatherStamina.guard.test.ts` and
+remaining. Preserve `src/test/megaplan/weatherData.guard.test.ts` and
 check the live effect table before adding a display stat.
 
 ## The boundary

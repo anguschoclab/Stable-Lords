@@ -1,10 +1,3 @@
-/**
- * Merged guard spec — union of the version-stamped sources listed below.
- *   - v22Canon.guard.test.ts
- *   - v23Canon.guard.test.ts
- * Purely mechanical rows moved to invariants.baseline.json; what remains
- * here needs code (dynamic imports, fixture imports, regex drains).
- */
 import uiMeta from '@/data/narrative/uiMeta.json';
 import { describe, it, expect } from 'vitest';
 import { CANON_STYLE_PENALTIES, STATEMENT_MIN_SKILLS } from '@/engine/warrior/skillBreakpoints';

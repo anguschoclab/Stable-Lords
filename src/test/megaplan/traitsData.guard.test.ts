@@ -1,11 +1,3 @@
-/**
- * Merged guard spec — union of the version-stamped sources listed below.
- *   - v20Traits.guard.test.ts
- *   - v21Traits.guard.test.ts
- *   - v29Traits.guard.test.ts
- * Purely mechanical rows moved to invariants.baseline.json; what remains
- * here needs code (dynamic imports, fixture imports, regex drains).
- */
 import { describe, it, expect } from 'vitest';
 import { TRAITS } from '@/engine/traits';
 

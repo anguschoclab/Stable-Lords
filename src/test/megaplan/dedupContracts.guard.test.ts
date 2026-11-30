@@ -1,11 +1,3 @@
-/**
- * Merged guard spec — union of the version-stamped sources listed below.
- *   - v12Dedup.guard.test.ts
- *   - v18Dedup.guard.test.ts
- *   - v19Dedup.guard.test.ts
- * Purely mechanical rows moved to invariants.baseline.json; what remains
- * here needs code (dynamic imports, fixture imports, regex drains).
- */
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { REPO, candidateExists, fileExists, fileText, occurrences } from './_probeHelpers';

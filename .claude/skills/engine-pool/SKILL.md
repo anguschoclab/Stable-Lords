@@ -38,7 +38,7 @@ weekResult`; dispatch replays only the transitions it needs (stage-granular
   update what the ledger hashes at each stage; a stale hash silently heals
   every week and turns the pool into a clone tax.
 - **Pool ≠ worker-proxy.** The `engineProxy` lane (main thread ↔ engine worker)
-  is a different boundary governed by `add-player-action`/`v14EntryPoints`;
+  is a different boundary governed by `add-player-action`/`entryPoints`;
   the pool lives _inside_ the engine worker's week advance.
 
 ## Verify

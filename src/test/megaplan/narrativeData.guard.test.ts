@@ -1,11 +1,3 @@
-/**
- * Merged guard spec — union of the version-stamped sources listed below.
- *   - v20Narrative.guard.test.ts
- *   - v21Narrative.guard.test.ts
- *   - v29Narrative.guard.test.ts
- * Purely mechanical rows moved to invariants.baseline.json; what remains
- * here needs code (dynamic imports, fixture imports, regex drains).
- */
 import killText from '@/data/narrative/combatKillText.json';
 import pbp from '@/data/narrative/combatPbp.json';
 import strikes from '@/data/narrative/combatStrikes.json';

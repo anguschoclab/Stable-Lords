@@ -3,7 +3,7 @@
 ## Skills
 
 Repo skills live in `.claude/skills/<name>/SKILL.md` and are discovered
-automatically (`.claude`, `.devin`, `.agents`, `.windsurf` dirs all index).
+automatically (`.claude`, `.devin`, `.agents` dirs all index).
 Invoke the matching skill **before** starting the work it covers:
 
 - **Domain maps:** `combat-domain`, `combat-balance`, `week-pipeline`,

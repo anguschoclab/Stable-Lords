@@ -2,6 +2,13 @@
 
 Implement the more-better recommendations in five green commits, test-first: extract a shared agent contract while merging 4 near-twin agents (23→19), convert ~25 version-stamped guard specs into one baseline-driven ratchet plus merged semantic specs, fold 20 thin skills into a repo-commands skill and domain test-maps (41→~21), codify journal→automation promotion, and drop --force from type-check.
 
+## Status (as of 2026-11-30, synced `fa8879247`)
+
+- ✅ **Commit 1 landed** (`fa71f21b` pushed): `--force` dropped from `type-check`; `friction-report` npm alias added; plan file committed.
+- ✅ **W1 landed upstream** — committed/pushed externally as `2444ff620` (agent rewrites + bard/engine-reviewer merges + deletions + GUARD_REGISTRY), `18ae07a69` (contract + guard + remaining rewrites + journal banners), `3571fed31` (run-agents prepend + roster + journal README). 19 agents; `agentContract.guard` + `testQualityAudit` green at HEAD.
+- ⚠️ **Upstream divergence:** remote pre-merged `palette`→`polish` and `curator`→**`lens`** (opposite of drafted lens→curator — adopted upstream's direction). Journals use "pre-merge history" header pointers, not content appends. `frictionReport.test.ts` → renamed `.slow.test.ts` + `node` pragma upstream (same fix path as local).
+- ⬜ **Remaining:** W2 (skills fold — commit 3), W3 (guards baseline — commit 4), final verification. Upstream also authored `.devin/plans/plan-more-better-fold.md` + updated `.claude/skills/more-better/SKILL.md` — read before starting W2/W3 in case the other track pre-landed work.
+
 ## Summary
 
 Turn the "more better" audit into landed changes across five workstreams. Each workstream is authored test-first where a new invariant is introduced, and lands as its own commit so the suite stays green between steps.

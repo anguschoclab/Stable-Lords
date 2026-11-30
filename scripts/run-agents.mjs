@@ -5,8 +5,12 @@
  * Each agent runs as its own session in this repo's working tree, one at a
  * time (shared tree — parallel runs would race the same files and commits).
  * Improvement agents commit one small change per their contract; review
- * agents (engine-reviewer, combat-engine-reviewer, perf-auditor) report to
- * stdout, which is captured to the per-agent log.
+ * agents (engine-reviewer, perf-auditor) report to stdout, which is
+ * captured to the per-agent log.
+ *
+ * The shared rules live in .claude/agent-contract.md — the runner prepends
+ * it to every prompt so the contract applies even when the CLI only
+ * receives the agent file's one-line pointer (or --inject mode).
  *
  * Two CLI backends are supported (--cli, default agy):
  *   agy     Devin CLI — `agy --agent <name> -p <prompt>`. Discovers the
@@ -52,6 +56,7 @@ import { join } from 'node:path';
 
 const REPO = process.cwd();
 const AGENTS_DIR = join(REPO, '.claude', 'agents');
+const CONTRACT_PATH = join(REPO, '.claude', 'agent-contract.md');
 
 // ---------------------------------------------------------------- args
 function parseArgs(argv) {
@@ -209,6 +214,14 @@ function preflight(opts) {
 }
 
 // ----------------------------------------------------------------- run
+function contractBody() {
+  try {
+    return readFileSync(CONTRACT_PATH, 'utf8').trim();
+  } catch {
+    return null;
+  }
+}
+
 function buildPrompt(name, injectBody) {
   const mission =
     `Perform your mission exactly as your agent instructions define — ` +
@@ -220,7 +233,9 @@ function buildPrompt(name, injectBody) {
     `follow .claude/agent-journals/README.md). If nothing safe is worth ` +
     `doing, change nothing and say so plainly. Never push, never force-push, ` +
     `never rewrite history, never touch remotes.`;
-  return injectBody ? `${injectBody}\n\n---\n\n${mission}` : mission;
+  const contract = contractBody();
+  const head = [contract, injectBody].filter(Boolean).join('\n\n---\n\n');
+  return head ? `${head}\n\n---\n\n${mission}` : mission;
 }
 
 function agentBody(agent) {

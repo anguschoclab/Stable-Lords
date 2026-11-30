@@ -14,6 +14,10 @@ session and read at the start of the next.
   etc. — see each agent file for its format).
 - **Committed with the work.** A journal entry lands in the same commit as the
   change it records.
+- **Merged agents keep their journals.** When an agent is folded into another
+  (`palette`→`polish`, `curator`→`lens`, `lore-keeper`→`bard`,
+  `combat-engine-reviewer`→`engine-reviewer`), its journal stays as pre-merge
+  history with a header pointer; new learnings append to the survivor's file.
 - **Do not move this directory into `docs/`** — the docs taxonomy is
   guard-enforced (`src/test/megaplan/docsLayout.guard.test.ts`); agent memory
   lives here, next to the agents that own it.

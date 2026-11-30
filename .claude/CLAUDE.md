@@ -28,17 +28,21 @@ expensive tiers are deliberate, not automatic:
 
 `.claude/agents/` holds ad-hoc specialist agents — each makes ONE small,
 verified improvement per run and commits to `main` with a conventional-commit
-title. Persistent learnings append to `.claude/agent-journals/<name>.md`
-(see its README — do not move journals into `docs/`).
+title. Shared rules (repo commands, boundaries, journal mechanics, verify,
+commit format) live in `.claude/agent-contract.md` — agent files carry only a
+pointer plus their domain instincts, and `agentContract.guard.test.ts` keeps
+them from restating the boilerplate. Persistent learnings append to
+`.claude/agent-journals/<name>.md` (see its README — do not move journals
+into `docs/`).
 
-Improvement agents: `bard` (narrative content), `bolt` (perf), `lens`
-(data surfacing — charts + stat/table modes), `mason` (structure/dead code),
-`polish` (UX friction + delight/a11y), `scout` (test coverage),
+Improvement agents: `bard` (narrative + lore/traits content), `bolt` (perf),
+`lens` (data surfacing — charts + stat/table modes), `mason` (structure/dead
+code), `polish` (UX friction + delight/a11y), `scout` (test coverage),
 `scribe` (docs), `sentinel` (security), `chaos-weaver` (offseason/surprise
-features), `perf-auditor` + `engine-reviewer` + `combat-engine-reviewer`
-(audit/review).
+features), `perf-auditor` + `engine-reviewer` (audit/review —
+engine-reviewer covers determinism/RNG/pipeline + combat-resolution
+invariants).
 
 Domain agents (rival AI & game systems): `arena-architect` (venues/weather),
-`crisis-agent`, `finance-agent`, `governance-agent`, `lore-keeper`
-(lore/traits content), `media-agent`, `narrative-agent`, `recruitment-agent`,
-`rivalry-agent`.
+`crisis-agent`, `finance-agent`, `governance-agent`, `media-agent`,
+`narrative-agent`, `recruitment-agent`, `rivalry-agent`.

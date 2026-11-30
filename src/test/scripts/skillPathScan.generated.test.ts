@@ -20,6 +20,11 @@ describe('isGeneratedPath', () => {
     expect(isGeneratedPath('scripts/out/jscpd/deep/report.json')).toBe(true);
   });
 
+  it('matches the gitignored avatar-pool raw output dir', () => {
+    expect(isGeneratedPath('scripts/avatar-pool/out')).toBe(true);
+    expect(isGeneratedPath('scripts/avatar-pool/out/raw/p-0001.png')).toBe(true);
+  });
+
   it('does not match siblings or unrelated prefixes', () => {
     expect(isGeneratedPath('scripts/outside.ts')).toBe(false);
     expect(isGeneratedPath('scripts/foo.ts')).toBe(false);

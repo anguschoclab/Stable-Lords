@@ -34,7 +34,7 @@ const TRAILING = /[.,;:)\]`'"]+$/;
  * clean CI checkout has none of them. They resolve by convention, not by
  * existence on disk.
  */
-export const GENERATED_PREFIXES = ['scripts/out'];
+export const GENERATED_PREFIXES = ['scripts/out', 'scripts/avatar-pool/out'];
 
 export function isGeneratedPath(p) {
   return GENERATED_PREFIXES.some((pre) => p === pre || p.startsWith(`${pre}/`));

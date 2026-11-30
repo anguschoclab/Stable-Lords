@@ -14,14 +14,39 @@ description: >-
 Volume vs. quality is a false trade-off when the overhead is the bottleneck.
 Remove the friction and repetition, and energy goes to the work itself.
 
+## When to use
+
+- Implementing features, events, UI surfaces, or player actions
+- Tuning combat balance, economy scaling, AI behavior, or sim throughput
+- Refactoring modules, removing duplication, or pruning dead code
+- Auditing performance, determinism, narrative fidelity, or UI honesty
+- Before adding a doc, guard, agent, or skill — check it removes friction
+
+## Steps
+
+1. **Remove friction and repetition first.** Before writing bespoke code or
+   manual steps, look for existing scripts, shared helpers, templates,
+   data-driven tables, or batch/headless runners that already do it.
+2. **Set craft invariants up front.** Define what "better" means before
+   editing: determinism, balance guardrails, narrative/UI accuracy, clean
+   type/lint boundaries — scoped to the change, not the whole suite.
+3. **Iterate in verification loops.** Make focused changes and validate
+   with the relevant headless sim, domain test, or static check — inspect
+   real outputs rather than guessing.
+4. **Leave it lighter.** Remove dead exports, leftover artifacts, and
+   redundant paths found along the way so the next pass starts cheaper.
+
 ## Principles
 
 1. **Automate the bar, don't police it.** A rule that's re-explained in prose
    should become a guard, a lint, or a generator. Prose drifts, ratchets don't.
+   A found miss is a guard waiting to happen — `.claude/` doc refs went
+   unchecked until `skill-path-scan` learned the prefix.
 2. **One source, many consumers.** Repeated text (agent preambles, command
    tables, skill boilerplate) lives in one file; everything else points to it.
-   The shared agent rules live in `.claude/agent-contract.md`; repo commands
-   live in the `repo-commands` skill.
+   The shared agent rules live in `.claude/CLAUDE.md` (execution rules) and
+   `AGENTS.md` (skills, plan files, docs layout); repo commands live in
+   `package.json` scripts, surfaced through the runner skills.
 3. **One owner per job.** Two agents or skills that do the same job get merged
    into one with modes, not kept as near-twins that drift apart.
 4. **Data rows, not new files.** A new invariant should be a row in a baseline
@@ -65,4 +90,6 @@ what it deletes, and the guard that keeps it from coming back.
 - A new megaplan version that adds tests but retires none
 - Copy-pasting a boundary rule into the Nth agent file
 - A new agent or skill whose job an existing one already owns
+- Building a shared abstraction for a task that happens once
+- Skipping the scoped verification loop to ship faster
 - Running the slow/e2e matrix as a routine check

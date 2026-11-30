@@ -31,7 +31,7 @@
     "e2e:ui": "playwright test --ui",
     "e2e:headed": "playwright test --headed",
     "e2e:debug": "playwright test --debug",
-    "type-check": "bunx tsr generate && node node_modules/typescript7/bin/tsc --build --force",
+    "type-check": "bunx tsr generate && node node_modules/typescript7/bin/tsc --build",
     "format": "prettier --write .",
     "oracle:daily": "bun run scripts/daily_oracle.ts",
     "bard:daily": "bunx tsx scripts/daily_bard.ts",
@@ -42,6 +42,7 @@
     "dead-code": "knip",
     "dead-code:report": "knip --reporter json > scripts/out/knip-report.json; exit 0",
     "dupes": "jscpd src scripts e2e electron --exit-code 0",
+    "friction-report": "node scripts/friction-report.mjs",
     "agents": "bun scripts/run-agents.mjs"
   },
   "dependencies": {

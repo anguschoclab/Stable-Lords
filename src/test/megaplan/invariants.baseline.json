@@ -1097,6 +1097,40 @@
       "file": "src/engine/bout/services/boutResolution.ts",
       "notMatches": ["function rosterUpdateImpacts"],
       "note": "pipeline consumes the shared emitter"
+    },
+    {
+      "id": "skills-fold.no-deleted-refs.claude",
+      "kind": "treeAbsent",
+      "dir": ".claude",
+      "pattern": "\\.claude/skills/(run-all-tests|type-check|combat-sim|ai-agent|narrative-validate|orchestrate-narrative|economy-balance|recruitment-scout|tournament-bracket|training-coach|pipeline-seasonal|integration-autosim|run-domain-tests|run-e2e-tests|run-electron|run-headless-sim|test-coverage|lint-code|format-code|build-app)\\b",
+      "exclude": "agent-journals",
+      "note": "20 runner skills folded into repo-commands — path-form refs in .claude/ can't persist (agent-journals keep history verbatim)"
+    },
+    {
+      "id": "skills-fold.no-deleted-refs.docs",
+      "kind": "treeAbsent",
+      "dir": "docs",
+      "pattern": "\\.claude/skills/(run-all-tests|type-check|combat-sim|ai-agent|narrative-validate|orchestrate-narrative|economy-balance|recruitment-scout|tournament-bracket|training-coach|pipeline-seasonal|integration-autosim|run-domain-tests|run-e2e-tests|run-electron|run-headless-sim|test-coverage|lint-code|format-code|build-app)\\b",
+      "exclude": "archive",
+      "note": "live docs carry no path refs to deleted skills (docs/archive stays verbatim)"
+    },
+    {
+      "id": "skills-fold.no-deleted-refs.agents-md",
+      "kind": "fileText",
+      "file": "AGENTS.md",
+      "notMatches": [
+        "\\.claude/skills/(run-all-tests|type-check|combat-sim|ai-agent|narrative-validate|orchestrate-narrative|economy-balance|recruitment-scout|tournament-bracket|training-coach|pipeline-seasonal|integration-autosim|run-domain-tests|run-e2e-tests|run-electron|run-headless-sim|test-coverage|lint-code|format-code|build-app)\\b"
+      ],
+      "note": "root docs carry no path refs to deleted skills"
+    },
+    {
+      "id": "skills-fold.no-deleted-refs.readme",
+      "kind": "fileText",
+      "file": "README.md",
+      "notMatches": [
+        "\\.claude/skills/(run-all-tests|type-check|combat-sim|ai-agent|narrative-validate|orchestrate-narrative|economy-balance|recruitment-scout|tournament-bracket|training-coach|pipeline-seasonal|integration-autosim|run-domain-tests|run-e2e-tests|run-electron|run-headless-sim|test-coverage|lint-code|format-code|build-app)\\b"
+      ],
+      "note": "root docs carry no path refs to deleted skills"
     }
   ]
 }

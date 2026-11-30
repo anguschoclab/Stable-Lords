@@ -18,6 +18,10 @@ session and read at the start of the next.
   (`palette`→`polish`, `curator`→`lens`, `lore-keeper`→`bard`,
   `combat-engine-reviewer`→`engine-reviewer`), its journal stays as pre-merge
   history with a header pointer; new learnings append to the survivor's file.
+- **Promote repeat lessons.** A lesson that surfaces twice — a repeat journal
+  entry, a repeat fix — gets promoted out of prose into automation: the agent
+  contract, an `invariants.baseline.json` row, or a skill (see
+  `.claude/agent-contract.md` — the same rule lives there).
 - **Do not move this directory into `docs/`** — the docs taxonomy is
   guard-enforced (`src/test/megaplan/docsLayout.guard.test.ts`); agent memory
   lives here, next to the agents that own it.

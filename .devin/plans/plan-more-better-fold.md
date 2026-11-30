@@ -20,6 +20,15 @@ Fold the proposal's additive parts into more-better SKILL.md, fix its dangling r
 | CLAUDE.md/docs-audit bloat | **DISPROVED** | CLAUDE.md = 44 lines; audits already split `engineering/` live vs `archive/audits/` frozen; `docs/audit/` doesn't exist |
 | Boilerplate-tax paths missing | **DISPROVED** | runner skills + verify-implementation/honest-assessment/ui-honesty-audit/guard-ratchet already encode it |
 
+## Status (as work lands — incl. parallel-session commits)
+
+- ~~Phase T~~ **DONE** — 6 spec cases authored, observed RED (missing exports, missing allowlist) → `3c2a0ab00`
+- ~~Phase I scanner~~ **DONE** — PATH_RE + index roots + `.claude/backups` allowlist + exports; 12/12 green → `3c2a0ab00` + prettier `0d1d47a43`
+- ~~Phase I SKILL.md~~ **DONE** — When-to-use + Steps + 2 anti-patterns + P1 guard line → `ffd4a09b6`; Principle 2 repointed to now-real `.claude/agent-contract.md` (created by `18ae07a69`, injected via `scripts/run-agents.mjs`)
+- ~~Phase C merges~~ **DONE** — adjudicated: palette→polish + curator→lens (`0dac75f34`/`905988fe9`/`f611dcf1b`); parallel session extended: lore-keeper→bard, combat-engine-reviewer→engine-reviewer, shared contract materialized + guard (`agentContract.guard.test.ts`); CLAUDE.md roster fixed (`3571fed31` + user edit)
+- ~~frictionReport spec~~ **FIXED** — was fast-tier subprocess spec tripping `DOM_GLOBALS_RE` on the word "window"; renamed `.slow.test.ts` + `@vitest-environment node` pragma (`eb799088c`/`6f64cc790`)
+- ~~Phase V~~ **DONE** — 1051 files / 11,193 tests green; type-check + lint clean; scanner 397 refs resolve
+
 ## Phase T — specs FIRST (author + observe RED before ANY production edit)
 
 Extend `src/test/scripts/skillPathScan.generated.test.ts`:

@@ -44,9 +44,11 @@ Remove the friction and repetition, and energy goes to the work itself.
    unchecked until `skill-path-scan` learned the prefix.
 2. **One source, many consumers.** Repeated text (agent preambles, command
    tables, skill boilerplate) lives in one file; everything else points to it.
-   The shared agent rules live in `.claude/CLAUDE.md` (execution rules) and
-   `AGENTS.md` (skills, plan files, docs layout); repo commands live in
-   `package.json` scripts, surfaced through the runner skills.
+   The shared agent rules live in `.claude/agent-contract.md` (repo commands,
+   boundaries, journal mechanics, verify, commit format — injected into agent
+   prompts by `scripts/run-agents.mjs`); repo-wide conventions live in
+   `AGENTS.md`, and commands in `package.json` scripts surfaced through the
+   runner skills.
 3. **One owner per job.** Two agents or skills that do the same job get merged
    into one with modes, not kept as near-twins that drift apart.
 4. **Data rows, not new files.** A new invariant should be a row in a baseline

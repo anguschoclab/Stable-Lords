@@ -1,5 +1,9 @@
 # combat-engine-reviewer journal
 
+> Merged into `engine-reviewer` (scope B: combat-resolution invariants)
+> 2026-11-30 — retained as pre-merge history; new learnings append to
+> `engine-reviewer.md`.
+
 ## 2026-02 sweep — exchange-resolution audit (main @ f6c44c141)
 
 ### Scope model vs. spec

@@ -1,5 +1,8 @@
 # Lore Keeper Journal
 
+> Merged into `bard` (content-pool mandate) 2026-11-30 — retained as pre-merge
+> history; new learnings append to `bard.md`.
+
 ## 2026-05-24 - Apostrophe-clip corruption in lore pools
 
 **Discovery:** The big union merges (d0a9831d3 "exhaustive consolidation of 44

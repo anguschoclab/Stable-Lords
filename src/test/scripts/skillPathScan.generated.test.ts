@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error — .mjs scanner has no types
-import { resolvePath, isGeneratedPath } from '../../../scripts/skill-path-scan.mjs';
+import {
+  resolvePath,
+  isGeneratedPath,
+  extractPaths,
+  repoFileIndex,
+} from '../../../scripts/skill-path-scan.mjs';
 
 /**
  * Generated-output path resolution — megaplan V33 W1.
@@ -47,5 +52,51 @@ describe('resolvePath on a clean checkout (empty file index)', () => {
   it('still flags a missing NON-generated source path', () => {
     expect(resolvePath('scripts/definitely-not-real-xyz.ts', cleanIndex)).toBeNull();
     expect(resolvePath('src/engine/never-existed-xyz.ts', cleanIndex)).toBeNull();
+  });
+});
+
+/**
+ * .claude/ coverage — more-better fold-in.
+ *
+ * Skill and agent docs legitimately cite `.claude/` paths (agent files,
+ * skill files, journal dirs). Without a `.claude` alternative in PATH_RE
+ * the refs are invisible to the scan; without `.claude` in the file-index
+ * roots the glob refs (`.claude/skills/*\/SKILL.md`) can never resolve;
+ * and `.claude/backups/` is gitignored local output — resolvable locally,
+ * absent on clean CI — the same miss-class as `scripts/out`.
+ */
+describe('extractPaths .claude coverage', () => {
+  it('emits .claude/ path refs from doc text', () => {
+    const text = 'See .claude/agents/bard.md and `.claude/skills/more-better/SKILL.md`.';
+    const refs = extractPaths(text);
+    expect(refs).toContain('.claude/agents/bard.md');
+    expect(refs).toContain('.claude/skills/more-better/SKILL.md');
+  });
+});
+
+describe('repoFileIndex .claude coverage', () => {
+  it('indexes files under .claude/skills/', () => {
+    const index = repoFileIndex();
+    expect([...index].some((f) => f.startsWith('.claude/skills/'))).toBe(true);
+  });
+});
+
+describe('resolvePath .claude coverage', () => {
+  it('resolves .claude/skills/*/SKILL.md via the file index', () => {
+    expect(resolvePath('.claude/skills/*/SKILL.md', repoFileIndex())).toBeTruthy();
+  });
+
+  it('resolves .claude/agents/*.md via the file index', () => {
+    expect(resolvePath('.claude/agents/*.md', repoFileIndex())).toBeTruthy();
+  });
+
+  it('resolves .claude/backups refs by convention even on a clean checkout', () => {
+    // .claude/backups/ is gitignored local output — absent on clean CI.
+    expect(isGeneratedPath('.claude/backups/narrative/x.md')).toBe(true);
+    expect(resolvePath('.claude/backups/narrative/x.md', cleanIndex)).toBeTruthy();
+  });
+
+  it('still flags a missing .claude/ path that is not generated', () => {
+    expect(resolvePath('.claude/definitely-missing-xyz.ts', cleanIndex)).toBeNull();
   });
 });

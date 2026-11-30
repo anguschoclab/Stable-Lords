@@ -25,7 +25,8 @@ const OUT_DIR = path.join(ROOT, 'scripts', 'out');
 const SKILL_DIRS = ['.claude/skills', '.devin/skills', '.agents/skills'];
 
 // Prefixes that count as repo paths when they appear in skill docs.
-const PATH_RE = /(?<![\w./-])(src|scripts|docs|e2e|test|public|\.github)\/[A-Za-z0-9_./{}*+\\-]+/g;
+const PATH_RE =
+  /(?<![\w./-])(src|scripts|docs|e2e|test|public|\.github|\.claude)\/[A-Za-z0-9_./{}*+\\-]+/g;
 const TRAILING = /[.,;:)\]`'"]+$/;
 
 /**
@@ -34,7 +35,11 @@ const TRAILING = /[.,;:)\]`'"]+$/;
  * clean CI checkout has none of them. They resolve by convention, not by
  * existence on disk.
  */
-export const GENERATED_PREFIXES = ['scripts/out', 'scripts/avatar-pool/out'];
+export const GENERATED_PREFIXES = [
+  'scripts/out',
+  'scripts/avatar-pool/out',
+  '.claude/backups',
+];
 
 export function isGeneratedPath(p) {
   return GENERATED_PREFIXES.some((pre) => p === pre || p.startsWith(`${pre}/`));
@@ -66,7 +71,7 @@ function* skillFiles() {
 }
 
 /** All repo files under the path prefixes we care about, posix-style. */
-function repoFileIndex() {
+export function repoFileIndex() {
   const out = new Set();
   const walk = (abs) => {
     for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
@@ -79,7 +84,7 @@ function repoFileIndex() {
       }
     }
   };
-  for (const top of ['src', 'scripts', 'docs', 'e2e', 'test', 'public']) {
+  for (const top of ['src', 'scripts', 'docs', 'e2e', 'test', 'public', '.claude']) {
     const abs = path.join(ROOT, top);
     if (fs.existsSync(abs)) walk(abs);
   }
@@ -104,7 +109,7 @@ function expandBraces(p) {
   return m[1].split(',').flatMap((alt) => expandBraces(p.replace(m[0], alt)));
 }
 
-function extractPaths(text) {
+export function extractPaths(text) {
   const clean = text.replace(/\\\*/g, '*');
   const found = new Set();
   for (const m of clean.matchAll(PATH_RE)) {

@@ -31,9 +31,9 @@ verified improvement per run and commits to `main` with a conventional-commit
 title. Persistent learnings append to `.claude/agent-journals/<name>.md`
 (see its README — do not move journals into `docs/`).
 
-Improvement agents: `bard` (narrative content), `bolt` (perf), `curator`
-(surface tracked data), `lens` (charts), `mason` (structure/dead code),
-`palette` (micro-UX/a11y), `polish` (UX friction), `scout` (test coverage),
+Improvement agents: `bard` (narrative content), `bolt` (perf), `lens`
+(data surfacing — charts + stat/table modes), `mason` (structure/dead code),
+`polish` (UX friction + delight/a11y), `scout` (test coverage),
 `scribe` (docs), `sentinel` (security), `chaos-weaver` (offseason/surprise
 features), `perf-auditor` + `engine-reviewer` + `combat-engine-reviewer`
 (audit/review).

@@ -9,6 +9,18 @@ This codebase ratchets quality with paired **scan scripts** + **guard tests**.
 The pattern: a zero-dep scanner emits a JSON report; a megaplan test execs it
 and asserts the bad-thing list stays empty (or never grows past an allowlist).
 
+## First: does it need a spec at all?
+
+Before authoring a new guard file, check whether the invariant is a
+**baseline row**: `src/test/megaplan/invariants.baseline.json` +
+`invariants.guard.test.ts` run the recurring shapes — exists/absent files,
+literal & regex pins on file text, file/function line budgets, tree-wide
+absence, occurrence counts, ordered literals. A new check of that shape is a
+data row, not a new file. Write a named-by-subject `*.guard.test.ts` only
+when the invariant needs code (dynamic imports, call-shape assertions,
+subprocess scans). Never version-stamp filenames (`v<N>` names were drained
+into rows + subject-named specs).
+
 ## The pattern
 
 1. **Scanner** — `scripts/<name>.mjs`, zero dependencies, Node+bun compatible.

@@ -1,0 +1,1102 @@
+{
+  "version": 1,
+  "comment": "Structural-invariant baseline — data rows, not version-stamped specs. A new invariant is a row here, not a new v* file. Runner: invariants.guard.test.ts. Row kinds: fileText (contains/matches/notContains/notMatches on one file), exists / existsAny / existsAll / notExists, fileMaxLines (absent-or-≤max), splitOrAbsent (≤max OR any alternative exists), fnMaxLines (collectSizes census), treeAbsent (regex across a tree), occurrencesExactly / occurrencesAtLeast, orderedLiterals (each literal's index > previous), fileNonEmpty.",
+  "rows": [
+    {
+      "id": "v11dead.schemaObjects-gone",
+      "kind": "notExists",
+      "file": "src/schemas/schemaObjects.ts",
+      "note": "pure re-export barrel deleted; consumers import canonical domain files"
+    },
+    {
+      "id": "v11dead.gameStateSchema-no-reexport",
+      "kind": "fileText",
+      "file": "src/schemas/gameStateSchema.ts",
+      "notMatches": ["^export\\s*\\{"],
+      "note": "no 'export {' re-export block — consumers import domain files directly"
+    },
+    {
+      "id": "v11dead.no-SeededRNGService",
+      "kind": "treeAbsent",
+      "dir": "src",
+      "pattern": "\\bSeededRNGService\\b",
+      "exclude": "megaplan",
+      "note": "alias retired — callers use SeededRNG"
+    },
+    {
+      "id": "v11dead.no-getStablePairKey",
+      "kind": "treeAbsent",
+      "dir": "src",
+      "pattern": "\\bgetStablePairKey\\b",
+      "exclude": "megaplan",
+      "note": "alias retired — callers use getPairKey"
+    },
+    {
+      "id": "v11dead.HallOfFights-named-export",
+      "kind": "fileText",
+      "file": "src/lore/HallOfFights.tsx",
+      "notMatches": ["export\\s+default"],
+      "note": "named export only"
+    },
+    {
+      "id": "v11dead.useGameStore-dead-hooks",
+      "kind": "fileText",
+      "file": "src/state/useGameStore.ts",
+      "notMatches": [
+        "\\busePlayer\\b",
+        "\\buseRoster\\b",
+        "\\buseRivals\\b",
+        "\\buseTreasury\\b",
+        "\\buseWeek\\b",
+        "\\buseIsSimulating\\b",
+        "\\buseStyleStats\\b"
+      ],
+      "note": "dead convenience-selector re-exports removed (useReputationState stays live)"
+    },
+    {
+      "id": "v11dead.templateCache-query-api",
+      "kind": "fileText",
+      "file": "src/data/templates/templateCache.ts",
+      "notMatches": [
+        "export\\s+(function|const)\\s+getTemplatesBy\\w+",
+        "export\\s+function\\s+searchTemplates",
+        "export\\s+(function|const)\\s+getCacheStats"
+      ],
+      "note": "dead query API removed; whole-file absence also satisfies this row"
+    },
+    {
+      "id": "v11re.boutAcceptance",
+      "kind": "fileMaxLines",
+      "file": "src/engine/ai/workers/competitionWorker/boutAcceptance.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.intentEngine",
+      "kind": "fileMaxLines",
+      "file": "src/engine/ai/intentEngine.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.offenseDefense",
+      "kind": "fileMaxLines",
+      "file": "src/engine/combat/resolution/offenseDefense.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.RivalStrategyPass",
+      "kind": "fileMaxLines",
+      "file": "src/engine/pipeline/passes/RivalStrategyPass.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.hitExecution",
+      "kind": "fileMaxLines",
+      "file": "src/engine/combat/resolution/exchangeHelpers/execution/hitExecution.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.weatherEffects",
+      "kind": "fileMaxLines",
+      "file": "src/engine/combat/mechanics/weatherEffects.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.offerProcessor",
+      "kind": "fileMaxLines",
+      "file": "src/engine/ai/workers/competitionWorker/offerProcessor.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.coreGenerator",
+      "kind": "fileMaxLines",
+      "file": "src/engine/ai/plan/coreGenerator.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.tournamentResolution",
+      "kind": "fileMaxLines",
+      "file": "src/engine/matchmaking/tournamentSelection/resolution.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.boutBidding",
+      "kind": "fileMaxLines",
+      "file": "src/engine/ai/workers/competitionWorker/boutBidding.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.recruitment",
+      "kind": "fileMaxLines",
+      "file": "src/engine/recruitment/recruitment.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.ArenaHub",
+      "kind": "fileMaxLines",
+      "file": "src/pages/ArenaHub.tsx",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.TreasuryOverview",
+      "kind": "fileMaxLines",
+      "file": "src/components/ledger/TreasuryOverview.tsx",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.simulationLoop",
+      "kind": "fileMaxLines",
+      "file": "src/engine/simulate/simulationLoop.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.schedulingAssistant",
+      "kind": "fileMaxLines",
+      "file": "src/engine/matchmaking/schedulingAssistant.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.boutOfferAdvisor",
+      "kind": "fileMaxLines",
+      "file": "src/engine/advisor/boutOfferAdvisor.ts",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v11re.AppHeader",
+      "kind": "fileMaxLines",
+      "file": "src/components/layout/AppHeader.tsx",
+      "max": 400,
+      "note": "V13 monolith split target"
+    },
+    {
+      "id": "v12srp.generation",
+      "kind": "fnMaxLines",
+      "file": "src/engine/ai/workers/competitionWorker/boutBidding/generation.ts",
+      "max": 60,
+      "note": "S1 — emitWarriorBid decomposed into per-intent emitters"
+    },
+    {
+      "id": "v18srp.s1",
+      "kind": "fnMaxLines",
+      "file": "src/components/WarriorBuilder/index.tsx",
+      "max": 60,
+      "note": "S1"
+    },
+    {
+      "id": "v18srp.s2",
+      "kind": "fnMaxLines",
+      "file": "src/engine/bout/decisionLogic.ts",
+      "max": 60,
+      "note": "S2"
+    },
+    {
+      "id": "v18srp.s3",
+      "kind": "fnMaxLines",
+      "file": "src/pages/Recruit/hooks/useRecruitActions.ts",
+      "max": 60,
+      "note": "S3"
+    },
+    {
+      "id": "v18srp.s4",
+      "kind": "fnMaxLines",
+      "file": "src/components/scouting/ComparisonHeader.tsx",
+      "max": 60,
+      "note": "S4"
+    },
+    {
+      "id": "v18srp.s5",
+      "kind": "fnMaxLines",
+      "file": "src/state/slices/rosterSlice/actions.ts",
+      "max": 60,
+      "note": "S5"
+    },
+    {
+      "id": "v18srp.s6",
+      "kind": "fnMaxLines",
+      "file": "src/engine/combat/resolution/exchangePrep.ts",
+      "max": 60,
+      "note": "S6"
+    },
+    {
+      "id": "v18srp.s7",
+      "kind": "fnMaxLines",
+      "file": "src/engine/ai/workers/competitionWorker/offerProcessor/counters.ts",
+      "max": 60,
+      "note": "S7"
+    },
+    {
+      "id": "v18srp.s8",
+      "kind": "fnMaxLines",
+      "file": "src/engine/championship/arenaChampionship/phases/scheduling.ts",
+      "max": 60,
+      "note": "S8"
+    },
+    {
+      "id": "v18srp.s9",
+      "kind": "fnMaxLines",
+      "file": "src/components/stable/RosterWarriorRow.tsx",
+      "max": 60,
+      "note": "S9"
+    },
+    {
+      "id": "v18srp.s10",
+      "kind": "fnMaxLines",
+      "file": "src/components/warrior/dossier/WarriorDossierHeader.tsx",
+      "max": 60,
+      "note": "S10"
+    },
+    {
+      "id": "v18srp.s11",
+      "kind": "fnMaxLines",
+      "file": "src/engine/matchmaking/tournamentSelection/resolution/results.ts",
+      "max": 60,
+      "note": "S11"
+    },
+    {
+      "id": "v18srp.s12",
+      "kind": "fnMaxLines",
+      "file": "src/data/warriorStatements.ts",
+      "max": 60,
+      "note": "S12"
+    },
+    {
+      "id": "v18srp.s13",
+      "kind": "fnMaxLines",
+      "file": "src/components/orphanage/ftueStateBuilder.ts",
+      "max": 60,
+      "note": "S13"
+    },
+    {
+      "id": "v18srp.s14",
+      "kind": "fnMaxLines",
+      "file": "src/components/scouting/components/DominantCombatantsSection.tsx",
+      "max": 60,
+      "note": "S14"
+    },
+    {
+      "id": "v18srp.s15",
+      "kind": "fnMaxLines",
+      "file": "src/engine/aging/agingSystem.ts",
+      "max": 60,
+      "note": "S15"
+    },
+    {
+      "id": "v18srp.s16",
+      "kind": "fnMaxLines",
+      "file": "src/engine/ai/plan/coreGenerator/index.ts",
+      "max": 60,
+      "note": "S16"
+    },
+    {
+      "id": "v18srp.s17",
+      "kind": "fnMaxLines",
+      "file": "src/engine/ai/workers/recruitmentWorker.ts",
+      "max": 60,
+      "note": "S17"
+    },
+    {
+      "id": "v18srp.s18",
+      "kind": "fnMaxLines",
+      "file": "src/components/resolution-reveal/StewardStep.tsx",
+      "max": 60,
+      "note": "S18"
+    },
+    {
+      "id": "v18srp.s19",
+      "kind": "fnMaxLines",
+      "file": "src/engine/training/trainingImpact.ts",
+      "max": 60,
+      "note": "S19"
+    },
+    {
+      "id": "v18srp.s20",
+      "kind": "splitOrAbsent",
+      "file": "src/components/layout/navigationShared.ts",
+      "max": 200,
+      "alternatives": [
+        "src/components/layout/AlertsStrip.tsx",
+        "src/components/layout/SubPageList.tsx",
+        "src/components/layout/HubSwitcher.tsx",
+        "src/components/layout/navigationShared/"
+      ],
+      "note": "S20"
+    },
+    {
+      "id": "v18srp.s20.fn",
+      "kind": "fnMaxLines",
+      "file": "src/components/layout/navigationShared.ts",
+      "max": 60,
+      "note": "S20 function budget"
+    },
+    {
+      "id": "v18srp.s21",
+      "kind": "splitOrAbsent",
+      "file": "src/pages/PromoterDirectory.tsx",
+      "max": 200,
+      "alternatives": [
+        "src/pages/promoterDirectory/",
+        "src/pages/PromoterDirectory/hooks/usePromoterDirectory.ts"
+      ],
+      "note": "S21"
+    },
+    {
+      "id": "v18srp.s21.fn",
+      "kind": "fnMaxLines",
+      "file": "src/pages/PromoterDirectory.tsx",
+      "max": 60,
+      "note": "S21 function budget"
+    },
+    {
+      "id": "v18srp.s22",
+      "kind": "splitOrAbsent",
+      "file": "src/pages/orphanage/useFtueFlow.ts",
+      "max": 150,
+      "alternatives": ["src/pages/orphanage/ftueFlow/", "src/pages/orphanage/hooks/useFtueFlow/"],
+      "note": "S22"
+    },
+    {
+      "id": "v18srp.s22.fn",
+      "kind": "fnMaxLines",
+      "file": "src/pages/orphanage/useFtueFlow.ts",
+      "max": 60,
+      "note": "S22 function budget"
+    },
+    {
+      "id": "v18srp.s23",
+      "kind": "splitOrAbsent",
+      "file": "src/pages/startGame/useStartGame.ts",
+      "max": 140,
+      "alternatives": [
+        "src/pages/startGame/useStartGame/",
+        "src/pages/startGame/hooks/useSaveSlots.ts"
+      ],
+      "note": "S23"
+    },
+    {
+      "id": "v18srp.s23.fn",
+      "kind": "fnMaxLines",
+      "file": "src/pages/startGame/useStartGame.ts",
+      "max": 60,
+      "note": "S23 function budget"
+    },
+    {
+      "id": "v18srp.s24",
+      "kind": "splitOrAbsent",
+      "file": "src/components/stable/RosterWall.tsx",
+      "max": 130,
+      "alternatives": ["src/components/stable/rosterWall/", "src/components/stable/RosterWall/"],
+      "note": "S24"
+    },
+    {
+      "id": "v18srp.s24.fn",
+      "kind": "fnMaxLines",
+      "file": "src/components/stable/RosterWall.tsx",
+      "max": 60,
+      "note": "S24 function budget"
+    },
+    {
+      "id": "v18srp.s25",
+      "kind": "splitOrAbsent",
+      "file": "src/pages/ArenaHub.tsx",
+      "max": 80,
+      "alternatives": ["src/pages/arenaHub/ArenaHub.tsx", "src/pages/arenaHub/sections.tsx"],
+      "note": "S25"
+    },
+    {
+      "id": "v18srp.s25.fn",
+      "kind": "fnMaxLines",
+      "file": "src/pages/ArenaHub.tsx",
+      "max": 60,
+      "note": "S25 function budget"
+    },
+    {
+      "id": "v18srp.s26",
+      "kind": "splitOrAbsent",
+      "file": "src/pages/Training.tsx",
+      "max": 110,
+      "alternatives": ["src/pages/training/Training.tsx", "src/pages/training/sections.tsx"],
+      "note": "S26"
+    },
+    {
+      "id": "v18srp.s26.fn",
+      "kind": "fnMaxLines",
+      "file": "src/pages/Training.tsx",
+      "max": 60,
+      "note": "S26 function budget"
+    },
+    {
+      "id": "v18srp.s27",
+      "kind": "splitOrAbsent",
+      "file": "src/pages/WarriorDetail/hooks/useWarriorDetail.ts",
+      "max": 90,
+      "alternatives": [
+        "src/pages/WarriorDetail/hooks/useWarriorDetail/",
+        "src/pages/WarriorDetail/hooks/useWarriorSelectors.ts"
+      ],
+      "note": "S27"
+    },
+    {
+      "id": "v18srp.s27.fn",
+      "kind": "fnMaxLines",
+      "file": "src/pages/WarriorDetail/hooks/useWarriorDetail.ts",
+      "max": 60,
+      "note": "S27 function budget"
+    },
+    {
+      "id": "v18srp.s28",
+      "kind": "splitOrAbsent",
+      "file": "src/pages/BookingOffice/hooks/useBookingOffice.ts",
+      "max": 130,
+      "alternatives": [
+        "src/pages/BookingOffice/hooks/useBookingOffice/",
+        "src/pages/BookingOffice/hooks/useOfferActions.ts"
+      ],
+      "note": "S28"
+    },
+    {
+      "id": "v18srp.s28.fn",
+      "kind": "fnMaxLines",
+      "file": "src/pages/BookingOffice/hooks/useBookingOffice.ts",
+      "max": 60,
+      "note": "S28 function budget"
+    },
+    {
+      "id": "v18srp.s29",
+      "kind": "splitOrAbsent",
+      "file": "src/pages/arenaDetail/useArenaDetail.ts",
+      "max": 80,
+      "alternatives": [
+        "src/pages/arenaDetail/useArenaDetail/",
+        "src/pages/arenaDetail/useArenaSelectors.ts"
+      ],
+      "note": "S29"
+    },
+    {
+      "id": "v18srp.s29.fn",
+      "kind": "fnMaxLines",
+      "file": "src/pages/arenaDetail/useArenaDetail.ts",
+      "max": 60,
+      "note": "S29 function budget"
+    },
+    {
+      "id": "v18srp.s30",
+      "kind": "splitOrAbsent",
+      "file": "src/pages/ControlCenter/components/RosterSnapshot.tsx",
+      "max": 70,
+      "alternatives": [
+        "src/pages/ControlCenter/components/rosterSnapshot/",
+        "src/pages/ControlCenter/components/SnapshotRow.tsx"
+      ],
+      "note": "S30"
+    },
+    {
+      "id": "v18srp.s30.fn",
+      "kind": "fnMaxLines",
+      "file": "src/pages/ControlCenter/components/RosterSnapshot.tsx",
+      "max": 60,
+      "note": "S30 function budget"
+    },
+    {
+      "id": "v18srp.s31",
+      "kind": "splitOrAbsent",
+      "file": "src/components/scouting/RivalStableList.tsx",
+      "max": 110,
+      "alternatives": [
+        "src/components/scouting/rivalStableList/",
+        "src/components/scouting/RivalStableList/"
+      ],
+      "note": "S31"
+    },
+    {
+      "id": "v18srp.s31.fn",
+      "kind": "fnMaxLines",
+      "file": "src/components/scouting/RivalStableList.tsx",
+      "max": 60,
+      "note": "S31 function budget"
+    },
+    {
+      "id": "v18srp.s32",
+      "kind": "splitOrAbsent",
+      "file": "src/components/AppShell.tsx",
+      "max": 170,
+      "alternatives": ["src/components/appShell/", "src/components/AppShell/"],
+      "note": "S32"
+    },
+    {
+      "id": "v18srp.s32.fn",
+      "kind": "fnMaxLines",
+      "file": "src/components/AppShell.tsx",
+      "max": 60,
+      "note": "S32 function budget"
+    },
+    {
+      "id": "v18srp.s33",
+      "kind": "splitOrAbsent",
+      "file": "src/engine/pipeline/passes/rivalStableShard.ts",
+      "max": 190,
+      "alternatives": [
+        "src/engine/pipeline/passes/rivalStableShard/",
+        "src/engine/pipeline/passes/rivalStableShardHelpers.ts"
+      ],
+      "note": "S33"
+    },
+    {
+      "id": "v18srp.s33.fn",
+      "kind": "fnMaxLines",
+      "file": "src/engine/pipeline/passes/rivalStableShard.ts",
+      "max": 60,
+      "note": "S33 function budget"
+    },
+    {
+      "id": "v18srp.s34",
+      "kind": "splitOrAbsent",
+      "file": "src/pages/Gazette.tsx",
+      "max": 100,
+      "alternatives": ["src/pages/gazette/", "src/pages/Gazette/"],
+      "note": "S34"
+    },
+    {
+      "id": "v18srp.s34.fn",
+      "kind": "fnMaxLines",
+      "file": "src/pages/Gazette.tsx",
+      "max": 60,
+      "note": "S34 function budget"
+    },
+    {
+      "id": "v19srp.s35",
+      "kind": "fnMaxLines",
+      "file": "src/hooks/arenaAnimationUtils.ts",
+      "max": 60,
+      "note": "S35 — processArenaEvent per-event-case pose handlers"
+    },
+    {
+      "id": "v19srp.s36",
+      "kind": "fnMaxLines",
+      "file": "src/engine/ai/workers/crownWorker.ts",
+      "max": 60,
+      "note": "S36 — assessCrownOpportunity index-build + scorers"
+    },
+    {
+      "id": "v19srp.s37",
+      "kind": "fnMaxLines",
+      "file": "src/engine/simulate/logging.ts",
+      "max": 60,
+      "note": "S37 — projectEvent per-event-kind projection handlers"
+    },
+    {
+      "id": "v19srp.s38-s39",
+      "kind": "fnMaxLines",
+      "file": "src/engine/bout/fighterState.ts",
+      "max": 60,
+      "note": "S38/S39 — computeEffectiveSkills addends + createFighterState field-builder"
+    },
+    {
+      "id": "v19srp.s40",
+      "kind": "fnMaxLines",
+      "file": "src/engine/championship/championsTournament.ts",
+      "max": 60,
+      "note": "S40 — recordGrandChampions award application"
+    },
+    {
+      "id": "v18pres.u1.mini-badges",
+      "kind": "fileText",
+      "file": "src/components/arena/MiniCombatLog.tsx",
+      "contains": ["return 'HIT'", "return 'CRT'", "return 'KIL'", "return 'RIP'"],
+      "note": "MiniCombatLog keeps short text badges (divergent from Lucide icons)"
+    },
+    {
+      "id": "v18pres.u1.tactical-icons",
+      "kind": "fileText",
+      "file": "src/components/arena/TacticalLogView.tsx",
+      "contains": ["<Swords", "<Zap", "<Skull", "<Shield"],
+      "note": "TacticalLogView keeps per-type Lucide icons"
+    },
+    {
+      "id": "v18pres.u2.storm",
+      "kind": "fileText",
+      "file": "src/components/arena/weather/effects/stormEffects.tsx",
+      "contains": ["animate", "Storm"],
+      "note": "weather effect keeps divergent visuals"
+    },
+    {
+      "id": "v18pres.u2.heat",
+      "kind": "fileText",
+      "file": "src/components/arena/weather/effects/heatEffects.tsx",
+      "contains": ["Mirage", "Heat"],
+      "note": "weather effect keeps divergent visuals"
+    },
+    {
+      "id": "v18pres.u2.fog",
+      "kind": "fileText",
+      "file": "src/components/arena/weather/effects/fogEffects.tsx",
+      "contains": ["Fog"],
+      "note": "weather effect keeps divergent visuals"
+    },
+    {
+      "id": "v18pres.u2.special",
+      "kind": "fileText",
+      "file": "src/components/arena/weather/effects/specialEffects.tsx",
+      "contains": ["star"],
+      "note": "weather effect keeps divergent visuals"
+    },
+    {
+      "id": "v18pres.u3.playerPressure",
+      "kind": "fileText",
+      "file": "src/test/engine/ai/workers/competitionWorker/playerPressure.test.ts",
+      "contains": ["expect("],
+      "matches": ["eval(uate)?BoutOffer"],
+      "note": "spec keeps its own scenario semantics"
+    },
+    {
+      "id": "v18pres.u3.venueCounter",
+      "kind": "fileText",
+      "file": "src/test/engine/ai/workers/competitionWorker/venueCounter.test.ts",
+      "contains": ["expect("],
+      "matches": ["eval(uate)?BoutOffer"],
+      "note": "spec keeps its own scenario semantics"
+    },
+    {
+      "id": "v18pres.u3.styleMatchupGate",
+      "kind": "fileText",
+      "file": "src/test/engine/ai/workers/competitionWorker/styleMatchupGate.test.ts",
+      "contains": ["expect("],
+      "matches": ["eval(uate)?BoutOffer"],
+      "note": "spec keeps its own scenario semantics"
+    },
+    {
+      "id": "v18pres.u3.desperationGate",
+      "kind": "fileText",
+      "file": "src/test/engine/ai/workers/competitionWorker/desperationGate.test.ts",
+      "contains": ["expect("],
+      "matches": ["eval(uate)?BoutOffer"],
+      "note": "spec keeps its own scenario semantics"
+    },
+    {
+      "id": "v18pres.u3.promoterAwareness",
+      "kind": "fileText",
+      "file": "src/test/engine/ai/workers/competitionWorker/promoterAwareness.test.ts",
+      "contains": ["expect("],
+      "matches": ["eval(uate)?BoutOffer"],
+      "note": "spec keeps its own scenario semantics"
+    },
+    {
+      "id": "v18pres.u4.dialog",
+      "kind": "fileText",
+      "file": "src/components/ui/dialog.tsx",
+      "contains": ["DialogPrimitive"],
+      "note": "overlay keeps distinct primitive"
+    },
+    {
+      "id": "v18pres.u4.sheet",
+      "kind": "fileText",
+      "file": "src/components/ui/sheet.tsx",
+      "contains": ["SheetPrimitive"],
+      "note": "overlay keeps distinct primitive"
+    },
+    {
+      "id": "v18pres.u4.alert-dialog",
+      "kind": "fileText",
+      "file": "src/components/ui/alert-dialog.tsx",
+      "contains": ["AlertDialogPrimitive"],
+      "note": "overlay keeps distinct primitive"
+    },
+    {
+      "id": "v18pres.u4.select",
+      "kind": "fileText",
+      "file": "src/components/ui/select.tsx",
+      "contains": ["SelectPrimitive"],
+      "note": "overlay keeps distinct primitive"
+    },
+    {
+      "id": "v18pres.u4.tabs",
+      "kind": "fileText",
+      "file": "src/components/ui/tabs.tsx",
+      "contains": ["TabsPrimitive"],
+      "note": "overlay keeps distinct primitive"
+    },
+    {
+      "id": "v18pres.u5.useAdminTools",
+      "kind": "fileText",
+      "file": "src/pages/AdminTools/hooks/useAdminTools.ts",
+      "contains": ["skipWeek", "skipMonth", "skipSeason"],
+      "note": "page hook keeps distinct return shape"
+    },
+    {
+      "id": "v18pres.u5.useControlCenter",
+      "kind": "fileText",
+      "file": "src/pages/ControlCenter/hooks/useControlCenter.ts",
+      "contains": ["arenaHistory", "boutOffers"],
+      "note": "page hook keeps distinct return shape"
+    },
+    {
+      "id": "v18pres.u5.useFtueFlow",
+      "kind": "fileText",
+      "file": "src/pages/orphanage/useFtueFlow.ts",
+      "contains": ["step", "useOrphanSelection"],
+      "note": "page hook keeps distinct return shape"
+    },
+    {
+      "id": "v18pres.u5.useOrphanSelection",
+      "kind": "fileText",
+      "file": "src/pages/orphanage/ftueFlow/useOrphanSelection.ts",
+      "contains": ["orphanPool", "selectedWarriors"],
+      "note": "page hook keeps distinct return shape"
+    },
+    {
+      "id": "v18pres.u5.useStartGame",
+      "kind": "fileText",
+      "file": "src/pages/startGame/useStartGame.ts",
+      "contains": ["screen", "slots"],
+      "note": "page hook keeps distinct return shape"
+    },
+    {
+      "id": "v18pres.u6.seasonal-handlers",
+      "kind": "fileText",
+      "file": "src/engine/pipeline/seasonal.ts",
+      "contains": ["chaos_rift", "fame_boost", "tavern_brawl", "plague_outbreak"],
+      "note": "offseason handler map keeps per-event effectType keys"
+    },
+    {
+      "id": "v18pres.u7.commonCorpus-nonempty",
+      "kind": "fileNonEmpty",
+      "file": "src/data/names/commonCorpus.ts",
+      "note": "ordered design data stays populated"
+    },
+    {
+      "id": "v18pres.u7.stableNames-order",
+      "kind": "orderedLiterals",
+      "file": "src/data/names/stableNames.ts",
+      "sequence": ["'The Bleeding'", "'The Severed'"],
+      "note": "ordered literal table keeps ordering"
+    },
+    {
+      "id": "v18pres.u7.ownerNames-order",
+      "kind": "orderedLiterals",
+      "file": "src/data/names/ownerNames.ts",
+      "sequence": ["'Aldric'", "'Balthazar'"],
+      "note": "ordered literal table keeps ordering"
+    },
+    {
+      "id": "v18pres.u8.pipelineStages",
+      "kind": "fileText",
+      "file": "src/engine/pipeline/pipelineStages.ts",
+      "contains": ["EXCLUSIVE_STRATEGY_KEYS", "'legacyFounderQueue'"],
+      "note": "distinct state-field key list not merged"
+    },
+    {
+      "id": "v18pres.u8.plausibility",
+      "kind": "fileText",
+      "file": "src/engine/storage/opfsArchive/plausibility.ts",
+      "contains": ["ARRAY_FIELDS", "'graveyard'"],
+      "note": "distinct state-field key list not merged"
+    },
+    {
+      "id": "v18pres.u8.registry",
+      "kind": "fileText",
+      "file": "src/engine/traits/registry.ts",
+      "contains": ["LEGACY_TRAIT_ORDER"],
+      "note": "distinct state-field key list not merged"
+    },
+    {
+      "id": "v18pres.u9.counters",
+      "kind": "fileText",
+      "file": "src/engine/ai/workers/competitionWorker/offerProcessor/counters.ts",
+      "contains": ["Countered"],
+      "note": "resolveCounteredOffers keeps per-counter-type verdict branches"
+    },
+    {
+      "id": "v18pres.u10.enumSync-literals",
+      "kind": "fileText",
+      "file": "src/test/schemas/enumSourcesSync.test.ts",
+      "matches": ["'Clear'|'Rainy'|'Sweltering'"],
+      "note": "sync spec re-enumerates canonical literals (import would make the pin vacuous)"
+    },
+    {
+      "id": "v18pres.u10.terms-literals",
+      "kind": "fileText",
+      "file": "src/test/config/terminology.test.ts",
+      "contains": ["Personnel Intel"],
+      "note": "terminology spec keeps literal pin"
+    },
+    {
+      "id": "v19pres.u1.fixture-defaults",
+      "kind": "fileText",
+      "file": "src/test/_fixtures/competitionWorker.ts",
+      "contains": ["evaluateBoutOffer({ currentWeek: 5, weather: 'Clear', ...args })"],
+      "note": "shared harness injects only the two defaults; scenario args flow through ...args"
+    },
+    {
+      "id": "v19pres.u1.desperationGate",
+      "kind": "fileText",
+      "file": "src/test/engine/ai/workers/competitionWorker/desperationGate.test.ts",
+      "contains": ["severeInjury"],
+      "note": "spec keeps divergent scenario payload"
+    },
+    {
+      "id": "v19pres.u1.playerPressure",
+      "kind": "fileText",
+      "file": "src/test/engine/ai/workers/competitionWorker/playerPressure.test.ts",
+      "contains": ["dominantRankings"],
+      "note": "spec keeps divergent scenario payload"
+    },
+    {
+      "id": "v19pres.u1.venueCounter",
+      "kind": "fileText",
+      "file": "src/test/engine/ai/workers/competitionWorker/venueCounter.test.ts",
+      "matches": ["venue|Venue"],
+      "note": "spec keeps divergent scenario payload"
+    },
+    {
+      "id": "v19pres.u1.styleMatchupGate",
+      "kind": "fileText",
+      "file": "src/test/engine/ai/workers/competitionWorker/styleMatchupGate.test.ts",
+      "contains": ["verdict"],
+      "note": "spec keeps divergent scenario payload"
+    },
+    {
+      "id": "v19pres.u1.promoterAwareness",
+      "kind": "fileText",
+      "file": "src/test/engine/ai/workers/competitionWorker/promoterAwareness.test.ts",
+      "matches": ["promoter|Promoter"],
+      "note": "spec keeps divergent scenario payload"
+    },
+    {
+      "id": "v19pres.u2.bidRoster-params",
+      "kind": "fileText",
+      "file": "src/test/_fixtures/bidRoster.ts",
+      "flags": "s",
+      "matches": ["makeBidRival\\s*=\\s*\\(\\s*overrides.*ownerOver"],
+      "note": "factory takes per-site overrides — variation moved into parameters"
+    },
+    {
+      "id": "v19pres.u2.factories-params",
+      "kind": "fileText",
+      "file": "src/test/_fixtures/factories.ts",
+      "matches": [
+        "export function \\w*StubFight\\(over",
+        "export function \\w*SignedOffer\\(",
+        "export function \\w*BoutSummary\\(over",
+        "export const \\w*FlatPotential = \\(v"
+      ],
+      "note": "consolidated factories keep override parameters"
+    },
+    {
+      "id": "v19pres.u2.offseasonCtx-params",
+      "kind": "fileText",
+      "file": "src/test/_fixtures/offseasonCtx.ts",
+      "matches": ["makeOffseasonCtx\\s*=\\s*\\(", "seasonalCallArgs\\s*=\\s*\\("],
+      "note": "ctx factory keeps parameter seams"
+    },
+    {
+      "id": "v19pres.u3.shared-mocks-exist",
+      "kind": "existsAll",
+      "files": [
+        "src/test/_mocks/framerMotion.tsx",
+        "src/test/_mocks/archiveService.ts",
+        "src/test/_mocks/bookmarkStore.ts",
+        "src/test/_mocks/uiBadge.tsx",
+        "src/test/_mocks/uiMeta.ts",
+        "src/test/_mocks/entityLinkDeps.tsx"
+      ],
+      "note": "shared inject-mechanics mocks exist"
+    },
+    {
+      "id": "v19pres.u3.persite-mocks-remain",
+      "kind": "occurrencesAtLeast",
+      "files": [
+        "src/test/components/tournaments/TournamentComponents.test.tsx",
+        "src/test/components/dashboard/BriefingTab.test.tsx",
+        "src/test/components/gazette/GazetteArticle.test.tsx"
+      ],
+      "pattern": "vi\\.mock\\(",
+      "count": 1,
+      "note": "per-spec module selections not hoisted away"
+    },
+    {
+      "id": "v19pres.u4.arenaTitle-builder",
+      "kind": "fileText",
+      "file": "src/test/_fixtures/arenaTitle.ts",
+      "matches": ["export function \\w*VenueWarriorAt\\("],
+      "note": "shared builder keeps override seam"
+    },
+    {
+      "id": "v19pres.u4.determinism-builder",
+      "kind": "fileText",
+      "file": "src/test/_fixtures/determinism.ts",
+      "matches": ["export function \\w*FlatWarrior\\("],
+      "note": "shared builder keeps override seam"
+    },
+    {
+      "id": "v19pres.u4.intelDossier-builder",
+      "kind": "fileText",
+      "file": "src/test/_fixtures/intelDossier.ts",
+      "matches": ["selfVsOppState\\(over"],
+      "note": "shared builder keeps override seam"
+    },
+    {
+      "id": "v19pres.u4.offerCard-builder",
+      "kind": "fileText",
+      "file": "src/test/_fixtures/offerCard.ts",
+      "matches": ["export const \\w*Offer = \\(over"],
+      "note": "shared builder keeps override seam"
+    },
+    {
+      "id": "v19pres.u5.statWarrior-params",
+      "kind": "fileText",
+      "file": "src/test/_fixtures/statWarrior.ts",
+      "matches": [
+        "export function \\w*StatWarrior\\(\\s*style: FightingStyle,\\s*id: string,\\s*attrs\\?"
+      ],
+      "note": "combat win-rate harness keeps style/matchup parameters"
+    },
+    {
+      "id": "v19pres.u5.determinism-params",
+      "kind": "fileText",
+      "file": "src/test/_fixtures/determinism.ts",
+      "matches": [
+        "simulateDeterministically\\(warriorA: Warrior, warriorD: Warrior, seed: number\\)"
+      ],
+      "note": "rng-seed parameter preserved"
+    },
+    {
+      "id": "v19pres.u6.CROWD_KILL_BONUS",
+      "kind": "fileText",
+      "file": "src/engine/simulate/initialization.ts",
+      "contains": ["CROWD_KILL_BONUS"],
+      "matches": ["CROWD_KILL_BONUS\\["],
+      "notMatches": ["export\\s+(const|interface|type|function|class)\\s+CROWD_KILL_BONUS\\b"],
+      "note": "unexport drain — internal use kept, export gone"
+    },
+    {
+      "id": "v19pres.u6.RivalFightPlanOpts",
+      "kind": "fileText",
+      "file": "src/engine/ai/plan/rivalPlan.ts",
+      "contains": ["RivalFightPlanOpts"],
+      "matches": ["opts:\\s*RivalFightPlanOpts"],
+      "notMatches": ["export\\s+(const|interface|type|function|class)\\s+RivalFightPlanOpts\\b"],
+      "note": "unexport drain — internal use kept, export gone"
+    },
+    {
+      "id": "v19pres.u6.ChosenWarriorOutcome",
+      "kind": "fileText",
+      "file": "src/engine/pipeline/offseasonEvents/helpers.ts",
+      "contains": ["ChosenWarriorOutcome"],
+      "matches": [":\\s*ChosenWarriorOutcome"],
+      "notMatches": ["export\\s+(const|interface|type|function|class)\\s+ChosenWarriorOutcome\\b"],
+      "note": "unexport drain — internal use kept, export gone"
+    },
+    {
+      "id": "v19pres.u6.GrantableStat",
+      "kind": "fileText",
+      "file": "src/engine/pipeline/offseasonEvents/helpers.ts",
+      "contains": ["GrantableStat"],
+      "notMatches": ["export\\s+(const|interface|type|function|class)\\s+GrantableStat\\b"],
+      "note": "unexport drain — internal use kept, export gone"
+    },
+    {
+      "id": "v19pres.u7.AttributeRow",
+      "kind": "fileText",
+      "file": "src/components/warrior/AttributeRow.tsx",
+      "contains": ["bg-arena-gold/20", "text-arena-gold", "border-arena-gold/40"],
+      "notContains": ["rounded-sm"],
+      "note": "radius remediation kept badge styling"
+    },
+    {
+      "id": "v19pres.u7.ExecuteWeekButton",
+      "kind": "fileText",
+      "file": "src/components/layout/ExecuteWeekButton.tsx",
+      "contains": ["bg-arena-gold/20", "text-arena-gold"],
+      "notContains": ["rounded-sm"],
+      "note": "radius remediation kept badge styling"
+    },
+    {
+      "id": "v19pres.u7.WarriorTrainingCard",
+      "kind": "fileText",
+      "file": "src/components/warrior/WarriorTrainingCard.tsx",
+      "contains": ["bg-arena-gold/20", "text-arena-gold"],
+      "notContains": ["rounded-sm"],
+      "note": "radius remediation kept badge styling"
+    },
+    {
+      "id": "v19pres.u7.RivalIntelligenceRow",
+      "kind": "fileText",
+      "file": "src/components/world/RivalIntelligenceRow.tsx",
+      "contains": ["tabular-nums", "tracking-widest"],
+      "notContains": ["rounded-sm"],
+      "note": "radius remediation kept badge styling"
+    },
+    {
+      "id": "v19pres.u7.MarkdownReader-code",
+      "kind": "fileText",
+      "file": "src/components/MarkdownReader.tsx",
+      "contains": ["prose-code:text-accent", "prose-code:rounded-none"],
+      "note": "code chips keep accent styling + intended square radius"
+    },
+    {
+      "id": "v30.careerUpdate-dead-export",
+      "kind": "fileText",
+      "file": "src/engine/warrior/careerUpdate.ts",
+      "notMatches": ["export function updateWarriorAfterBout"],
+      "note": "opposite-semantics footgun stays removed"
+    },
+    {
+      "id": "v30.combatActions-gone",
+      "kind": "notExists",
+      "file": "src/state/slices/worldSlice/combatActions.ts",
+      "note": "hosted only the two dead actions — its return would reintroduce both"
+    },
+    {
+      "id": "v30.worldSlice-types-clean",
+      "kind": "fileText",
+      "file": "src/state/slices/worldSlice/types.ts",
+      "notMatches": ["appendFight:", "updateWarriorStatus:"],
+      "note": "dead action types stay removed"
+    },
+    {
+      "id": "v30.single-extractWeekSummary",
+      "kind": "occurrencesExactly",
+      "dir": "src",
+      "exclude": "/test/",
+      "pattern": "function extractWeekSummary",
+      "count": 1,
+      "note": "namesake collision retired — exactly one engine-wide"
+    },
+    {
+      "id": "v30.offenseDefense-single-interface",
+      "kind": "occurrencesExactly",
+      "files": ["src/engine/combat/resolution/offenseDefense/types.ts"],
+      "pattern": "interface (OffenseDefenseArgs|ResolveCombatOffenseDefenseArgs)",
+      "count": 1,
+      "note": "one of the pair is a type alias — second identical interface may not regrow"
+    },
+    {
+      "id": "v30.results-no-lastBoutWeekImpact",
+      "kind": "fileText",
+      "file": "src/engine/matchmaking/tournamentSelection/resolution/results.ts",
+      "notMatches": ["function lastBoutWeekImpact"],
+      "note": "tournament path consumes shared stampLastBoutWeek emitter"
+    },
+    {
+      "id": "v30.boutResolution-no-rosterUpdateImpacts",
+      "kind": "fileText",
+      "file": "src/engine/bout/services/boutResolution.ts",
+      "notMatches": ["function rosterUpdateImpacts"],
+      "note": "pipeline consumes the shared emitter"
+    }
+  ]
+}

@@ -41,10 +41,7 @@ describe('agent-contract guard', () => {
 
   it('every agent file references the shared contract', () => {
     const missing = agentFiles().filter((f) => !fileText(`.claude/agents/${f}`).includes(CONTRACT));
-    expect(
-      missing,
-      `agents missing a ${CONTRACT} pointer:\n${missing.join('\n')}`
-    ).toEqual([]);
+    expect(missing, `agents missing a ${CONTRACT} pointer:\n${missing.join('\n')}`).toEqual([]);
   });
 
   it('no agent file restates shared boilerplate', () => {
@@ -62,9 +59,7 @@ describe('agent-contract guard', () => {
   });
 
   it('every agent has a journal file', () => {
-    const missing = agentFiles().filter(
-      (f) => !existsSync(path.join(JOURNALS_DIR, f))
-    );
+    const missing = agentFiles().filter((f) => !existsSync(path.join(JOURNALS_DIR, f)));
     expect(
       missing,
       `agents without a .claude/agent-journals/<name>.md journal:\n${missing.join('\n')}`

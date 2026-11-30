@@ -118,10 +118,11 @@ const DEBT_PAIRS = new Set<string>([]);
 // fight-summary literals → shared pins, mock preambles → __SHARED_MOCKS. The 5
 // pairs left live are preamble/call-shape echoes registered knowingly below —
 // same exemption category as the V18 tournamentSelection preambles.
-// V20: +1 — v20Components.guard shares StyleMeterTable's mock preamble
-// (registered exempt below), → 13.
-// V21: +1 — v20↔v21 narrative guards share the pool-uniqueness harness
-// preamble across version waves (registered exempt below), → 14.
+// V20: +1 — the styleMeterProjection guard shares StyleMeterTable's mock
+// preamble (registered exempt below), → 13.
+// V21: +1 — the v20↔v21 narrative guards shared the pool-uniqueness harness
+// preamble; drained when both merged into narrativeData.guard → 13, then
+// megaplan-alloc restored the count below (see next note).
 // Megaplan-alloc: +1 — arenaLookup↔scanInLoop guards share the
 // scanner+allowlist ratchet harness (KNOWN_EXCEPTIONS, stale-entry and
 // why-length assertions); each pins a different invariant → 15.
@@ -180,12 +181,9 @@ const TEST_EXEMPT_PAIRS = new Set([
   'src/test/components/warrior/ChronicleTab.test.tsx|src/test/components/warrior/MissionControlTab.test.tsx',
   // grudgeWorldDecoupling↔playerGrudges share only the factory-import list.
   'src/test/engine/pipeline/grudgeWorldDecoupling.test.ts|src/test/engine/pipeline/playerGrudges.test.ts',
-  // V20 component guard re-uses StyleMeterTable's useGameStore/useShallow
+  // StyleMeterTable-projection guard re-uses its useGameStore/useShallow
   // mock preamble only — its body pins a different post-merge behavior.
-  'src/test/components/charts/StyleMeterTable.test.tsx|src/test/megaplan/v20Components.guard.test.tsx',
-  // v20↔v21 narrative guards share the pool-uniqueness harness preamble
-  // across version waves; each pins a different post-merge union state.
-  'src/test/megaplan/v20Narrative.guard.test.ts|src/test/megaplan/v21Narrative.guard.test.ts',
+  'src/test/components/charts/StyleMeterTable.test.tsx|src/test/megaplan/styleMeterProjection.guard.test.tsx',
   // Sibling ratchet guards share the scanner+allowlist harness preamble
   // (KNOWN_EXCEPTIONS shape, stale-entry/why-length assertions); each
   // guards a different scan invariant — same exemption category as the
@@ -316,7 +314,7 @@ const MIXED_EXEMPT_PAIRS = new Set([
   'src/engine/warrior/skillCalc.ts|src/test/engine/warrior/skillBreakpoints.canon.test.ts',
   // V22 guard pins the CANON_STYLE_PENALTIES literals that skillBreakpoints
   // preserves — canonical chart-literal pin.
-  'src/engine/warrior/skillBreakpoints.ts|src/test/megaplan/v22Canon.guard.test.ts',
+  'src/engine/warrior/skillBreakpoints.ts|src/test/megaplan/canonData.guard.test.ts',
   // V24: PromoterPass now annotates its search/offer bags with
   // OpponentSearchContext/OfferBuildContext (orphan-scan wiring), so the
   // pass's literal ctx fields echo the spec's makeCtx bag — ctx-shape pin.

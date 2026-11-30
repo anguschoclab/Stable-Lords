@@ -60,6 +60,13 @@ budgets, wiring contracts, campaign preservation checks).
 - Duplication ledgers (`duplication.guard.test.ts`) are live and
   shrink-only: removing duplication removes the registered pair, and
   baselines ratchet down but never up.
+- **Simple invariants are data rows, not new spec files** —
+  `invariants.baseline.json` + `invariants.guard.test.ts` run the recurring
+  shapes (exists/absent, literal+regex pins, file/function line budgets,
+  tree-wide absence, occurrence counts, ordered literals). Add a row for a
+  new check; write a named-by-subject `*.guard.test.ts` only when the
+  invariant needs code (dynamic imports, call-shape assertions) — and never
+  version-stamp filenames.
 
 ## Environments
 

@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-// @ts-expect-error — .mjs scanner has no types
 import {
   resolvePath,
   isGeneratedPath,
   extractPaths,
   repoFileIndex,
+  // @ts-expect-error — .mjs scanner has no types
 } from '../../../scripts/skill-path-scan.mjs';
 
 /**

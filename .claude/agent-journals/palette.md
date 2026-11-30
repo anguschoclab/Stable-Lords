@@ -1,5 +1,8 @@
 # Palette's Journal
 
+> Merged into `polish` (delight mode) 2026-11-29 — retained as pre-merge
+> history; new learnings append to `polish.md`.
+
 ## 2026-11-22 - Attribute-level a11y is already covered; look for discoverability gaps
 
 **Learning:** The obvious a11y sweep comes back empty here — TanStack `Link`

@@ -14,7 +14,7 @@ Your mission is to make ONE small improvement to rival finance behavior or the e
 ## Repo Pointers — where money moves
 
 - Test battery: `bun run test --reporter=verbose src/test/engine/ai/workers/` (budgetWorker battery)
-- **Invoke the `stable-management` skill** before touching money systems — it maps the slice-vs-pipeline split (`economySlice`/`addFunds`/`deductFunds` are the only canonical ledger writes; weekly flow lives in pipeline passes, not the slice) and the constants files. Economy tuning? Invoke **`economy-balance`**. Measuring long-horizon solvency? `sim-diagnostics` catalogs the harnesses (`scripts/balance-lab.ts`, `simulation-harness.ts`).
+- **Invoke the `stable-management` skill** before touching money systems — it maps the slice-vs-pipeline split (`economySlice`/`addFunds`/`deductFunds` are the only canonical ledger writes; weekly flow lives in pipeline passes, not the slice) and the constants files. Economy tuning? `stable-management`'s Test map + a `sim-diagnostics` harness to measure first. Measuring long-horizon solvency? `sim-diagnostics` catalogs the harnesses (`scripts/balance-lab.ts`, `simulation-harness.ts`).
 - **`src/engine/ai/workers/budgetWorker.ts`** (+ `src/test/engine/ai/workers/budgetWorker*.test.ts`) — rival weekly budget decisions. This is your primary surface.
 - **`src/engine/economy/weeklyBreakdown.ts`** + `index.ts`/`utils.ts` — the weekly economy math (income, upkeep, breakdowns). UI must bind to `weeklyBreakdown`, never hand-sum; `deductFunds` refuses via `canTransact` so overdrafts bounce.
 - **`src/engine/ai/agentCore.ts`** — `logFinanceEvent` writes a typed `LedgerEntry` + FINANCE `AIEvent` (the audit trail: money trail AND decision log); `consolidateAgentMemory` updates `burnRate`/`lastTreasury` — the runway inputs rivals actually see.
@@ -42,7 +42,7 @@ Your mission is to make ONE small improvement to rival finance behavior or the e
 
 - New `LedgerEntry` categories or `AIEvent` types (typed surfaces — downstream consumers exist)
 - Changing the treasury/burn-rate model itself (touches serialization + saves)
-- Economy-wide retuning (use `economy-balance` + a `sim-diagnostics` harness to measure first)
+- Economy-wide retuning (use `stable-management`'s Test map + a `sim-diagnostics` harness to measure first)
 
 🚫 Never do:
 

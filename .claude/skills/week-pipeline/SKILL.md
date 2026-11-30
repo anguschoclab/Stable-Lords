@@ -60,6 +60,27 @@ another same-stage pass's writes. Impacts merge in declaration order.
 bun run test --reporter=verbose src/test/engine/pipeline/weekPipelineDAG.test.ts src/test/engine/pipeline/passOrdering.test.ts src/test/engine/pipeline/passPurity.test.ts src/test/engine/pipeline/impactMergeOrder.test.ts src/test/engine/pipeline/mutableInput.test.ts
 ```
 
+## Autosim integration
+
+The authority is `src/engine/autosim/autosim.ts`: one sequential loop checks
+stops **every week** — quarter-batched advancement was removed. Week one
+clones the input; later iterations use autosim-owned state with
+`mutableInput`. Player offers use the shared rival `evaluateBoutOffer`
+evaluator, not a hype/purse threshold; counter verdicts are declined.
+Council autopilot applies council decisions. Completion, cancellation, and
+stops use the terminal tournament sweep; bankruptcy uses
+`BANKRUPTCY_THRESHOLD` — inspect the source for current stop-reason mapping
+rather than equating raw stop keys with result keys.
+
+```bash
+bun run test --reporter=verbose "src/test/engine/autosim/" "src/test/engine/weekPipeline.test.ts"
+bun run test:slow "src/test/integration/autosim.slow.test.ts" "src/test/integration/weekAdvancement.slow.test.ts"
+bun run test:slow "src/test/integration/livingWorld.slow.test.ts" "src/test/integration/worldLiveness.slow.test.ts"
+```
+
+The slow flows are deliberate checks for autosim/pipeline changes, not routine
+verification for unrelated work.
+
 ## Notes
 
 - `WeekPipelineContext` carries `currentWeek`, `nextWeek`, `nextYear`,

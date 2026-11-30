@@ -47,14 +47,38 @@ Slice actions per `add-player-action`: offer responses (`respondToBoutOffer`),
 challenge/avoid marks (`playerActions`), naming. Anything that must resolve
 _every week_ belongs in a pipeline pass, not an action.
 
-## Verification
+## Test map
+
+Economy:
+
+```bash
+bun run test --reporter=verbose "src/test/engine/economy/" "src/test/engine/metaDrift.test.ts"
+bun run test:slow "src/test/engine/economy/balance.slow.test.ts" "src/test/engine/economy/worldBalance.slow.test.ts"
+bun run oracle:daily
+```
+
+Recruitment/scouting/draft:
+
+```bash
+bun run test --reporter=verbose "src/test/engine/recruitment.test.ts" "src/test/engine/recruitment/" "src/test/engine/scouting.test.ts" "src/test/engine/scouting/" "src/test/engine/recruitScouting.test.ts" "src/test/engine/draftService.test.ts" "src/test/engine/potential.test.ts"
+bun run test --reporter=verbose "src/test/engine/ai/recruitMaterialization.parity.test.ts" "src/test/engine/owner/recruitmentUnification.test.ts"
+```
 
 - `bun run oracle:daily` — the 1000-week economy/balance report
   (`docs/reports/daily-balance-report.md`) tracks treasury inflation,
   bankruptcy churn, upkeep drift. Watch the floors: treasury >100k inflating →
-  raise `WARRIOR_UPKEEP_BASE` or lower `FIGHT_PURSE` (per `economy-balance`).
-- Tests: `src/test/engine/economy/` (incl. `balance.slow.test.ts`),
-  `src/test/engine/ai/` (see `ai-agent` skill), `src/test/engine/recruitment*`,
-  `src/test/engine/scouting*`, `src/test/engine/draftService*`.
+  raise `WARRIOR_UPKEEP_BASE` or lower `FIGHT_PURSE`. The oracle runs **1,000
+  weeks**, not 100 or 50, and overwrites the report — a shorter run uses the
+  `sim-diagnostics` harnesses, not an unsupported `quick` keyword. Read
+  current constants and the backlog before proposing economy or lethality
+  changes; a report recommendation is not permission to alter canon.
+- Tier weights come from `rollPotentialTier` in
+  `src/engine/warrior/potential.ts` (Common 50%, Promising 30%, Exceptional
+  15%, Prodigy 5%), not the former percentages that totaled only 60%.
+  Generation flows through `src/engine/recruitment/recruitment/generate.ts`;
+  signing must preserve recruit identity, lineage, favorites, traits, and
+  avatar metadata rather than rerolling a different warrior. Seeded
+  name/style draws are order-sensitive. Compare player/AI materialization,
+  not just pool creation.
 - Intentional AI/player asymmetries (`AI_TRAINING_EFFECTIVENESS` etc.) are
   adjudicated house rules — `docs/MEGAPLAN_BACKLOG.md` §3; don't "fix" them.

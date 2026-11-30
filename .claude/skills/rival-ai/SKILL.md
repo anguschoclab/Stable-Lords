@@ -64,7 +64,17 @@ extend the snapshot instead (see `perf-audit` for the once-per-tick rubric).
   `src/engine/matchmaking/` (`grudgeMatches`, `bloodfeud`, `rivalryLogic`),
   not in `ai/`; read both when touching vendetta behavior.
 
-## Verify
+## Test map
 
-`ai-agent` (runner) maps the focused test dirs; `stable-management` for roster
-moves, `week-pipeline` for the pass contract, `recruitment-scout` for draft.
+```bash
+bun run test --reporter=verbose "src/test/engine/ai/"
+bun run test --reporter=verbose "src/test/engine/ai/workers/"
+bun run test --reporter=verbose "src/test/engine/ai/intentEngine.test.ts"
+bun run test --reporter=verbose "src/test/engine/ai/bankruptcyService.test.ts"
+```
+
+Use `-t "pattern"` inside the selected directory for a test-title filter —
+resolve a supplied keyword to a real path before running; add
+owner/recruitment/pipeline tests when the change crosses those boundaries.
+`stable-management` for roster moves, `week-pipeline` for the pass contract,
+`stable-management`'s recruitment test-map for draft.

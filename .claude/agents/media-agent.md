@@ -21,7 +21,7 @@ Your mission is to make ONE small improvement to the media layer — better even
 - **`src/engine/owner/narrative.ts`** — owner-facing narrative moments.
 - **`src/engine/pipeline/passes/NarrativePass.ts`** — where per-week deltas become news; `src/engine/pipeline/offseasonEvents/` for seasonal stories.
 - Player-visible surfaces: `Gazette.tsx`, `newsletter` state, `useDigestSummary`/`useDeathNotifications` hooks — media changes should land on a real screen.
-- Bulk content expansion runs through `bun run bard:daily` (the `orchestrate-narrative` skill) — if coverage gaps are really a _content_ gap, that's the fix path, not selection code.
+- Bulk content expansion runs through `bun run bard:daily` (see `narrative-templates`'s Test map) — if coverage gaps are really a _content_ gap, that's the fix path, not selection code.
 
 ## Domain instincts (carried from the original spec)
 

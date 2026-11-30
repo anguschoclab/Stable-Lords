@@ -41,11 +41,21 @@ wiring is compile-enforced end to end: a handler keyed on a non-canonical
   characterizes every event: same seed = same impact, stable shape across seeds.
   A handler that isn't deterministic fails CI.
 
-## Verify
+## Test map
 
 ```bash
-bun run test --reporter=verbose src/test/data/seasonalEventHandlerCoverage.test.ts src/test/engine/pipeline/offseasonDeterminism.test.ts src/test/engine/pipeline/passes/SeasonalPass.test.ts
+bun run test --reporter=verbose "src/test/engine/pipeline/passes/SeasonalPass.test.ts" "src/test/engine/pipeline/offseasonDeterminism.test.ts" "src/test/data/seasonalEventHandlerCoverage.test.ts"
+bun run test --reporter=verbose "src/test/engine/pipeline/"
 ```
+
+- `runSeasonalPass` selects one event key at the transition to week 1;
+  handlers can legitimately no-op when eligibility conditions fail. Events
+  live in `src/data/narrative/offseason.json`, not a monolithic
+  narrativeContent.json.
+- The second command is the broader fast pipeline suite, including individual
+  event specs such as `elegyForTheFallen.test.ts`. Resolve a supplied event
+  keyword to its test file or a verified test title; do not pass shell globs
+  that only happen to expand on one platform.
 
 ## Notes
 

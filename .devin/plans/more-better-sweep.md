@@ -7,7 +7,53 @@ Implement the more-better recommendations in five green commits, test-first: ext
 - ✅ **Commit 1 landed** (`fa71f21b` pushed): `--force` dropped from `type-check`; `friction-report` npm alias added; plan file committed.
 - ✅ **W1 landed upstream** — committed/pushed externally as `2444ff620` (agent rewrites + bard/engine-reviewer merges + deletions + GUARD_REGISTRY), `18ae07a69` (contract + guard + remaining rewrites + journal banners), `3571fed31` (run-agents prepend + roster + journal README). 19 agents; `agentContract.guard` + `testQualityAudit` green at HEAD.
 - ⚠️ **Upstream divergence:** remote pre-merged `palette`→`polish` and `curator`→**`lens`** (opposite of drafted lens→curator — adopted upstream's direction). Journals use "pre-merge history" header pointers, not content appends. `frictionReport.test.ts` → renamed `.slow.test.ts` + `node` pragma upstream (same fix path as local).
-- ⬜ **Remaining:** W2 (skills fold — commit 3), W3 (guards baseline — commit 4), final verification. Upstream also authored `.devin/plans/plan-more-better-fold.md` + updated `.claude/skills/more-better/SKILL.md` — read before starting W2/W3 in case the other track pre-landed work.
+- ⚙️ **Skills fold in progress** — `.claude/skills/repo-commands/SKILL.md` authored (uncommitted; absorbs all 10 runner skills incl. tier table, lint/type-check/format/build, coverage floors, electron lanes, e2e matrix, oracle). Remaining in W3: Test-map sections into 9 domain skills, delete 20 skill dirs, repoint refs (AGENTS.md skills list; agents: bard/chaos-weaver/crisis-agent/finance-agent/media-agent/recruitment-agent; skills: combat-domain/narrative-templates/rival-ai/sim-diagnostics/stable-management/tournament-cycle/warrior-development/more-better).
+- ⬜ **Remaining:** W3 (guards baseline — commit 4), final verification. Reference sweep complete: `TournamentsReadiness.test.tsx` hits are `data-testid`s (not skill refs); `narrativeValidatorExtension.slow.test.ts:14` + `bun run narrative-validate` occurrences are npm-script names (stay); README.md has no doomed-skill refs.
+
+## Parallel track — fold plan (COMPLETE)
+
+Record of the sibling plan (`plan-more-better-fold.md`) — folded in here so
+this doc is the single ledger for the sweep.
+
+**Goal:** fold the external more-better proposal into `more-better/SKILL.md`,
+fix its dangling refs, extend `skill-path-scan` to cover `.claude/` paths
+end-to-end (`PATH_RE` + index roots + generated-prefix allowlist), then audit
+agents/skills for real overlaps with adjudicated merges.
+
+### Validation results (two passes against live code)
+
+| Claim                                                       | Verdict                       | Evidence                                                                                                                                                                                                                                                        |
+| ----------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.claude/agent-contract.md` + `repo-commands` skill missing | **APPROVED**                  | Referenced at `SKILL.md:23-24`; neither exists anywhere                                                                                                                                                                                                         |
+| `PATH_RE` lacks `.claude/`                                  | **APPROVED**                  | `skill-path-scan.mjs:28`                                                                                                                                                                                                                                        |
+| PATH_RE alone suffices                                      | **DISPROVED**                 | `repoFileIndex()` roots = `['src','scripts','docs','e2e','test','public']` — `.claude/` globs resolve via index → roots must gain `.claude`                                                                                                                     |
+| Index alone suffices                                        | **DISPROVED (2nd pass)**      | `.claude/backups/` exists locally but is **gitignored** (`.gitignore:40`) and referenced by `lore-keeper.md:43,58` + `bard.md:55,95` → resolves locally, fails clean CI — the same miss-class as `scripts/out`. Needs `GENERATED_PREFIXES += '.claude/backups'` |
+| `.claude/agent-journals/` refs                              | **VERIFIED SAFE**             | tracked (not ignored), exists locally → resolves on clean CI via fs+index                                                                                                                                                                                       |
+| Blast radius after all 3 fixes                              | **VERIFIED = 1 literal miss** | 33 `.claude/` refs resolve; `agent-contract.md` stays flagged (real bug — doc fix covers); globs resolve post-index-extension                                                                                                                                   |
+| Specs need new exports                                      | **APPROVED**                  | `extractPaths`, `repoFileIndex` module-private; isMain gate makes import safe                                                                                                                                                                                   |
+| bolt ↔ perf-auditor overlap                                 | **DISPROVED**                 | intentional split — auditor audits, bolt implements; keep both                                                                                                                                                                                                  |
+| palette ↔ polish overlap                                    | **APPROVED**                  | both are micro-UX/a11y single-improvement agents (add-delight vs remove-friction framing) — prime merge/modes candidate                                                                                                                                         |
+| curator ↔ lens overlap                                      | **PARTIAL**                   | adjacent but distinct verbs (surface datum vs ship chart) — adjudicate                                                                                                                                                                                          |
+| "When to use" section convention                            | **NOVEL**                     | zero other SKILL.md files use it — more-better gets it first                                                                                                                                                                                                    |
+| CLAUDE.md/docs-audit bloat                                  | **DISPROVED**                 | CLAUDE.md = 44 lines; audits already split `engineering/` live vs `archive/audits/` frozen; `docs/audit/` doesn't exist                                                                                                                                         |
+| Boilerplate-tax paths missing                               | **DISPROVED**                 | runner skills + verify-implementation/honest-assessment/ui-honesty-audit/guard-ratchet already encode it                                                                                                                                                        |
+
+### Status — all phases landed
+
+- ~~Phase T~~ **DONE** — 6 spec cases authored, observed RED (missing exports, missing allowlist) → `3c2a0ab00`
+- ~~Phase I scanner~~ **DONE** — `PATH_RE` + index roots + `.claude/backups` allowlist + exports; 12/12 green → `3c2a0ab00` + prettier `0d1d47a43`
+- ~~Phase I SKILL.md~~ **DONE** — When-to-use + Steps + 2 anti-patterns + P1 guard line → `ffd4a09b6`; Principle 2 repointed to now-real `.claude/agent-contract.md` (created by `18ae07a69`, injected via `scripts/run-agents.mjs`) → `fa8879247`
+- ~~Phase C merges~~ **DONE** — adjudicated: palette→polish + curator→lens (`0dac75f34`/`905988fe9`/`f611dcf1b`); parallel session extended: lore-keeper→bard, combat-engine-reviewer→engine-reviewer, shared contract materialized + guard (`agentContract.guard.test.ts`); CLAUDE.md roster fixed (`3571fed31` + user edit)
+- ~~frictionReport spec~~ **FIXED** — was fast-tier subprocess spec tripping `DOM_GLOBALS_RE` on the word "window"; renamed `.slow.test.ts` + `@vitest-environment node` pragma (`eb799088c`/`6f64cc790`)
+- ~~Phase V~~ **DONE** — 1051 files / 11,193 tests green; type-check + lint clean; scanner 398 refs resolve
+
+### What this leaves for the sweep
+
+- The runner-skill deletion list is unchanged — `.claude/skills/<name>` refs in
+  docs/agents get repointed in W2's repoint step.
+- `agent-contract.md` now existing means SKILL.md Principle 2 cites it
+  directly again (`fa8879247`) — no residual dangling refs.
+- Guard-baseline W3 is untouched by this track.
 
 ## Summary
 
@@ -18,6 +64,7 @@ Decisions confirmed with user: near-twins-only agent merges; full skill fold (sl
 ## Validation of draft assumptions (codebase-audited)
 
 **Approved as drafted:**
+
 - 20/23 agents carry the boilerplate (Repo Commands / Boundaries / journal / `Commit directly to main`); the 3 reviewers (`engine-reviewer`, `combat-engine-reviewer`, `perf-auditor`) don't — grep-verified.
 - `.agents/agents` is a symlink to `../.claude/agents` — deletions propagate to `agy` discovery automatically; `launch.json`, `settings.local.json`, `e2e/` carry no agent/skill refs.
 - `megaplan` is a NON_MIRROR dir (not in `CATEGORY_DOMAIN`) — merged semantic specs importing prod modules are legal; zero-prod-import specs are exempt from category conformance.
@@ -27,6 +74,7 @@ Decisions confirmed with user: near-twins-only agent merges; full skill fold (sl
 - `v11Dedup`'s `PROD_CLUSTER_CEILING=50` subprocess check is strictly weaker than `duplication.guard`'s `SRC_TO_SRC_BASELINE=29` live ledger — retirement is sound.
 
 **Corrected by audit:**
+
 - **`scripts/friction-report.mjs` and `src/test/scripts/frictionReport.test.ts` already exist** (commits `92962e86a`, `51c129043`) and match the more-better skill doc exactly (`--days`, three sections, exit-clean). W4 becomes verify-only + an optional `package.json` alias — no script authoring.
 - **`v11Wiring.contract`** is a consumer-graph check (exports-consumed / symbol-consumed), not a literal probe → stays as renamed `wiringContracts.guard.test.ts`.
 - **`v14EntryPoints`** is a composite allowlist check (`ALLOWED_CALLERS` map + `DEAD_SURFACE` + session-routing) → rename `entryPoints.guard.test.ts`; its allowlists move to `invariants.baseline.json` ONLY if a dedicated `callAllowlist` row kind proves clean; otherwise the data stays in-spec (it's already allowlist-shaped).
@@ -43,9 +91,9 @@ Decisions confirmed with user: near-twins-only agent merges; full skill fold (sl
 
 ## Phase 0 — Author new guards FIRST (test-first)
 
-1. **Write `src/test/megaplan/agentContract.guard.test.ts`** + create `.claude/agent-contract.md` (full content — it must exist for the guard): guard asserts (a) contract exists, (b) every `.claude/agents/*.md` references `.claude/agent-contract.md`, (c) boilerplate denylist absent from agent files (`Commit directly to \`main\``, `agent-journals/ is tracked agent memory`, `conventional-commit title`, `## Repo Commands` heading, `## Boundaries` heading), (d) journal-file parity (each agent's `.claude/agent-journals/<name>.md` exists). Register in GUARD_REGISTRY. → **RED now** (boilerplate present, no contract refs); stays red through W1 until the agent rewrite lands. It may land in the W1 commit as its RED→GREEN driver, or land green-by-adding-allowlist then tighten — simplest: same commit, written first.
+1. **Write `src/test/megaplan/agentContract.guard.test.ts`** + create `.claude/agent-contract.md` (full content — it must exist for the guard): guard asserts (a) contract exists, (b) every `.claude/agents/*.md` references `.claude/agent-contract.md`, (c) boilerplate denylist absent from agent files ('Commit directly to main', 'agent-journals/ is tracked agent memory', 'conventional-commit title', a `## Repo Commands` heading, a `## Boundaries` heading), (d) journal-file parity (each agent's `.claude/agent-journals/NAME.md` exists). Register in GUARD_REGISTRY. → **RED now** (boilerplate present, no contract refs); stays red through W1 until the agent rewrite lands. It may land in the W1 commit as its RED→GREEN driver, or land green-by-adding-allowlist then tighten — simplest: same commit, written first.
 2. **Write `src/test/megaplan/invariants.guard.test.ts` + `invariants.baseline.json`** with rows ported 1:1 from every mechanical v* assertion → **must be GREEN immediately** (these pin current state — a red row means the port is wrong; fix the row, never the code). Include a meta-test validating the baseline itself: unique ids, required fields per kind, repo-relative posix paths, compilable patterns. Register in GUARD_REGISTRY.
-3. **v* spec deletions happen only after the rows are proven green** — deletion commit also updates GUARD_REGISTRY, `duplication.guard` ledger pairs, and regenerates `runnerGroups.json`.
+3. **v\* spec deletions happen only after the rows are proven green** — deletion commit also updates GUARD_REGISTRY, `duplication.guard` ledger pairs, and regenerates `runnerGroups.json`.
 4. Skills fold introduces no new test — `skillPathScan.guard.slow.test.ts` is the existing gate; additionally add `treeAbsent`/`notContains` rows to the baseline covering `.claude/skills/<deleted-name>/` path strings in `.claude/` + live docs so removed-skill refs can't silently persist. `frictionReport.test.ts` already exists and passes — W4 needs no new tests.
 
 ## Workstream 1 — Agent contract + merges (23→19)
@@ -64,7 +112,7 @@ Sections extracted from the 20 boilerplate agents' shared core (verified shape: 
 
 ### Rewrite 17 surviving boilerplate agents (post-merge set)
 
-`arena-architect, bard, bolt, chaos-weaver, crisis-agent, curator, finance-agent, governance-agent, mason, media-agent, narrative-agent, polish, recruitment-agent, rivalry-agent, scout, scribe, sentinel` — each keeps: frontmatter (`name`/`description`, updated on merged files), persona intro, `> Contract: `.claude/agent-contract.md` — commands, boundaries, journal, verify, commit format.` pointer, domain pointers/instincts, and `## Domain boundaries` holding only agent-specific bullets (e.g. finance's `logFinanceEvent` invariant, bolt's measure-first rule). Shared sections deleted. During rewrite, repoint doomed-skill references inside these files (8 carry them — see audit).
+`arena-architect, bard, bolt, chaos-weaver, crisis-agent, curator, finance-agent, governance-agent, mason, media-agent, narrative-agent, polish, recruitment-agent, rivalry-agent, scout, scribe, sentinel` — each keeps: frontmatter (`name`/`description`, updated on merged files), persona intro, a 'Contract: `.claude/agent-contract.md`' pointer line covering commands/boundaries/journal/verify/commit-format, domain pointers/instincts, and `## Domain boundaries` holding only agent-specific bullets (e.g. finance's `logFinanceEvent` invariant, bolt's measure-first rule). Shared sections deleted. During rewrite, repoint doomed-skill references inside these files (8 carry them — see audit).
 
 ### Merges — fold absorbed agent verbatim into survivor; keep the union of pointers
 
@@ -92,26 +140,26 @@ Row: `{id, kind, note, files?, candidates?, dir?, pattern?, flags?, max?, file?}
 
 ### Migrate → delete (test-first: rows proven green first)
 
-| Spec | Disposition |
-|---|---|
-| `v11DeadSurface` | `notExists`/`notContains`/`treeAbsent` rows |
-| `v11Restructure` | `fileMaxLines` rows (pass if file absent OR ≤1600→TARGET_BUDGET — port actual constant) |
-| `v11Wiring.contract` | **keep as code** → rename `wiringContracts.guard.test.ts` (`git mv`) |
-| `v11Dedup` (slow) | helper-existence → rows; ceiling check retires (redundant w/ `duplication.guard`) |
-| `v12Dedup`, `v18Dedup`, `v19Dedup` | exists/`notContains` rows; drop doomed filenames from `files` lists |
-| `v12Srp`, `v18Srp`, `v19Srp` | `fnMaxLines` rows (`FN_BUDGET=60` per file) |
-| `v14EntryPoints` | rename `entryPoints.guard.test.ts`; move `ALLOWED_CALLERS`+`DEAD_SURFACE` into baseline only if a `callAllowlist` row kind stays clean — else keep in-spec (it's already data-shaped) |
-| `v14PipelineDocs` | semantic → `git mv` `pipelineDocs.guard.test.ts` |
-| `v18Preservation`, `v19Preservation` | `contains`/`notContains`/`exists` rows |
-| `v20Wiring` | `git mv` `offseasonWiring.guard.test.ts` |
-| `v20Components` | `git mv` `styleMeterProjection.guard.test.tsx` (single-assertion spec; name it after its real subject) |
-| `v20+v21+v29Narrative` | merge → `narrativeData.guard.test.ts` (union of describes; dedupe repeated `expectUniqueStrings` assertions — keep once per pool) |
-| `v20+v21+v29Traits` | merge → `traitsData.guard.test.ts` |
-| `v21Weather` + `v29WeatherStamina` | merge → `weatherData.guard.test.ts` |
-| `v22Canon` + `v23Canon` | merge → `canonData.guard.test.ts` |
-| `v25Archetypes` | `git mv` `archetypes.guard.test.ts` |
-| `v27Tournament` | `git mv` `tournamentData.guard.test.ts` |
-| `v30Surface` | `notContains`/`notExists`/`treeCount` rows |
+| Spec                                 | Disposition                                                                                                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v11DeadSurface`                     | `notExists`/`notContains`/`treeAbsent` rows                                                                                                                                           |
+| `v11Restructure`                     | `fileMaxLines` rows (pass if file absent OR ≤1600→TARGET_BUDGET — port actual constant)                                                                                               |
+| `v11Wiring.contract`                 | **keep as code** → rename `wiringContracts.guard.test.ts` (`git mv`)                                                                                                                  |
+| `v11Dedup` (slow)                    | helper-existence → rows; ceiling check retires (redundant w/ `duplication.guard`)                                                                                                     |
+| `v12Dedup`, `v18Dedup`, `v19Dedup`   | exists/`notContains` rows; drop doomed filenames from `files` lists                                                                                                                   |
+| `v12Srp`, `v18Srp`, `v19Srp`         | `fnMaxLines` rows (`FN_BUDGET=60` per file)                                                                                                                                           |
+| `v14EntryPoints`                     | rename `entryPoints.guard.test.ts`; move `ALLOWED_CALLERS`+`DEAD_SURFACE` into baseline only if a `callAllowlist` row kind stays clean — else keep in-spec (it's already data-shaped) |
+| `v14PipelineDocs`                    | semantic → `git mv` `pipelineDocs.guard.test.ts`                                                                                                                                      |
+| `v18Preservation`, `v19Preservation` | `contains`/`notContains`/`exists` rows                                                                                                                                                |
+| `v20Wiring`                          | `git mv` `offseasonWiring.guard.test.ts`                                                                                                                                              |
+| `v20Components`                      | `git mv` `styleMeterProjection.guard.test.tsx` (single-assertion spec; name it after its real subject)                                                                                |
+| `v20+v21+v29Narrative`               | merge → `narrativeData.guard.test.ts` (union of describes; dedupe repeated `expectUniqueStrings` assertions — keep once per pool)                                                     |
+| `v20+v21+v29Traits`                  | merge → `traitsData.guard.test.ts`                                                                                                                                                    |
+| `v21Weather` + `v29WeatherStamina`   | merge → `weatherData.guard.test.ts`                                                                                                                                                   |
+| `v22Canon` + `v23Canon`              | merge → `canonData.guard.test.ts`                                                                                                                                                     |
+| `v25Archetypes`                      | `git mv` `archetypes.guard.test.ts`                                                                                                                                                   |
+| `v27Tournament`                      | `git mv` `tournamentData.guard.test.ts`                                                                                                                                               |
+| `v30Surface`                         | `notContains`/`notExists`/`treeCount` rows                                                                                                                                            |
 
 ### Same-commit bookkeeping (the audit-critical part)
 

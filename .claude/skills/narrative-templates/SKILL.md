@@ -42,7 +42,7 @@ either add it at the call site or don't use the token.
 - missing required top-level keys.
 
 Run it after every narrative edit — it's the committed CI gate, and the
-`narrative-validate` runner skill maps the test coverage around it
+Test map below covers the spec surface around it
 (`src/test/engine/narrative/`, `src/test/engine/gazette/`).
 
 ## Mood tones
@@ -77,9 +77,22 @@ What must stay true: narrators draw from the **isolated narration rng** so
 narrated === headless outcomes hold — never let a narrator share the
 mechanical stream.
 
-## Verify
+## Test map
 
 ```bash
 bun run narrative-validate
-bun run test --reporter=verbose src/test/engine/narrative/ src/test/engine/gazette/
+bun run test --reporter=verbose "src/test/engine/narrative/" "src/test/engine/gazette/"
 ```
+
+- The validator checks JSON structure, bracket balance, exact duplicates,
+  contamination, and required keys — it does **not** prove every token is
+  supplied by every production caller. Verify token resolution at its actual
+  call site and assert rendered text contains no unresolved tokens. For a
+  supplied keyword, select a real file/directory first; `-t "pattern"`
+  filters test titles, not JSON tokens or event IDs.
+- Bulk expansion: `bun run bard:daily` (`scripts/daily_bard.ts`) reads the
+  `src/data/narrative/*.json` domain files per its `DOMAIN_FILES` map (kept
+  in sync with `src/data/narrative/index.ts`), generates expanded content,
+  splits it back, and writes `docs/reports/daily-bard-report.md`. Requires
+  `GEMINI_API_KEY`; verify a run with `bun run narrative-validate` after.
+  Validation must never launch the paid expansion job.

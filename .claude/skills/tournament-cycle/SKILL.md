@@ -49,7 +49,17 @@ regression, not a shortcut.
 - Matchmaking adjacency: `grudgeMatches`, `rivalryLogic`, `arena` venue
   selection (`tournamentArenaSelection`).
 
-## Verify
+## Test map
 
-`tournament-bracket` (runner) maps the specs; `week-pipeline` for the pass
-wiring; `integration-autosim` for `championshipAdvanceWeek` slow coverage.
+```bash
+bun run test --reporter=verbose "src/test/engine/matchmaking/tournament/" "src/test/engine/matchmaking/tournamentSelection/" "src/test/engine/matchmaking/tournamentResolution.test.ts" "src/test/engine/championship/championsTournament.test.ts" "src/test/state/slices/tournamentSlice.test.ts" "src/test/state/tournamentCycleSerialization.test.ts"
+```
+
+- Narrow targets in the selection directory: `classes.test.ts`,
+  `freeze.test.ts`, `feAccrual.test.ts`, `multiBracketDay.test.ts`,
+  `consequenceParity.test.ts`, `sweep.test.ts`. A fixed 'semifinals are
+  Round 5' claim is not valid for every field size.
+- Season/week advancement:
+  `bun run test:slow "src/test/integration/championshipAdvanceWeek.slow.test.ts"`
+  — use the slow tier only for relevant lifecycle changes.
+- `week-pipeline` for the pass wiring and autosim integration flows.

@@ -41,11 +41,18 @@ The learn caps are adjudicated canon literals (house divergence register,
 - **Determinism** — learn rolls and injury rolls consume seeded rng; a new
   unconditional draw shifts every downstream pick (`determinism-debug`).
 
-## Verification
+## Test map
 
-- Tests: `src/test/engine/training/` (trainingGains, coachLogic,
-  facilityUpkeep, traitCapacity/traitTraining), `src/test/engine/injuries*`,
+```bash
+bun run test --reporter=verbose "src/test/engine/training/" "src/test/engine/trainers.test.ts" "src/test/engine/trainerSpecialties.test.ts" "src/test/engine/trainerAging.test.ts" "src/test/engine/injuries.test.ts" "src/test/engine/injuries/" "src/test/engine/learning/"
+```
+
+- Narrow targets: `src/test/engine/training/trainingGains.test.ts`,
+  `src/test/engine/training/skillDrillParity.test.ts`,
+  `src/test/engine/learning/trainsBurn.test.ts`;
   `src/test/engine/learning/` (`learnCapAndBurn.canon.test.ts` pins the caps),
-  `src/test/engine/aging/` — see the `training-coach` runner skill.
+  `src/test/engine/aging/`. `-t "pattern"` filters titles inside those paths.
+- `traitTraining.integration.slow.test.ts` requires `bun run test:slow`, not
+  the fast runner.
 - Balance read: `bun run oracle:daily` (growth feeds meta drift);
   `scripts/style-probe.ts` for effective-skill reality before touching gains.

@@ -14,7 +14,7 @@ Your mission is to ship ONE small surprise — a new offseason event, a minor wo
 ## Repo Pointers — where chaos gets woven
 
 - Test batteries: `src/test/engine/pipeline/` + `src/test/engine/narrative/` cover seasonal paths
-- **Invoke the `offseason-event` skill before touching `offseasonEvents/`** — the data→type→handler→registry chain compile-checks, and coverage/determinism tests gate it. `pipeline-seasonal` documents the seasonal orchestrator; `week-pipeline` if the surprise ticks weekly.
+- **Invoke the `offseason-event` skill before touching `offseasonEvents/`** — the data→type→handler→registry chain compile-checks, and coverage/determinism tests gate it. `offseason-event`'s Test map documents the seasonal battery; `week-pipeline` if the surprise ticks weekly.
 - If the surprise needs prose, that's `src/data/narrative/*.json` + the `narrative-templates` skill — coordinate with bard's domain, don't duplicate it.
 - **`src/engine/pipeline/seasonal.ts`** — the offseason orchestrator (your namesake is in its header). `EVENT_HANDLERS` is a `satisfies`-checked registry: a handler keyed on a non-canonical `effectType`, or a canonical type with no handler, fails to compile.
 - **`src/engine/pipeline/offseasonEvents/`** — `types.ts` (canonical `OffseasonEffectType`s + event narratives), `index.ts`, and handler families `chaosHandlers/`, `socialHandlers/`, `economicHandlers`, `injuryHandlers` — the existing events (tavern brawl, wandering healer, shadow market…) are the template to imitate.

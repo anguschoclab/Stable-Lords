@@ -77,13 +77,35 @@ check the live effect table before adding a display stat.
 - Canon is off-limits (weapon-suitability CW/W/M/U, mortality data, learn
   caps) — adjudicated divergences in `docs/MEGAPLAN_BACKLOG.md` §3.
 
-## Verify
+## Test map
+
+Focused paths (fast tier unless noted):
+
+| Filter      | What it targets                                                                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| resolution  | `src/test/engine/combat/resolution.test.ts` + `resolution/` dir                                                                               |
+| damage      | `src/test/engine/combat/mechanics/combatDamage.test.ts` + `damageCalc.test.ts`                                                                |
+| fatigue     | `src/test/engine/combat/mechanics/combatFatigue.test.ts`                                                                                      |
+| distance    | `src/test/engine/combat/distanceResolution.test.ts`                                                                                           |
+| exchange    | `src/test/engine/combat/exchangeSubPhases.test.ts`                                                                                            |
+| math        | `src/test/engine/combat/mechanics/combatMath.test.ts`                                                                                         |
+| determinism | `src/test/engine/determinismAudit.test.ts` + `combat/resolutionDeterminism.test.ts`                                                           |
+| bout        | `src/test/engine/bout/boutProcessor.test.ts` + `boutProcessorService.test.ts`                                                                 |
+| simulate    | `src/test/engine/combat/simulate.test.ts` (+ `simulate/` dir, `simulateHelpers`)                                                              |
+| balance     | `src/test/engine/balance/traitNoise.test.ts` + `constants/balanceConstantBounds.test.ts` + `styleMatchupSymmetry` + `traitMultiplierStacking` |
+| narrator    | `src/test/engine/narrative/combatNarrators.test.ts` + `combat/narrator.test.ts`                                                               |
+| factory     | `src/test/engine/factories/` (warriorFactory, gameStateFactory — no combatFactory)                                                            |
 
 ```bash
-bun run test --reporter=verbose src/test/engine/combat/ src/test/engine/bout/
+# all combat tests (fast tier)
+bun run test --reporter=verbose src/test/engine/combat/ src/test/engine/bout/boutProcessor.test.ts src/test/engine/bout/boutProcessorService.test.ts src/test/engine/determinismAudit.test.ts src/test/engine/narrative/combatNarrators.test.ts
+
+# slow-tier hardening + balance (nightly CI gate)
+bun run test:slow src/test/engine/combat/simulation_hardening.slow.test.ts src/test/engine/combat/styleWinConditions.slow.test.ts src/test/engine/combat/traitBalance.slow.test.ts src/test/engine/economy/balance.slow.test.ts
 ```
 
-(see `combat-sim` for the full runner map incl. slow-tier hardening/balance).
+If a test involves RNG, check `determinismAudit.test.ts` first — a
+non-deterministic failure there indicates a seeding regression.
 Empirical check before believing a behavior claim: seeded `simulateFight`
 harness — production callers pass args the way `simulateFight` declares them,
 and A/D position matters (see `verify-implementation`).

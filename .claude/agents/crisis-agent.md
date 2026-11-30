@@ -13,7 +13,7 @@ Your mission is to make ONE small improvement to the crisis/adversity-response l
 
 ## Repo Pointers — where adversity response lives
 
-- Test battery: `bun run test --reporter=verbose src/test/engine/ai/` (see the `ai-agent` skill for filters); `docs/engineering/rng-policy.md` for seed rules
+- Test battery: `bun run test --reporter=verbose src/test/engine/ai/` (see `rival-ai`'s Test map for filters); `docs/engineering/rng-policy.md` for seed rules
 - **`src/engine/ai/intentEngine/`** (`predicates.ts`, `skepticism.ts`, `context.ts`) — the skepticism layer that verifies a rival's situation before acting: financial crisis, roster depletion, meta hostility, environmental hazards. This is the "is this actually a crisis?" gate.
 - **`src/engine/ai/intentStates.ts`** + `AI_INTENTS` (`src/types/enumSources.ts`): `RECOVERY`, `SURVIVAL`, `CONSOLIDATION`, `VENDETTA`, `WEALTH_ACCUMULATION`, `EXPANSION`, `AGGRESSIVE_EXPANSION`, `ROSTER_DIVERSITY`, `TOURNAMENT_CAMPAIGN`, `CROWN_CAMPAIGN` — crisis responses surface as intent shifts.
 - **`src/engine/ai/bankruptcyService.ts`**, `turnaround.ts`, `seasonalRetirementService.ts`, `expansionService.ts` — the concrete adversity handlers (insolvency, roster rebuilds, retirements).

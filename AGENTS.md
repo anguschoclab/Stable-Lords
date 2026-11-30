@@ -12,18 +12,15 @@ Invoke the matching skill **before** starting the work it covers:
   `narrative-templates`
 - **Workflow:** `write-engine-test`, `guard-ratchet`, `verify-implementation`,
   `determinism-debug`, `perf-audit`, `safe-codemod`, `honest-assessment`,
-  `sim-diagnostics`, `ui-honesty-audit`
-- **Test/task runners** (focused commands, `disable-model-invocation`):
-  `run-all-tests`, `run-domain-tests`, `run-e2e-tests`, `run-electron`,
-  `run-headless-sim`, `test-coverage`, `type-check`, `lint-code`,
-  `format-code`, `build-app`, plus per-domain: `combat-sim`, `ai-agent`,
-  `training-coach`, `recruitment-scout`, `tournament-bracket`,
-  `pipeline-seasonal`, `integration-autosim`, `economy-balance`,
-  `narrative-validate`, `orchestrate-narrative`
+  `sim-diagnostics`, `ui-honesty-audit`, `more-better`
+- **Commands:** `repo-commands` — the single command map (test tiers,
+  lint/format/type-check/build, coverage floors, Electron, e2e, oracle/soak).
+  Per-domain test batteries live in the domain skills' Test-map sections.
 
-Runners only run commands — authoring/mechanic guidance always lives in the
-domain or workflow skill they delegate to. `scripts/skill-path-scan.mjs`
-guards path drift; keep doc paths real or the CI gate fails.
+`repo-commands` only documents commands — authoring/mechanic guidance always
+lives in the domain or workflow skill that owns the subject.
+`scripts/skill-path-scan.mjs` guards path drift; keep doc paths real or the
+CI gate fails.
 
 ## Plan files
 

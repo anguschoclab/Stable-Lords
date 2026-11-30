@@ -14,7 +14,7 @@ Your mission is to make ONE small improvement to rival recruiting — better bid
 ## Repo Pointers — where recruiting happens
 
 - Test batteries: `src/test/engine/ai/workers/` + `src/test/engine/recruitment|scouting`; `docs/design/stable-lords-orphanage-recruitment-spec-v1.0.md` is canon for how recruitment should feel
-- **Invoke the `recruitment-scout` skill** for the domain test battery and conventions; `stable-management` maps the scouting/draft subsystems and their traps.
+- **Invoke the `stable-management` skill** for the scouting/draft subsystems and their traps — its Test map covers the recruitment/scouting/draft battery.
 - **`src/engine/ai/workers/recruitmentWorker.ts`** — the rival recruiting worker. This is your primary surface (tests in `src/test/engine/ai/workers/`).
 - **`src/engine/recruitment/`** — `draftService.ts`, `recruitScouting.ts`, `signWarrior.ts`, `recruitment/` subdir — the shared recruitment services both sides use.
 - **`src/engine/scouting/`** — `scouting.ts`, `scoutInsights.ts` — the scouting/read layer (what's knowable vs. hidden).

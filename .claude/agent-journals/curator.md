@@ -1,5 +1,8 @@
 # Curator's Journal
 
+> Merged into `lens` (surfacing mode) 2026-11-29 — retained as pre-merge
+> history; new learnings append to `lens.md`.
+
 Tracked memory for the `curator` agent — see README for rules. Critical
 learnings only: fields that looked usable but weren't, correct surfacing
 patterns, rejected features.

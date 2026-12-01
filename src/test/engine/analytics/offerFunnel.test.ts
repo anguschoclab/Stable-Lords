@@ -242,4 +242,70 @@ describe('createOfferFunnelTracker', () => {
     expect(s.bands.Dominant.repeatRate).toBeCloseTo(1 / 3);
     expect(s.bands.Dominant.weeks).toBe(2);
   });
+
+  it('splits intra-stable spam offers from cross-stable supply (1.0d)', () => {
+    // 79% of player-involving offer volume in the elite baseline was
+    // intra-stable spam — offers pairing two of the player's OWN warriors,
+    // which no rival ever responds to. Lumping them into the band counters
+    // makes before/after supply measurement meaningless: the split must
+    // isolate real cross-stable supply from the noise channel.
+    const pw2 = makeWarrior({ id: 'pw2' as WarriorId, fame: 90 });
+    const { state } = funnelWorld({ roster: [makeWarrior({ id: 'pw1' as WarriorId, fame: 100 }), pw2] });
+    const tracker = createOfferFunnelTracker();
+
+    const intra = makeBoutOffer({
+      id: 'o-intra' as BoutOfferId,
+      warriorIds: ['pw1' as WarriorId, 'pw2' as WarriorId],
+      createdAbsoluteWeek: 114,
+    });
+    const cross = makeBoutOffer({
+      id: 'o-cross' as BoutOfferId,
+      warriorIds: ['rw1' as WarriorId, 'pw1' as WarriorId],
+      createdAbsoluteWeek: 114,
+    });
+    state.boutOffers = {
+      ['o-intra' as BoutOfferId]: intra,
+      ['o-cross' as BoutOfferId]: cross,
+    };
+    tracker.observe(state);
+    tracker.observe({ ...state, absoluteWeek: 116, boutOffers: {} } as GameState);
+
+    const band = tracker.summary().bands.Neutral;
+    expect(band.offersCreated).toBe(2);
+    expect(band.intraOffersCreated).toBe(1);
+    expect(band.crossOffersCreated).toBe(1);
+    expect(band.intraOutcomes.expired).toBe(1);
+    expect(band.crossOutcomes.expired).toBe(1);
+  });
+
+  it('excludes stablemate fights from supply metrics, counting them as intraFights (1.0d)', () => {
+    // A stablemate bout is zero-sum within the player's own roster — it
+    // consumes a warrior-week without supplying competition. Counting it as
+    // a player fight (or worse, a stablemate as a 'unique opponent') inflates
+    // every supply metric the campaign is trying to move.
+    const pw2 = makeWarrior({ id: 'pw2' as WarriorId });
+    const { state } = funnelWorld({
+      roster: [makeWarrior({ id: 'pw1' as WarriorId }), pw2],
+    });
+    const tracker = createOfferFunnelTracker();
+
+    const fight = (a: string, d: string) =>
+      makeFightSummary({
+        warriorIdA: a as WarriorId,
+        warriorIdD: d as WarriorId,
+        absoluteWeek: 113,
+        week: 113,
+      });
+    const w1 = {
+      ...state,
+      absoluteWeek: 114,
+      arenaHistory: [fight('pw1', 'pw2'), fight('pw1', 'opp-a')],
+    } as GameState;
+    tracker.observe(w1);
+
+    const band = tracker.summary().bands.Neutral;
+    expect(band.playerFights).toBe(1); // only the cross-stable fight
+    expect(band.uniqueOpponents).toBe(1);
+    expect(band.intraFights).toBe(1);
+  });
 });

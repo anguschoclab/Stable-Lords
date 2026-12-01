@@ -113,6 +113,14 @@ export interface BandSummary {
   repeatFights: number;
   repeatRate: number;
   uniqueOpponents: number;
+  /** 1.0d split — intra-stable spam isolated from real cross-stable supply. */
+  intraOffersCreated: number;
+  crossOffersCreated: number;
+  intraOutcomes: Record<FunnelOfferRecord['outcome'], number>;
+  crossOutcomes: Record<FunnelOfferRecord['outcome'], number>;
+  /** Stablemate fights — zero-sum within the player's roster, excluded from
+   *  every supply metric but visible as the noise they are. */
+  intraFights: number;
 }
 
 /** Full funnel reduction across the run. */
@@ -145,6 +153,11 @@ const emptyBand = (): BandSummary => ({
   repeatFights: 0,
   repeatRate: 0,
   uniqueOpponents: 0,
+  intraOffersCreated: 0,
+  crossOffersCreated: 0,
+  intraOutcomes: { signed: 0, rejected: 0, expired: 0, unresolved: 0 },
+  crossOutcomes: { signed: 0, rejected: 0, expired: 0, unresolved: 0 },
+  intraFights: 0,
 });
 
 /** Window for repeat-pairing measurement — mirrors historyLogic's 8 weeks. */
@@ -166,7 +179,7 @@ interface TrackerState {
   fightPairKeys: Set<string>;
   fightPairsByBand: Record<
     DominanceBand,
-    { total: number; repeats: number; opponents: Set<string> }
+    { total: number; repeats: number; opponents: Set<string>; intraFights: number }
   >;
   bandWeeks: Record<DominanceBand, number>;
   totalWeeks: number;
@@ -339,6 +352,13 @@ function scanFightPairs(
     const aPlayer = playerIds.has(fight.warriorIdA as string);
     const dPlayer = playerIds.has(fight.warriorIdD as string);
     if (!aPlayer && !dPlayer) continue;
+    // 1.0d: a stablemate bout is zero-sum within the roster — it consumes a
+    // warrior-week without supplying competition. Counted as noise, never as
+    // a player fight, repeat pairing, or 'unique opponent'.
+    if (aPlayer && dPlayer) {
+      t.fightPairsByBand[band].intraFights++;
+      continue;
+    }
     const playerWid = (aPlayer ? fight.warriorIdA : fight.warriorIdD) as string;
     const oppWid = (aPlayer ? fight.warriorIdD : fight.warriorIdA) as string;
     const key = [playerWid, oppWid].sort().join('|');
@@ -377,6 +397,16 @@ function reduceBands(t: TrackerState): {
     offersCreated++;
     b.byChannel[rec.channel]++;
     b.outcomes[rec.outcome]++;
+    // 1.0d: intra-stable spam (no non-player participant) is tracked apart
+    // from real cross-stable supply — lumping them made the elite baseline's
+    // expiry mass unreadable.
+    if (rec.opponentWarriorIds.length === 0) {
+      b.intraOffersCreated++;
+      b.intraOutcomes[rec.outcome]++;
+    } else {
+      b.crossOffersCreated++;
+      b.crossOutcomes[rec.outcome]++;
+    }
     if (rec.opponentFameDelta !== null) b.opponentFameDeltas.push(rec.opponentFameDelta);
     for (const resp of Object.values(rec.rivalResponses)) {
       b.rivalResponses[resp] = (b.rivalResponses[resp] ?? 0) + 1;
@@ -402,9 +432,9 @@ export function createOfferFunnelTracker() {
     fightPairWindow: [],
     fightPairKeys: new Set<string>(),
     fightPairsByBand: {
-      Dominant: { total: 0, repeats: 0, opponents: new Set() },
-      Moderate: { total: 0, repeats: 0, opponents: new Set() },
-      Neutral: { total: 0, repeats: 0, opponents: new Set() },
+      Dominant: { total: 0, repeats: 0, opponents: new Set(), intraFights: 0 },
+      Moderate: { total: 0, repeats: 0, opponents: new Set(), intraFights: 0 },
+      Neutral: { total: 0, repeats: 0, opponents: new Set(), intraFights: 0 },
     },
     bandWeeks: { Dominant: 0, Moderate: 0, Neutral: 0 },
     totalWeeks: 0,
@@ -449,6 +479,7 @@ export function createOfferFunnelTracker() {
       b.repeatFights = cell.repeats;
       b.repeatRate = cell.total > 0 ? cell.repeats / cell.total : 0;
       b.uniqueOpponents = cell.opponents.size;
+      b.intraFights = cell.intraFights;
       playerFights += cell.total;
       repeatFights += cell.repeats;
     }

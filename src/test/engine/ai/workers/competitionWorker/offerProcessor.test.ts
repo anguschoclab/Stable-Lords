@@ -190,9 +190,14 @@ describe('ownerless warriors — void-marked declines', () => {
     expect(out.status).toBe('Proposed');
   });
 
-  it('does not void a Pending response for a warrior still on a finalized roster', () => {
-    // w1 commits to the richer offer first, so the cheap offer keeps w1
-    // Pending — a live-rostered warrior must never be void-marked.
+  it('does not void a live-rostered warrior response as dissolved', () => {
+    // w1 commits to the richer offer first; both offers share a bout week, so
+    // the cheap offer draws the explicit booking-conflict decline (the old
+    // silent-skip left it Pending — deliberately updated with the week-keyed
+    // commitment fix). What this spec pins: the ownerless sweep must never
+    // void-mark a warrior who is still on a finalized roster — w1's decline
+    // carries the booking reason, NOT the dissolved reason — while the truly
+    // ownerless opponent still voids.
     const w1 = makeWarrior('w1', 'Fighter1');
     const rival = { ...makeRival('r1', [w1]), treasury: 100 };
 
@@ -202,8 +207,8 @@ describe('ownerless warriors — void-marked declines', () => {
 
     const result = processAllRivalsBoutOffers(state, [rival]);
     const loOut = (result.boutOffers as Record<string, BoutOffer>)['o-lo']!;
-    expect(loOut.responses['w1' as WarriorId]).toBe('Pending');
-    expect(loOut.responseNotes?.['w1' as WarriorId]).toBeUndefined();
+    expect(loOut.responses['w1' as WarriorId]).toBe('Declined');
+    expect(loOut.responseNotes?.['w1' as WarriorId]).toBe('already-booked-that-week');
     // The ownerless opponent still voids, resolving the leftover offer.
     expect(loOut.responses['w-y' as WarriorId]).toBe('Declined');
     expect(loOut.responseNotes?.['w-y' as WarriorId]).toBe(STABLE_DISSOLVED_REASON);
@@ -225,5 +230,63 @@ describe('ownerless warriors — void-marked declines', () => {
     expect(out.responses['w2' as WarriorId]).toBe('Declined');
     expect(out.responseNotes?.['w2' as WarriorId]).toBe(STABLE_DISSOLVED_REASON);
     expect(out.status).toBe('Rejected');
+  });
+});
+
+describe('bout-week-keyed commitment (direction-B starvation fix)', () => {
+  // Slate processing commits a warrior per BOUT WEEK, not per processing week:
+  // a warrior who accepts a week-10 bout must still be evaluated for week-11
+  // offers, and a same-week conflict must be declined explicitly — never left
+  // silent-Pending. The silent skip was the direction-B starvation mechanism
+  // pinned by the offer-funnel telemetry (offers dying with both responses
+  // Pending because high-scoring world bouts consume the warrior first).
+  const makeOpponent = (id: string): Warrior =>
+    makeWarrior(id, `Opponent ${id}`, FightingStyle.BashingAttack);
+
+  it('evaluates a second offer targeting a different bout week after accepting the first', () => {
+    const w1 = makeWarrior('w1', 'Fighter1');
+    const rival = makeRival('r1', [w1]);
+    const high = makeOffer('o-high', ['w1', 'opp-1'], {
+      boutWeek: 10,
+      hype: 100,
+      purse: 500,
+      responses: { w1: 'Pending', 'opp-1': 'Pending' } as never,
+    });
+    const low = makeOffer('o-low', ['w1', 'opp-2'], {
+      boutWeek: 11,
+      hype: 50,
+      purse: 100,
+      responses: { w1: 'Pending', 'opp-2': 'Pending' } as never,
+    });
+    const state = makeState([high, low], [rival], [makeOpponent('opp-1'), makeOpponent('opp-2')]);
+    const result = processAllRivalsBoutOffers(state, [rival]);
+    const out = result.boutOffers as Record<string, BoutOffer>;
+    expect(out['o-high']?.responses?.['w1' as WarriorId]).toBe('Accepted');
+    // The week-11 offer must be evaluated on its merits — never silently
+    // skipped because the warrior committed to a week-10 bout.
+    expect(out['o-low']?.responses?.['w1' as WarriorId]).not.toBe('Pending');
+  });
+
+  it('explicitly declines a same-bout-week conflict with a booking reason', () => {
+    const w1 = makeWarrior('w1', 'Fighter1');
+    const rival = makeRival('r1', [w1]);
+    const high = makeOffer('o-high', ['w1', 'opp-1'], {
+      boutWeek: 10,
+      hype: 100,
+      purse: 500,
+      responses: { w1: 'Pending', 'opp-1': 'Pending' } as never,
+    });
+    const conflict = makeOffer('o-conflict', ['w1', 'opp-2'], {
+      boutWeek: 10,
+      hype: 50,
+      purse: 100,
+      responses: { w1: 'Pending', 'opp-2': 'Pending' } as never,
+    });
+    const state = makeState([high, conflict], [rival], [makeOpponent('opp-1'), makeOpponent('opp-2')]);
+    const result = processAllRivalsBoutOffers(state, [rival]);
+    const out = result.boutOffers as Record<string, BoutOffer>;
+    expect(out['o-high']?.responses?.['w1' as WarriorId]).toBe('Accepted');
+    expect(out['o-conflict']?.responses?.['w1' as WarriorId]).toBe('Declined');
+    expect(out['o-conflict']?.responseNotes?.['w1' as WarriorId]).toBe('already-booked-that-week');
   });
 });

@@ -13,6 +13,7 @@ import {
 } from '@/engine/bout/mutations/contractMutations';
 import * as boutAcceptance from '../boutAcceptance';
 import { applyOfferImpact, type OfferMap } from './shared';
+import { boutOfferAbsoluteWeek } from '@/engine/core/absoluteWeek';
 
 interface WeatherGateDeclinedArgs {
   state: GameState;
@@ -107,7 +108,7 @@ interface RespondForWarriorArgs {
   offer: BoutOffer;
   wId: WarriorId;
   owningRival: RivalStableData;
-  pickedWarriors: Set<string>;
+  pickedWarriors: Map<string, Set<number>>;
 }
 
 /**
@@ -117,8 +118,6 @@ interface RespondForWarriorArgs {
 function respondForWarrior(args: RespondForWarriorArgs): void {
   const { state, currentOffers, offer, wId, owningRival } = args;
   const { pickedWarriors } = args;
-  // Skip if warrior already committed this week
-  if (pickedWarriors.has(wId)) return;
 
   // Skip if already responded in our local tracking
   const trackedOffer = currentOffers[offer.id];
@@ -130,6 +129,25 @@ function respondForWarrior(args: RespondForWarriorArgs): void {
 
   const rivalWarrior = state.warriorMap?.get(wId);
   if (!rivalWarrior) return;
+
+  // Booking conflict: the warrior already signed another bout in this offer's
+  // bout week. Decline explicitly — a silent skip leaves the offer to expire
+  // with the response still Pending, which is how player-involving offers
+  // used to die unanswered en masse.
+  const committedWeeks = pickedWarriors.get(wId);
+  if (committedWeeks?.has(boutOfferAbsoluteWeek(offer))) {
+    applyWarriorResponse({
+      state: state,
+      currentOffers: currentOffers,
+      offer: offer,
+      trackedOffer: trackedOffer,
+      wId: wId,
+      rivalWarrior: rivalWarrior,
+      response: 'Declined',
+      explain: { reason: 'already-booked-that-week' },
+    });
+    return;
+  }
 
   // Find the opponent for this offer
   const opponentId = offer.warriorIds.find((id) => id !== wId);
@@ -171,7 +189,7 @@ interface ResolveEvaluatedResponseArgs {
   owningRival: RivalStableData;
   rivalWarrior: Warrior;
   opponent: Warrior | undefined;
-  pickedWarriors: Set<string>;
+  pickedWarriors: Map<string, Set<number>>;
 }
 
 /** Evaluate the offer and apply the verdict: accept, counter, or respond. */
@@ -191,7 +209,9 @@ function resolveEvaluatedResponse(args: ResolveEvaluatedResponseArgs): void {
   });
 
   if (response === 'Accepted') {
-    pickedWarriors.add(wId);
+    const weeks = pickedWarriors.get(wId) ?? new Set<number>();
+    weeks.add(boutOfferAbsoluteWeek(offer));
+    pickedWarriors.set(wId, weeks);
   }
 
   if (response === 'Countered' || response === 'CounteredVenue') {
@@ -262,8 +282,13 @@ export function processRivalSlate(
   rivalOffers: BoutOffer[],
   owningRival: RivalStableData
 ): void {
-  // Track warriors already committed this week
-  const pickedWarriors = new Set<string>();
+  // Commitments are keyed by BOUT WEEK (absolute): a warrior who signs a
+  // week-10 bout is still available for week-11 offers. Everything else in
+  // the offer system — availability scanning, expiration, scheduling — is
+  // bout-week-aware; keying the throttle to the processing week instead is
+  // what let high-scoring world bouts crowd every other offer out of the
+  // slate unevaluated (the direction-B starvation mechanism).
+  const pickedWarriors = new Map<string, Set<number>>();
 
   // ⚡ Bolt Optimization: Pre-compute Set for O(1) roster checks
   const owningRosterIds = new Set<string>();

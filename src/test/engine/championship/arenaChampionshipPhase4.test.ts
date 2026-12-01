@@ -171,9 +171,16 @@ describe('processAllRivalsBoutOffers — title-first slate', () => {
 
     const impact = processAllRivalsBoutOffers(state, [rival, rival2]);
     const out = impact.boutOffers!;
-    // The title bout gets answered (not the richer ordinary one for w1).
+    // The title bout gets answered and wins the shared bout week. Both offers
+    // target week 3, so the ordinary now draws the explicit booking-conflict
+    // decline — deliberately updated from the old silent-Pending pin when
+    // commitments became bout-week-keyed (direction-B starvation fix): the
+    // priority contract this spec exists to pin is unchanged.
     expect(out[t.id]?.responses?.['w1' as WarriorId]).toBe('Accepted');
-    expect(out[ordinary.id]?.responses?.['w1' as WarriorId]).toBe('Pending');
+    expect(out[ordinary.id]?.responses?.['w1' as WarriorId]).toBe('Declined');
+    expect(out[ordinary.id]?.responseNotes?.['w1' as WarriorId]).toBe(
+      'already-booked-that-week'
+    );
   });
 });
 

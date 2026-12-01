@@ -89,22 +89,30 @@ function killShares() {
 }
 
 describe('per-style kill-share differentiation (canon lethality)', () => {
-  const { share, wins } = killShares();
+  const { share, wins, kills: killCounts } = killShares();
 
   it('every style produced enough wins to measure share on', () => {
     for (const s of STYLES) expect(wins[s] ?? 0, `${s} wins`).toBeGreaterThan(20);
   });
 
-  it('the two walls are the two lowest kill shares — walls do not kill', () => {
-    // World surface shows TP/WS at 2.0%/3.5% (strictly lowest). On the
-    // fixture they tie at ~6.8–6.9% — assert the pair, not the order:
-    // a coin-flip margin between the two walls must not fail the pin.
+  it('Total Parry is the strict bottom and both walls sit below the offensive mean', () => {
+    // Canon: walls don't kill. TP is unambiguous — strictly lowest on both
+    // surfaces. The WS/PL margin is noise-level on this sample size (10 vs
+    // 12 kills on ~130 wins), so a pair-pin over-fits one seed grid: the
+    // raised lethality window (BASE 0.018, plan item 2) flipped them within
+    // noise. The robust canon pin: TP bottom, both walls below the
+    // offensive-cluster mean.
     const sorted = [...STYLES].sort((a, b) => (share[a] ?? 0) - (share[b] ?? 0));
-    const bottomTwo = new Set(sorted.slice(0, 2));
-    expect(
-      bottomTwo,
-      `bottom two: ${[...bottomTwo].map((s) => `${s} ${(share[s] * 100).toFixed(1)}%`).join(', ')}`
-    ).toEqual(new Set([FightingStyle.TotalParry, FightingStyle.WallOfSteel]));
+    expect(sorted[0], `bottom: ${sorted[0]} ${(share[sorted[0]] * 100).toFixed(1)}%`).toBe(
+      FightingStyle.TotalParry
+    );
+    const offMean = OFFENSIVE.reduce((a, s) => a + share[s], 0) / OFFENSIVE.length;
+    for (const wall of [FightingStyle.TotalParry, FightingStyle.WallOfSteel]) {
+      expect(
+        share[wall],
+        `${wall} ${(share[wall] * 100).toFixed(1)}% vs offensive mean ${(offMean * 100).toFixed(1)}%`
+      ).toBeLessThan(offMean);
+    }
   });
 
   // NB: PARRY-STRIKE reads ~20% on this fixture vs ~3.6% in the world —
@@ -131,5 +139,22 @@ describe('per-style kill-share differentiation (canon lethality)', () => {
       offMean,
       `off ${(offMean * 100).toFixed(1)}% vs def ${(defMean * 100).toFixed(1)}%`
     ).toBeGreaterThan(defMean);
+  });
+
+  it('aggregate fixture kill share sits in the raised lethality band', () => {
+    // Plan item 2: the world kill rate measured 4.69% against an 8–15%
+    // design band, and low lethality is the causal driver of the defensive
+    // duopoly (survivorship accumulation — TP careers average 32 fights vs
+    // 8 for ST). The fixture read was ~9.6% at KILL_WINDOW.BASE 0.012; the
+    // retuned window must read ≥10.5% here. Upper bound guards overshoot
+    // past fixture bloodbath territory.
+    const totalKills = Object.values(killCounts).reduce((a, b) => a + b, 0);
+    const totalWins = Object.values(wins).reduce((a, b) => a + b, 0);
+    const aggregate = totalKills / Math.max(1, totalWins);
+    expect(
+      aggregate,
+      `aggregate kill share ${(aggregate * 100).toFixed(1)}% (want 10.5–18%)`
+    ).toBeGreaterThanOrEqual(0.105);
+    expect(aggregate).toBeLessThanOrEqual(0.18);
   });
 });

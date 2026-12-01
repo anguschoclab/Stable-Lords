@@ -96,7 +96,7 @@ export const KILL_WINDOW_ENDURANCE = 0.4;
  * 3-seed world runs; the all-15s balance fixture reads ~14%).
  */
 export const KILL_WINDOW = {
-  BASE: 0.012,
+  BASE: 0.018,
   CAP: 0.12,
   SCALE: 1.18,
   HP_CRITICAL_RATIO: 0.3,

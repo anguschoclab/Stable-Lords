@@ -119,6 +119,50 @@ const INJURY_TABLE: Omit<InjuryData, 'id' | 'weeksRemaining'>[] = [
     location: 'Right Arm',
     penalties: { ST: -3, SP: -2, ATT: -2 },
   },
+  // Critical (12-24 weeks)
+  {
+    name: 'Shattered Jaw',
+    description: 'Wired shut for months. Hard to focus through the pain.',
+    severity: 'Critical',
+    location: 'Head',
+    penalties: { WT: -3, DF: -2, CN: -2 },
+  },
+  {
+    name: 'Crushed Hand',
+    description: 'Fingers splinted and useless. May never grip the same.',
+    severity: 'Critical',
+    location: 'Right Arm',
+    penalties: { ST: -4, ATT: -3, PAR: -2 },
+  },
+  {
+    name: 'Splintered Femur',
+    description: 'The leg takes a season to rebuild.',
+    severity: 'Critical',
+    location: 'Left Leg',
+    penalties: { SP: -5, DEF: -3, CN: -2 },
+  },
+  // Permanent (never heals — the warrior carries it forever)
+  {
+    name: 'Maimed Sword Hand',
+    description: 'Half the fingers never closed right again.',
+    severity: 'Permanent',
+    location: 'Right Arm',
+    penalties: { ST: -3, ATT: -4 },
+  },
+  {
+    name: 'Ruined Knee',
+    description: 'It buckles without warning, and always will.',
+    severity: 'Permanent',
+    location: 'Right Leg',
+    penalties: { SP: -4, DEF: -3 },
+  },
+  {
+    name: 'Addled Wits',
+    description: 'Too many blows to the skull. The sharpness never came back.',
+    severity: 'Permanent',
+    location: 'Head',
+    penalties: { WT: -4, DF: -3 },
+  },
 ];
 
 const SEVERITY_WEEKS: Record<InjurySeverity, [number, number]> = {
@@ -172,8 +216,14 @@ export function generateInjury(
   let severityRoll = rngService.next();
   if (outcome.by === 'KO' && lost) severityRoll += 0.2;
 
+  // Deep tiers: Critical at ~2% of unaugmented rolls (wider under the KO
+  // bump — stretchered fighters crack skulls), Permanent only reachable with
+  // the KO bump pushing the roll past 1.17 (~3% of KO-loss injuries). Scars
+  // are real attrition: permanent injuries end careers.
   let severity: InjurySeverity;
-  if (severityRoll > 0.85) severity = 'Severe';
+  if (severityRoll > 1.17) severity = 'Permanent';
+  else if (severityRoll > 0.98) severity = 'Critical';
+  else if (severityRoll > 0.85) severity = 'Severe';
   else if (severityRoll > 0.5) severity = 'Moderate';
   else severity = 'Minor';
 

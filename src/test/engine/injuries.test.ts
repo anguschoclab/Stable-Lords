@@ -42,6 +42,39 @@ describe('generateInjury', () => {
       expect(res.weeksRemaining).toBeGreaterThan(0);
     }
   });
+
+  /**
+   * Severity-ladder reachability (plan item 2): the INJURY_TABLE carries
+   * Critical and Permanent rows, but the severity roll topped out at Severe —
+   * deep scars never happened, so attrition never thinned long careers.
+   * The extended ladder must make both tiers reachable at low rates.
+   */
+  it('Critical and Permanent injuries are reachable at low rates', () => {
+    const counts: Record<string, number> = {};
+    let total = 0;
+    // Mixed population: half KO losses (severity bump applies), half
+    // non-KO losses — the deep tiers must be reachable without the
+    // all-KO edge case dominating the rate measurement.
+    const nonKoOutcome: FightOutcome = { ...mockOutcome, by: 'Decision' };
+    for (let seed = 1; seed <= 4000; seed++) {
+      const outcome = seed % 2 === 0 ? mockOutcome : nonKoOutcome;
+      const res = generateInjury(mockWarrior, outcome, 'A', seed * 37);
+      if (!res) continue;
+      total++;
+      // Severity is encoded in weeksRemaining bands: Permanent = 999,
+      // Critical = 12–24, Severe = 6–12ish — but read it directly if present.
+      const sev =
+        (res as { severity?: string }).severity ??
+        (res.weeksRemaining >= 999 ? 'Permanent' : res.weeksRemaining >= 12 ? 'Critical' : 'low');
+      counts[sev] = (counts[sev] ?? 0) + 1;
+    }
+    expect(total).toBeGreaterThan(200);
+    expect(counts.Critical ?? 0, 'Critical reachable').toBeGreaterThan(0);
+    expect(counts.Permanent ?? 0, 'Permanent reachable').toBeGreaterThan(0);
+    // Loose rate bands — rare but real, never dominant.
+    expect((counts.Critical ?? 0) / total).toBeLessThan(0.2);
+    expect((counts.Permanent ?? 0) / total).toBeLessThan(0.05);
+  });
 });
 
 describe('isTooInjuredToFight', () => {

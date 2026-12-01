@@ -108,3 +108,24 @@ Then run `bun x vitest run src/test/engine/recruitScouting.test.ts src/test/page
 - **Asymmetry stays**: rivals scout via personality quality (0.4–0.9 → `toScoutQuality`) — adjudicated house rule (`docs/MEGAPLAN_BACKLOG.md` §3); untouched.
 - **Pre-existing drift flagged, not fixed**: `REFRESH_COST` duplicated in `types.ts` vs `constants/recruitment/recruitment.ts`.
 - **testQualityAudit filing**: all test edits land in existing correctly-filed files — no new test files needed.
+
+## Completion status — LANDED 2026-12-01
+
+All items implemented, verified, committed, and pushed:
+
+- `006c222dc feat(recruitment): add tiered potential scouting` — main body (engine tiers, hook, ScoutMarket, RecruitCard tier buttons, tests)
+- `ad32d11a0 feat(tiers): evaluate player stable on shared tier ladder` — parallel session commit that swept in the `UnscoutedPanel` extraction
+
+### Deviations from the approved plan
+
+1. **`BONUS_COST` lives in `src/constants/recruitment/recruitment.ts`**, not exported from `recruitSigning.ts` — `RecruitCard` is a shared component (`src/components/stable`) and should not import from a page's hooks dir; the constants barrel matches the `REFRESH_COST` precedent.
+2. **`UnscoutedPanel` extraction** (unplanned, required): `IntelPanel` hit exactly 81 lines after the tier buttons landed, tripping the `fileBudget` ratchet (19→20). Extracted the un-scouted branch into its own component per the ratchet's V29/WarningCard precedent — back to 19 without rebaselining.
+3. **Commits authored by user/parallel session** — the work was committed mid-implementation by the parallel session; no separate Devin commit exists.
+
+### Verification results
+
+- Targeted suite: 72/72 GREEN (`recruitScouting`, `useRecruit`, `RecruitCard`, `fileBudget`)
+- Full fast suite: 11,275 passed — failures confined to the parallel session's in-progress `tierProgression` work + one combat equipment flake that passes in isolation (no causal path to this change)
+- `type-check`: errors exclusively in parallel work (`tierProgression.ts`); none in touched files
+- `lint`: 0 errors (1 pre-existing JSDoc warning on untouched `CustomCreateData`)
+- `bun run dead-code` (knip): `SCOUT_COST` no longer listed — the dead export is live

@@ -236,6 +236,62 @@ describe('findBestOpponent', () => {
     expect(result?.id).toBe('w80');
   });
 
+  it('never pairs warriors sharing a stableId, even when the stablemate is closest (1.1)', () => {
+    // Adjudicated design decision (plan-45cf62bdf4039e7d Part 1b V1): the
+    // cross-stable principle canon establishes for every other matchmaking
+    // lane applies to promoter matchmaking too — an intra-stable bout is
+    // zero-sum within the stable and cannibalizes the week's fight supply.
+    const wa = w('wa');
+    wa.stableId = 'stable_a' as never;
+    const stablemate = w('stablemate');
+    stablemate.stableId = 'stable_a' as never;
+    const outsider = w('outsider');
+    outsider.stableId = 'stable_b' as never;
+    // stablemate at 99 is the closest in-window candidate and would win the
+    // gap comparison; the exclusion must force the outsider at 96 instead.
+    const sorted = [outsider, stablemate, wa];
+    const scores = [96, 99, 100];
+    const result = findBestOpponent(wa, 100, sorted, scores, makeCtx());
+    expect(result?.id).toBe('outsider');
+  });
+
+  it('never pairs two player-roster warriors (player stableId is null) (1.1)', () => {
+    // Player roster warriors carry NO stableId — the exclusion keys off
+    // playerWarriorIds membership instead, mirroring the feud-owner keying.
+    const wa = w('wa');
+    const teammate = w('teammate');
+    const outsider = w('outsider');
+    outsider.stableId = 'stable_b' as never;
+    const ctx = makeCtx({ playerWarriorIds: new Set(['wa', 'teammate']) });
+    const sorted = [outsider, teammate, wa];
+    const scores = [96, 99, 100];
+    const result = findBestOpponent(wa, 100, sorted, scores, ctx);
+    expect(result?.id).toBe('outsider');
+  });
+
+  it('returns null when every in-window candidate is a stablemate (1.1)', () => {
+    const wa = w('wa');
+    wa.stableId = 'stable_a' as never;
+    const s1 = w('s1');
+    s1.stableId = 'stable_a' as never;
+    const s2 = w('s2');
+    s2.stableId = 'stable_a' as never;
+    const sorted = [s1, s2, wa];
+    const scores = [95, 98, 100];
+    expect(findBestOpponent(wa, 100, sorted, scores, makeCtx())).toBeNull();
+  });
+
+  it('still pairs warriors when only one side carries a stableId (1.1)', () => {
+    // Undefined stableId must never compare equal — unsigned/free warriors
+    // are not stablemates of anyone.
+    const wa = w('wa');
+    wa.stableId = 'stable_a' as never;
+    const unsigned = w('unsigned'); // no stableId
+    const sorted = [unsigned, wa];
+    const scores = [99, 100];
+    expect(findBestOpponent(wa, 100, sorted, scores, makeCtx())?.id).toBe('unsigned');
+  });
+
   it('skips already-matched warriors and recent opponents', () => {
     const wa = w('wa');
     const w90 = w('w90');

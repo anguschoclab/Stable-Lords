@@ -192,6 +192,7 @@ export function findBestOpponent(
       const candidate = sortedByScore[i];
       if (!candidate || !feudTargets.has(candidate.id)) continue;
       if (candidate.id === warriorA.id) continue;
+      if (sameStable(warriorA, candidate, ctx)) continue;
       if (ctx.matchedIds.has(candidate.id)) continue;
       if (ctx.recentFightPairs.has(getPairKey(warriorA.id, candidate.id))) continue;
       if (ctx.avoidSet.has(candidate.id)) continue;
@@ -229,6 +230,31 @@ export function findBestOpponent(
   });
 }
 
+/**
+ * Adjudicated cross-stable rule (plan-45cf62bdf4039e7d Part 1b V1): promoter
+ * matchmaking never pairs stablemates. An intra-stable bout is zero-sum
+ * within the stable — one warrior must lose, both burn the week — and it
+ * cannibalizes the exact fight supply the offer pipeline exists to create.
+ * Canon establishes the principle for every matchmaking lane it specifies
+ * (AIvsAI "never same-stable", tournament-bracket guards); the promoter
+ * system postdates the spec. Two lanes: equal non-null stableIds (rival
+ * pairs), or joint player-roster membership — roster warriors carry no
+ * stableId, mirroring the feud-owner keying below.
+ */
+export function sameStable(
+  warriorA: Warrior,
+  candidate: Warrior,
+  ctx: Pick<OpponentSearchContext, 'playerWarriorIds'>
+): boolean {
+  if (
+    warriorA.stableId !== undefined &&
+    candidate.stableId !== undefined &&
+    warriorA.stableId === candidate.stableId
+  )
+    return true;
+  return ctx.playerWarriorIds.has(warriorA.id) && ctx.playerWarriorIds.has(candidate.id);
+}
+
 /** Eligibility + candidate score for one window slot; null when ineligible. */
 function evalOpponentCandidate(
   warriorA: Warrior,
@@ -237,6 +263,7 @@ function evalOpponentCandidate(
   ctx: OpponentSearchContext
 ): number | null {
   if (candidate.id === warriorA.id) return null;
+  if (sameStable(warriorA, candidate, ctx)) return null;
   if (ctx.matchedIds.has(candidate.id)) return null;
   if (ctx.recentFightPairs.has(getPairKey(warriorA.id, candidate.id))) return null;
 

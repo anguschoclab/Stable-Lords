@@ -103,7 +103,58 @@ New specs in `src/test/engine/ai/workers/rosterWorkerEquipment.test.ts` / `roste
 
 ---
 
+## Phase 0 — empirical findings (2026-12-01, first live measurement)
+
+Phase 0 landed: funnel harness (`3bc3458` area), doc-drift fixes, gear fixes
+(`442ece9ff`). The harness runs end-to-end: 25-week elite smoke completed in
+~11s with full funnel telemetry. The measurements already produced one
+**headline defect** and several calibration facts:
+
+- **DIRECTION-B NON-RESPONSE DEFECT (confirmed through the real pipeline):**
+  promoter offers pairing a rival warrior with a player warrior receive **no
+  rival response at all** — both sides stay `Pending` and the offer dies at
+  expiry. Reproduced two ways: (a) funnel trace — 100% of player-involving
+  promoter offers in an 8-week trace expired with both responses `Pending`;
+  (b) pipeline probe — a hand-injected `Proposed` offer through two real
+  `advanceWeek` ticks: responses untouched, offer pruned. Yet the same
+  mechanics respond correctly in isolation (`processAllRivalsBoutOffers` unit
+  probe → `Accepted`, reason persisted). **The wiring defect is real and is
+  very likely THE dominant elite-starvation mechanism** — direction-B supply
+  is structurally zero regardless of gates, caps, or avoidance. Phase 1.0-RED
+  is amended: before tuning any acceptance gate, root-cause why the pipeline
+  path (`RivalStrategyPass/finish.ts` → `processAllRivalsBoutOffers` →
+  `respondForWarrior`) never writes responses for these offers — prime
+  suspects are mid-tick `warriorMap`/ownership staleness, shard-merge clobbering
+  of the responses write, or pass-ordering/expiry timing. Fix that first; the
+  acceptance-gate redesign may shrink dramatically once responses flow at all.
+  N.B. world bouts are unaffected because they bypass the offer pipeline
+  (direct booking in worldMatchmaking).
+- Funnel baseline (elite scenario, seed 12345, 25w): 216 offers created,
+  212 promoter / 4 title / **0 rival-bid**; 208 expired, 4 rejected, 4 signed;
+  player fights 0. The zero rival-bid count is structural early (vendetta-only
+  targeting), not yet evidence.
+- Player-side acceptance is measurement-relevant: the autosim/council player
+  declines or can't act on most offers; fight conversion needs the rival side
+  to answer first (see defect above).
+- Mint telemetry: 82 mints detected in 25 weeks — anomalously high; likely a
+  mix of floor-refill churn under an elite player and detection artifacts.
+  Root-cause before trusting power-curve output (moved into Phase 2.0-RED).
+- Player roster attrits without recruiting (harness player never signs
+  recruits); future baseline runs should wrap the council hook with a minimal
+  recruiting decision or accept attrition as scenario framing.
+
 ## Phase 1 — Bout supply for dominant players
+
+
+### 1.0a-RED — direction-B non-response root cause (FIRST, evidence-mandated)
+Write a failing pipeline-level regression test: inject a `Proposed` promoter
+offer pairing rival+player warriors into a real one-week pipeline advance;
+assert the rival warrior's response leaves `Pending` (with a persisted
+`responseNotes` reason). Currently fails silently. Root-cause through
+`finish.ts` wiring, `groupOffersByRival` ownership indexing, shard-merge
+impact ordering, and `pruneStaleBoutOffers` timing; land the minimal wiring
+fix before ANY gate tuning — every downstream funnel measurement depends on
+responses existing at all.
 
 ### 1.0-RED — tests before any implementation
 - `conversion.ts` pool inclusion: untargeted bids can select player warriors; avoid-list vetoes still apply; caps count **by outcome** (offer actually involves a player warrior), not bid intent — new specs in `src/test/engine/ai/workers/competitionWorker/` (`boutBidding.test.ts`/`playerBids.test.ts` extended or new `playerPoolInclusion.test.ts`)
@@ -125,6 +176,11 @@ New specs in `src/test/engine/ai/workers/rosterWorkerEquipment.test.ts` / `roste
 ---
 
 ## Phase 2 — Mint normalization (corrected mechanism)
+
+### 2.0a — mint-anomaly root cause (FIRST): explain the 82-mints-in-25-weeks
+telemetry before trusting any power-curve output — distinguish floor-refill
+churn, bankruptcy-succession churn, and detection artifacts (e.g. roster
+identity instability). Fix the detector if artifactual.
 
 ### 2.0-RED
 - Tests pinning the **corrected diagnosis**: minted warrior attribute totals must scale with **world age (absoluteWeek)**, not seasonal week — e.g. same calendar week different years → same catch-up; same year different calendar weeks → same catch-up (currently fails — the seasonal lottery)

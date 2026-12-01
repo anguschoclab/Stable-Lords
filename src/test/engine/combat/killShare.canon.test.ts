@@ -154,6 +154,13 @@ describe('per-style kill-share differentiation (canon lethality)', () => {
       aggregate,
       `aggregate kill share ${(aggregate * 100).toFixed(1)}% (want 10.5–18%)`
     ).toBeGreaterThanOrEqual(0.105);
-    expect(aggregate).toBeLessThanOrEqual(0.18);
+    // Ceiling is a regression ratchet, not a design target: the design band
+    // (8–15%) applies to the WORLD surface (worldBalance.slow). The fixture
+    // reads structurally hotter — mirror-matched all-15 builds drive each
+    // other hp-critical constantly — so its ceiling is measurement-derived.
+    // Re-baselined 0.18 -> 0.21 after the item-2 kill-chain raise (BASE
+    // 0.024 / DEATH_ROLL 0.32 / INFIRMARY 0.14) measured 19.4% here while
+    // the world read 9.78% — the intended outcome, not drift.
+    expect(aggregate).toBeLessThanOrEqual(0.21);
   });
 });

@@ -94,12 +94,16 @@ describe('world balance — 52 weeks at 90+ stables', () => {
     );
     expect(filled.length / Math.max(1, solvent.length)).toBeGreaterThanOrEqual(0.95);
 
-    // 4. Kill rate inside the historical 4–14% band (deaths per bout).
+    // 4. Kill rate inside the design band (deaths per bout). Plan item 2
+    // ratchet: the floor is the 8% design floor, not the historical 4% —
+    // the world's sub-floor lethality is what permits defensive-career
+    // accumulation (the duopoly root cause). Red until BASE/INFIRMARY
+    // tuning lands; do not relax back down.
     const deaths = pulses[pulses.length - 1]!.cumulativeDeaths ?? 0;
     const bouts = pulses[pulses.length - 1]!.cumulativeBouts ?? 0;
     expect(bouts).toBeGreaterThan(0);
     const killRate = deaths / bouts;
-    expect(killRate).toBeGreaterThanOrEqual(0.04);
+    expect(killRate).toBeGreaterThanOrEqual(0.08);
     expect(killRate).toBeLessThanOrEqual(0.14);
 
     // 5. Arena coverage — cumulative over the year, ≤2 venues stay dark.

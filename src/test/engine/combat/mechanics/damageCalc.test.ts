@@ -295,11 +295,11 @@ describe('damageCalc mechanics', () => {
           specialtyBonus: 0,
           crowdKillBonus: 0,
         })
-      ).toBe(0.018);
+      ).toBe(0.024);
     });
 
     it('leaves a clean head shot below the cap so situational modifiers register', () => {
-      // 0.018 * 6.0 = 0.108 — under the 0.12 cap
+      // 0.024 * 6.0 = 0.144 — under the 0.18 cap
       const win = calculateKillWindow({
         hpRatio: 1.0,
         enduranceRatio: 1.0,
@@ -314,7 +314,7 @@ describe('damageCalc mechanics', () => {
         specialtyBonus: 0,
         crowdKillBonus: 0,
       });
-      expect(win).toBeCloseTo(0.108, 5);
+      expect(win).toBeCloseTo(0.144, 5);
       expect(win).toBeLessThan(KILL_WINDOW.CAP);
     });
 
@@ -500,7 +500,7 @@ describe('damageCalc mechanics', () => {
         crowdKillBonus: 0,
       });
       // momentum = 0: no tier bonus, threshold = 0.012 * 3.5 = 0.0012
-      expect(base).toBeCloseTo(0.063, 5);
+      expect(base).toBeCloseTo(0.084, 5);
     });
 
     it('does not add momentum tier bonus when momentum = 1 (below tier 2)', () => {
@@ -519,7 +519,7 @@ describe('damageCalc mechanics', () => {
         crowdKillBonus: 0,
       });
       // momentum = 1: no tier bonus (tier 2 starts at momentum >= 2)
-      expect(win).toBeCloseTo(0.063, 5);
+      expect(win).toBeCloseTo(0.084, 5);
     });
 
     it('adds tier 2 bonus when momentum = 2', () => {
@@ -538,7 +538,7 @@ describe('damageCalc mechanics', () => {
         crowdKillBonus: 0,
       });
       // momentum = 2: +0.004 → 0.0012 + 0.004 = 0.0052
-      expect(win).toBeCloseTo(0.067, 5);
+      expect(win).toBeCloseTo(0.088, 5);
     });
 
     it('adds tier 3 bonus when momentum = 3', () => {
@@ -557,7 +557,7 @@ describe('damageCalc mechanics', () => {
         crowdKillBonus: 0,
       });
       // momentum = 3: +0.0075 → (0.012*3.5) + 0.0075 = 0.0495
-      expect(win).toBeCloseTo(0.0705, 5);
+      expect(win).toBeCloseTo(0.0915, 5);
     });
 
     it('tests hpRatio at exact 0.3 boundary (not < 0.3, falls to < 0.5 tier)', () => {
@@ -577,7 +577,7 @@ describe('damageCalc mechanics', () => {
       });
       // hpRatio = 0.3: not < 0.3, but < 0.5 → +0.001
       // threshold = (0.012 + 0.001) * 3.5 = 0.0013
-      expect(win).toBeCloseTo(0.0665, 5);
+      expect(win).toBeCloseTo(0.0875, 5);
     });
 
     it('tests hpRatio at exact 0.5 boundary (not < 0.5, no hp bonus)', () => {
@@ -597,7 +597,7 @@ describe('damageCalc mechanics', () => {
       });
       // hpRatio = 0.5: not < 0.3, not < 0.5 → no hp bonus
       // threshold = 0.012 * 3.5 = 0.0012
-      expect(win).toBeCloseTo(0.063, 5);
+      expect(win).toBeCloseTo(0.084, 5);
     });
 
     it('tests enduranceRatio at exact 0.2 boundary (not < 0.2, falls to < KILL_WINDOW_ENDURANCE tier)', () => {
@@ -617,7 +617,7 @@ describe('damageCalc mechanics', () => {
       });
       // enduranceRatio = 0.2: not < 0.2, but < 0.4 (KILL_WINDOW_ENDURANCE) → +0.006
       // threshold = (0.012 + 0.006) * 3.5 = 0.0018
-      expect(win).toBeCloseTo(0.084, 5);
+      expect(win).toBeCloseTo(0.105, 5);
     });
 
     it('tests enduranceRatio at exact KILL_WINDOW_ENDURANCE (0.4) boundary', () => {
@@ -637,7 +637,7 @@ describe('damageCalc mechanics', () => {
       });
       // enduranceRatio = 0.4: not < 0.2, not < 0.4, but < 0.6 → +0.001
       // threshold = (0.012 + 0.001) * 3.5 = 0.0013
-      expect(win).toBeCloseTo(0.0665, 5);
+      expect(win).toBeCloseTo(0.0875, 5);
     });
 
     it('tests enduranceRatio at exact 0.6 boundary (not < 0.6, no endurance bonus)', () => {
@@ -657,7 +657,7 @@ describe('damageCalc mechanics', () => {
       });
       // enduranceRatio = 0.6: no endurance bonus
       // threshold = 0.012 * 3.5 = 0.0012
-      expect(win).toBeCloseTo(0.063, 5);
+      expect(win).toBeCloseTo(0.084, 5);
     });
 
     it('applies chest kill multiplier (3.5)', () => {
@@ -676,7 +676,7 @@ describe('damageCalc mechanics', () => {
         crowdKillBonus: 0,
       });
       // threshold = 0.012 * 3.5 = 0.042 (below the 0.12 cap)
-      expect(win).toBeCloseTo(0.063, 5);
+      expect(win).toBeCloseTo(0.084, 5);
     });
 
     it('applies abdomen kill multiplier (3.5)', () => {
@@ -695,7 +695,7 @@ describe('damageCalc mechanics', () => {
         crowdKillBonus: 0,
       });
       // threshold = 0.012 * 3.5 = 0.042 (below the 0.12 cap)
-      expect(win).toBeCloseTo(0.063, 5);
+      expect(win).toBeCloseTo(0.084, 5);
     });
 
     it('applies crowdKillBonus in isolation', () => {
@@ -843,7 +843,7 @@ describe('Damage Calculation', () => {
           specialtyBonus: 0,
           crowdKillBonus: 0,
         })
-      ).toBeCloseTo(0.1085, 5);
+      ).toBeCloseTo(0.1295, 5);
     });
 
     it('handles KILL_WINDOW_ENDURANCE correctly', () => {
@@ -851,7 +851,7 @@ describe('Damage Calculation', () => {
       // hpRatio: 1.0 -> 0
       // endRatio: 0.25 (assuming < KILL_WINDOW_ENDURANCE) -> +0.006
       // locMult (chest): 3.5
-      // threshold: (0.012 + 0.006) * 3.5 = 0.063 (below the cap)
+      // threshold: (0.024 + 0.006) * 3.5 = 0.105 (below the cap)
       expect(
         calculateKillWindow({
           hpRatio: 1.0,
@@ -867,7 +867,7 @@ describe('Damage Calculation', () => {
           specialtyBonus: 0,
           crowdKillBonus: 0,
         })
-      ).toBeCloseTo(0.084, 5);
+      ).toBeCloseTo(0.105, 5);
     });
 
     it('handles momentum >= 3 correctly', () => {
@@ -891,7 +891,7 @@ describe('Damage Calculation', () => {
           specialtyBonus: 0,
           crowdKillBonus: 0,
         })
-      ).toBeCloseTo(0.0705, 4);
+      ).toBeCloseTo(0.0915, 4);
     });
 
     it('clamps minimum threshold to 0', () => {
@@ -905,7 +905,7 @@ describe('Damage Calculation', () => {
           phaseLevel: 0,
           attOE: 0,
           attAL: 0,
-          matchupBonus: -50,
+          matchupBonus: -75,
           decSkill: 0,
           momentum: 0,
           specialtyBonus: 0,

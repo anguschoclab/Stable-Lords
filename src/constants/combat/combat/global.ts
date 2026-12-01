@@ -96,8 +96,8 @@ export const KILL_WINDOW_ENDURANCE = 0.4;
  * 3-seed world runs; the all-15s balance fixture reads ~14%).
  */
 export const KILL_WINDOW = {
-  BASE: 0.018,
-  CAP: 0.12,
+  BASE: 0.024,
+  CAP: 0.18,
   SCALE: 1.18,
   HP_CRITICAL_RATIO: 0.3,
   HP_CRITICAL_ADD: 0.008,
@@ -130,7 +130,7 @@ export const KILL_WINDOW = {
  */
 export const DEATH_ROLL = {
   /** Base probability the struck warrior fails the death roll and is doomed. */
-  BASE_FAIL: 0.25,
+  BASE_FAIL: 0.32,
   /** Doom addend when the struck warrior wears no armor (any armor >> none). */
   NO_ARMOR_ADD: 0.08,
   /** Doom addend when a head hit lands on a bare head. */
@@ -158,7 +158,7 @@ export const DEATH_ROLL = {
  *  survive this check to live; failing it sends them to the death roll. */
 export const INFIRMARY = {
   /** Base probability the infirmary roll fails when hp <= 0. */
-  BASE_FAIL: 0.08,
+  BASE_FAIL: 0.14,
   /** Post-fight trigger: the loser below this hp fraction also rolls. */
   POST_HP_RATIO: 0.1,
   /** Extra failure when the victim is fully exhausted. */

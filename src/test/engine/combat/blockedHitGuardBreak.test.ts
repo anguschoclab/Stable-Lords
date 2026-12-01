@@ -14,7 +14,6 @@
 import { describe, it, expect } from 'vitest';
 import { resolveExchange } from '@/engine/combat/resolution/resolution';
 import { makeResolutionContext, makeFighterState } from '@/test/_fixtures/factories';
-import { makeDodgerD } from './_helpers';
 import { SeededRNG } from '@/utils/random';
 import { FightingStyle } from '@/types/shared.types';
 import { BA_PARDEGRADE_PER_HIT } from '@/constants/combat';

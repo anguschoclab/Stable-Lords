@@ -43,7 +43,7 @@ function makeAttackerA(style: FightingStyle, att = 8) {
   } as import('@/engine/combat/resolution/types').FighterState['activePlan'];
   return makeFighterState({
     style,
-    attrs: { ST: 12, CN: 12, SZ: 12, WT: 12, WL: 12, SP: 12, DF: 13 },
+    attributes: { ST: 12, CN: 12, SZ: 12, WT: 12, WL: 12, SP: 12, DF: 13 },
     skills: { ATT: att, PAR: 5, DEF: 5, INI: 12, RIP: 4, DEC: 10 },
     plan,
     activePlan: plan,

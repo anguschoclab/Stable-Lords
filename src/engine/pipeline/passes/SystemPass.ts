@@ -218,37 +218,14 @@ const TIER_RANK: Record<string, number> = {
 };
 
 /**
- * Materialize a floor recruit: convert the lowest-tier eligible pool recruit
- * through the unified converter (dead ids never auto-sign), or generate one
- * from scratch if the recruit pool is empty.
+ * Materialize a floor recruit: a Common walk-on aspirant minted through the
+ * same recipe as every other intake. Never drawn from the recruit pool —
+ * the pool-removal write would be clobbered by rivalStrategy's same-stage
+ * replace, leaving a ghost duplicate draftable by rivals.
  */
-function materializeFloorRecruit(
-  state: GameState,
-  rng: IRNGService
-): { warrior: Warrior; updatedPool?: PoolWarrior[] } | null {
+function materializeFloorRecruit(state: GameState, rng: IRNGService): { warrior: Warrior } | null {
   const deadIds = deadIdSet(state);
   const usedIds = collectUsedWarriorIds(state);
-  const eligible = (state.recruitPool ?? []).filter((w) => !deadIds.has(w.id));
-  if (eligible.length > 0) {
-    // Lowest-tier first — a floor recruit is emergency stock, not the
-    // season's Prodigy.
-    const picked = eligible.reduce((a, b) =>
-      (TIER_RANK[a.tier] ?? 0) <= (TIER_RANK[b.tier] ?? 0) ? a : b
-    );
-    const warrior = poolWarriorToWarrior(picked, {
-      stableId: state.player?.id,
-      rng,
-      usedIds,
-      deadIds,
-    });
-    return {
-      warrior,
-      updatedPool: (state.recruitPool ?? []).filter((w) => w.id !== picked.id),
-    };
-  }
-
-  // Pool empty — a Common walk-on aspirant materializes through the same
-  // recipe as every other intake, then converts through the same path.
   const recruit = generateRecruit({
     rng,
     usedNames: collectUsedWarriorNames(state),
@@ -290,13 +267,9 @@ export function runSystemPass(state: GameState, rootRng?: IRNGService): StateImp
     const floorRng = new SeededRNG((state.absoluteWeek ?? state.week) * 6151 + 29);
     const recruit = materializeFloorRecruit(state, floorRng);
     if (recruit) {
-      // `rosterAdditions`/`recruitPool` remain undeclared writes (pre-existing);
-      // declaring `recruitPool` here would collide with rivalStrategy's
-      // same-stage replace.
+      // `rosterAdditions` remains an undeclared write (pre-existing);
+      // append-merge is collision-safe across same-stage writers.
       impact.rosterAdditions = [...(impact.rosterAdditions ?? []), recruit.warrior];
-      if (recruit.updatedPool) {
-        impact.recruitPool = recruit.updatedPool;
-      }
     }
   }
 

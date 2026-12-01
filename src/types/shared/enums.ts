@@ -18,3 +18,6 @@ export interface NewsletterItem {
   items: string[];
   category?: 'event' | 'news' | 'newsletter';
 }
+
+/** Stable ladder tier — Minor up to Legendary. Shared by rivals and the player stable. */
+export type StableTier = 'Minor' | 'Established' | 'Major' | 'Legendary';

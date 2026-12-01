@@ -125,6 +125,7 @@ const MERGE_CONFIG: MergeConfig = {
   playerChallenges: { strategy: 'append', defaultValue: [] },
   playerAvoids: { strategy: 'append', defaultValue: [] },
   playerStableAvoids: { strategy: 'append', defaultValue: [] },
+  playerUpdate: { strategy: 'dictMerge', defaultValue: undefined },
   coachDismissed: { strategy: 'append', defaultValue: [] },
   unacknowledgedDeaths: { strategy: 'append', defaultValue: [] },
   seasonalGrowth: { strategy: 'replace', defaultValue: [] },

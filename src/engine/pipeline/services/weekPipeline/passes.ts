@@ -64,6 +64,7 @@ export const WEEK_PIPELINE_PASSES: WeekPassSpec[] = [
       'rosterUpdates',
       'rivalsUpdates',
       'newsletterItems',
+      'playerUpdate',
     ],
   },
   {

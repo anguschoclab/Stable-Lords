@@ -72,6 +72,7 @@ export const OwnerSchema = z.object({
   ageRetired: z.number().optional(),
   avatarSeed: z.number().optional(),
   gender: z.enum(['masc', 'fem', 'neutral']).optional(),
+  tier: z.enum(['Minor', 'Established', 'Major', 'Legendary']).optional(),
 });
 
 /**

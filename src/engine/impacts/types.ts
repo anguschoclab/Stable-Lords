@@ -33,6 +33,7 @@ import type {
   GrandChampionEntry,
   KillEvent,
   BloodfeudMark,
+  Owner,
 } from '@/types/state.types';
 import type { Warrior } from '@/types/warrior.types';
 import type { FightSummary } from '@/types/combat.types';
@@ -182,6 +183,8 @@ export interface StateImpact {
   playerAvoids?: string[];
   playerStableAvoids?: string[];
   unacknowledgedDeaths?: string[];
+  /** Shallow-merged onto state.player — carries season-evaluated tier changes. */
+  playerUpdate?: Partial<Owner>;
 
   // Awards
   awards?: AnnualAward[];

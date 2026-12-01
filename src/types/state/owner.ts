@@ -6,7 +6,7 @@ import {
 } from '../enumSources';
 import type { CrestData } from '../crest.types';
 import type { AvatarGender } from '../avatar.types';
-import type { StableId, WarriorId } from '../shared.types';
+import type { StableId, StableTier, WarriorId } from '../shared.types';
 import type { FightingStyle } from '../warrior.types';
 
 /**
@@ -67,4 +67,6 @@ export interface Owner {
   avatarSeed?: number;
   /** Portrait gender — derived from avatarSeed at creation unless chosen. */
   gender?: AvatarGender;
+  /** Stable ladder tier — evaluated each season against the same rules rivals use. */
+  tier?: StableTier;
 }

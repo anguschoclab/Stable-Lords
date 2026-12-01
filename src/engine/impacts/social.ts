@@ -2,7 +2,7 @@
  * Social Domain Impacts
  * Handles owner grudges, rivalries, player challenges, player avoids, and unacknowledged deaths.
  */
-import type { GameState, OwnerGrudge, Rivalry } from '@/types/state.types';
+import type { GameState, Owner, OwnerGrudge, Rivalry } from '@/types/state.types';
 
 /**
  * Apply owner grudges to state.
@@ -47,6 +47,13 @@ const unacknowledgedDeaths = (state: GameState, value: string[]) => {
 };
 
 /**
+ * Apply a partial player-owner update — shallow field merge.
+ */
+const playerUpdate = (state: GameState, value: Partial<Owner>) => {
+  if (state.player) state.player = { ...state.player, ...value };
+};
+
+/**
  * Social impact handlers map.
  */
 export const socialHandlers = {
@@ -56,4 +63,5 @@ export const socialHandlers = {
   playerAvoids,
   playerStableAvoids,
   unacknowledgedDeaths,
+  playerUpdate,
 };

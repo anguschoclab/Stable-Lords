@@ -13,6 +13,7 @@ import type {
   ScoutReportId,
   Season,
   StableId,
+  StableTier,
   TournamentId,
   Trainer,
   WarriorId,
@@ -302,7 +303,7 @@ export interface RivalStableData {
   motto?: string;
   origin?: string;
   philosophy?: string;
-  tier?: 'Minor' | 'Established' | 'Major' | 'Legendary';
+  tier?: StableTier;
   crest?: CrestData;
   seasonalGrowth?: SeasonalGrowth[];
   ledger: LedgerEntry[];

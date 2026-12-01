@@ -70,6 +70,43 @@ function StatBar({ label, value, max = 21 }: { label: string; value: number; max
   );
 }
 
+/** Un-scouted intel row — "Potential Unknown" plus one priced button per scout tier. */
+function UnscoutedPanel({
+  warrior,
+  treasury,
+  onScout,
+}: {
+  warrior: PoolWarrior;
+  treasury: number;
+  onScout: (w: PoolWarrior, quality: ScoutQuality) => void;
+}) {
+  return (
+    <div className="bg-white/[0.02] border border-white/5 p-6 flex items-center justify-between gap-4 group/scout">
+      <div className="flex items-center gap-3 opacity-40">
+        <Info className="h-4 w-4" />
+        <span className="text-[10px] font-black uppercase tracking-[0.15em]">Potential Unknown</span>
+      </div>
+      <div className="flex items-center gap-2">
+        {SCOUT_QUALITIES.map((quality) => {
+          const cost = getScoutCost(quality);
+          return (
+            <Button
+              key={quality}
+              variant="outline"
+              size="sm"
+              className="h-8 text-[9px] font-black uppercase tracking-widest border-white/10 hover:border-primary/50 transition-all motion-reduce:transition-none motion-reduce:transform-none rounded-none"
+              disabled={!canTransact(treasury, cost)}
+              onClick={() => onScout(warrior, quality)}
+            >
+              {quality} [{cost}G]
+            </Button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function IntelPanel({
   warrior,
   isScouted,
@@ -84,33 +121,7 @@ function IntelPanel({
   scoutReport?: PotentialScoutReport;
 }) {
   if (!isScouted) {
-    return (
-      <div className="bg-white/[0.02] border border-white/5 p-6 flex items-center justify-between gap-4 group/scout">
-        <div className="flex items-center gap-3 opacity-40">
-          <Info className="h-4 w-4" />
-          <span className="text-[10px] font-black uppercase tracking-[0.15em]">
-            Potential Unknown
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          {SCOUT_QUALITIES.map((quality) => {
-            const cost = getScoutCost(quality);
-            return (
-              <Button
-                key={quality}
-                variant="outline"
-                size="sm"
-                className="h-8 text-[9px] font-black uppercase tracking-widest border-white/10 hover:border-primary/50 transition-all motion-reduce:transition-none motion-reduce:transform-none rounded-none"
-                disabled={!canTransact(treasury, cost)}
-                onClick={() => onScout(warrior, quality)}
-              >
-                {quality} [{cost}G]
-              </Button>
-            );
-          })}
-        </div>
-      </div>
-    );
+    return <UnscoutedPanel warrior={warrior} treasury={treasury} onScout={onScout} />;
   }
   return (
     <div className="bg-primary/5 border border-primary/20 p-6 space-y-4 animate-in motion-reduce:animate-none fade-in slide-in-from-top-2 duration-700">

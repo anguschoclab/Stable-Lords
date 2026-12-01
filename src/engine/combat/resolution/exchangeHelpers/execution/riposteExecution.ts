@@ -17,6 +17,7 @@ import { recordWeaponSwing } from '../../weaponChart';
 import { MOMENTUM_CAP, MOMENTUM_FLOOR, RIPOSTE_DAMAGE_MULT, RIPOSTE_ENDURANCE_COST } from '@/constants/combat';
 import { getWeatherEffect } from '../../../mechanics/weatherEffects';
 import { addCapped } from '@/utils/math';
+import { skillCheck } from '../../../mechanics/combatMath';
 import type { WeatherType } from '@/types/shared.types';
 
 interface ExecuteRiposteArgs {
@@ -45,6 +46,19 @@ export function executeRiposte(args: ExecuteRiposteArgs) {
   defender.endurance -=
     RIPOSTE_ENDURANCE_COST *
     getWeatherEffect((args.weather as WeatherType) ?? 'Clear').staminaMult;
+
+  events.push({ type: 'DEFENSE', actor: defLabel, result: 'RIPOSTE' });
+
+  // A counter is still an attack — it can miss. Normal swings pass two gates
+  // (attacker craft, then defender shell); the riposte bypasses the shell by
+  // construction but must still pass the riposter's own craft gate: the RIP
+  // skill check. Canon counters fail in the world precisely because this gate
+  // was missing — the turtle's offense was guaranteed while aimed attacks
+  // were doubly gated (plan item 7a).
+  if (!skillCheck(rng, defender.skills.RIP)) {
+    return;
+  }
+
   const ripLoc = rollHitLocation(rng, defTactics.target, attacker.activePlan.protect);
   let ripDmgRaw = computeHitDamage(
     rng,
@@ -59,7 +73,6 @@ export function executeRiposte(args: ExecuteRiposteArgs) {
   const ripDmg =
     applyProtectMod(ripDmgRaw, ripLoc, attacker.activePlan.protect) + Math.round(extraDmg);
 
-  events.push({ type: 'DEFENSE', actor: defLabel, result: 'RIPOSTE' });
   events.push({ type: 'HIT', actor: defLabel, target: attLabel, location: ripLoc, value: ripDmg });
 
   attacker.hp -= ripDmg;

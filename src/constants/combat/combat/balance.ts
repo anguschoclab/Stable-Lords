@@ -12,6 +12,13 @@ export const MIRROR_MATCH_BAND = 0.1;
 export const ABSOLUTE_POWER_LOW = 0.4;
 export const ABSOLUTE_POWER_HIGH = 0.6;
 
+/** Endurance drained from the riposter when a riposte executes — a counter
+ *  swing is an attack, not a freebie. Weather-scaled via staminaMult, like
+ *  ordinary attack costs. The riposte *check* stays free; only commitment
+ *  tires. Systemic brake on defensive styles farming full-damage counters
+ *  at zero cost (audit: TP/PR duopoly driver). */
+export const RIPOSTE_ENDURANCE_COST = 1;
+
 // Per-style knobs (AB_*, BA_*, LU_*, PL_*, PR_*, PS_*, SL_*, ST_*, TP_*,
 // WS_*) live in ./styles/<code>.ts — re-exported through the barrel.
 

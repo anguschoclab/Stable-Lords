@@ -20,11 +20,7 @@ import { computeNextSeason } from './WorldPass';
 import { collectUsedWarriorNames, collectUsedWarriorIds } from '@/engine/core/warriorCollection';
 import { deadIdSet } from '@/engine/warrior/warriorStatus';
 import type { Warrior } from '@/types/warrior.types';
-import {
-  generateRecruit,
-  poolWarriorToWarrior,
-  type PoolWarrior,
-} from '@/engine/recruitment/recruitment';
+import { generateRecruit, poolWarriorToWarrior } from '@/engine/recruitment/recruitment';
 
 /**
  * Stable Lords — System & Season Pipeline Pass
@@ -209,13 +205,6 @@ function applyWeeklyPrestigeDecay(state: GameState, impact: StateImpact): void {
     }
   }
 }
-
-const TIER_RANK: Record<string, number> = {
-  Common: 0,
-  Promising: 1,
-  Exceptional: 2,
-  Prodigy: 3,
-};
 
 /**
  * Materialize a floor recruit: a Common walk-on aspirant minted through the

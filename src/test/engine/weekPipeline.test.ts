@@ -37,8 +37,9 @@ describe('processTierProgression', () => {
     expect(rivalUpdate).toBeDefined();
     expect(rivalUpdate?.tier).toBe('Established');
 
-    // Should clear recruit pool
-    expect(impact.recruitPool).toEqual([]);
+    // Should NOT write the recruit pool — rivalStrategy owns that key in the
+    // same pipeline stage, so a wipe here never landed (dead write removed).
+    expect('recruitPool' in impact).toBe(false);
 
     // Should add newsletter items
     expect(impact.newsletterItems).toBeDefined();
@@ -121,7 +122,7 @@ describe('processTierProgression', () => {
     expect(impact.newsletterItems?.[0]?.items[0]).toContain('downgraded to Established');
   });
 
-  it('should do nothing for Legendary stables', () => {
+  it('should demote a Legendary stable to Major when the active roster collapses', () => {
     const customState = {
       ...mockState,
       rivals: [
@@ -139,7 +140,28 @@ describe('processTierProgression', () => {
 
     const impact = processTierProgression(customState, 'Summer', 14);
     const rivalUpdate = impact.rivalsUpdates?.get('rival-5' as StableId);
+    expect(rivalUpdate?.tier).toBe('Major');
+    expect(impact.newsletterItems?.[0]?.items[0]).toContain('downgraded to Major');
+  });
+
+  it('should leave a healthy Legendary stable at Legendary', () => {
+    const customState = {
+      ...mockState,
+      rivals: [
+        {
+          id: 'rival-5',
+          owner: { id: 'owner-5', stableName: 'Rival 5' },
+          tier: 'Legendary',
+          roster: Array(6).fill({
+            status: 'Active',
+            career: { wins: 1, kills: 0, losses: 10 },
+          }),
+        },
+      ],
+    } as any as GameState;
+
+    const impact = processTierProgression(customState, 'Summer', 14);
+    const rivalUpdate = impact.rivalsUpdates?.get('rival-5' as StableId);
     expect(rivalUpdate).toBeUndefined();
-    expect(impact.newsletterItems).toBeUndefined();
   });
 });

@@ -12,7 +12,7 @@ import {
 } from '@/schemas/schemaEnums';
 import { GameStateSchema } from '@/schemas/gameStateSchema';
 import { PendingResolutionDataSchema } from '@/schemas/fightSchemas';
-import { ScoutReportDataSchema } from '@/schemas/economySchemas';
+import { OwnerSchema, ScoutReportDataSchema } from '@/schemas/economySchemas';
 import type { StableId } from '@/types/shared.types';
 
 describe('gameStateSchema — enum schemas', () => {
@@ -223,5 +223,30 @@ describe('gameStateSchema — GameStateSchema', () => {
       killerId: 'w-killer',
       tournamentId: 't-3',
     });
+  });
+});
+
+describe('OwnerSchema — stable tier', () => {
+  const baseOwner = {
+    id: 'p1',
+    name: 'You',
+    stableName: 'Home Stable',
+    fame: 100,
+    renown: 10,
+    titles: 0,
+  };
+
+  it('accepts a valid tier and preserves it through parse', () => {
+    const parsed = OwnerSchema.parse({ ...baseOwner, tier: 'Established' });
+    expect(parsed.tier).toBe('Established');
+  });
+
+  it('passes when tier is absent', () => {
+    const parsed = OwnerSchema.parse(baseOwner);
+    expect(parsed.tier).toBeUndefined();
+  });
+
+  it('rejects an invalid tier value', () => {
+    expect(() => OwnerSchema.parse({ ...baseOwner, tier: 'Mythic' })).toThrow();
   });
 });

@@ -255,48 +255,26 @@ describe('SystemPass — player roster floor', () => {
     return s;
   }
 
-  it('signs the lowest-tier non-dead pool candidate and drains it by id', () => {
+  it('mints a fresh walk-on even when the pool has candidates — never draws from the pool', () => {
+    // Regression pin for the same-stage clobber: a pool draw's `recruitPool`
+    // write never survives rivalStrategy's replace, so the warrior would be
+    // rostered AND remain in the pool (ghost duplicate). Floor recruits now
+    // always mint fresh emergency stock instead.
     const state = floorState();
-    const dead = makePoolWarrior({ id: 'dead-one', tier: 'Common' });
     const prodigy = makePoolWarrior({ id: 'prodigy-1', tier: 'Prodigy' });
     const common = makePoolWarrior({ id: 'common-1', tier: 'Common' });
-    state.recruitPool = [dead, prodigy, common];
-    state.deadWarriorIds = ['dead-one' as WarriorId];
+    state.recruitPool = [prodigy, common];
 
     const impact = runSystemPass(state);
 
     const added = impact.rosterAdditions ?? [];
     expect(added).toHaveLength(1);
-    expect(added[0]?.name).toBe(common.name);
     expect(added[0]?.stableId).toBe(state.player.id);
-
-    const poolIds = (impact.recruitPool ?? []).map((w) => w.id);
-    expect(poolIds).toContain('prodigy-1');
-    expect(poolIds).toContain('dead-one'); // dead stay shelved, just unsigned
-    expect(poolIds).not.toContain('common-1');
-  });
-
-  it('preserves the veteran snapshot when the floor pick is a displaced veteran', () => {
-    const state = floorState();
-    const vet = makePoolWarrior({
-      id: 'vet-1',
-      tier: 'Common',
-      veteran: {
-        fame: 120,
-        popularity: 40,
-        career: { wins: 9, losses: 3, kills: 0 },
-        titles: ['Regional Champ' as never],
-      },
-    });
-    state.recruitPool = [vet];
-
-    const impact = runSystemPass(state);
-
-    const added = impact.rosterAdditions ?? [];
-    expect(added).toHaveLength(1);
-    expect(added[0]?.id).toBe('vet-1');
-    expect(added[0]?.fame).toBe(120);
-    expect(added[0]?.career).toEqual({ wins: 9, losses: 3, kills: 0 });
+    // The signed warrior is fresh stock — not either pool entry.
+    expect(added[0]?.id).not.toBe('prodigy-1');
+    expect(added[0]?.id).not.toBe('common-1');
+    // No pool write leaves this pass — rivalStrategy owns the key in-stage.
+    expect('recruitPool' in impact).toBe(false);
   });
 
   it('mints a walk-on through the recruit recipe when the pool is empty', () => {
@@ -308,6 +286,7 @@ describe('SystemPass — player roster floor', () => {
     const added = impact.rosterAdditions ?? [];
     expect(added).toHaveLength(1);
     expect(added[0]?.stableId).toBe(state.player.id);
+    expect('recruitPool' in impact).toBe(false);
   });
 });
 
@@ -355,6 +334,26 @@ describe('V29-D2: tier progression fires at the season boundary', () => {
     const impact = runSystemPass(baseState);
 
     expect(impact.rivalsUpdates?.get(rival.id)?.tier).toBe('Minor');
+  });
+
+  it('emits playerUpdate at the season boundary when the player qualifies', () => {
+    const baseState = createFreshState('seed-tier-player');
+    baseState.week = 13;
+    baseState.season = 'Spring';
+    baseState.year = 1;
+    baseState.rivals = [];
+    // 5 active warriors × 3 wins / 1 kill → clears every 'Established' threshold.
+    baseState.roster = Array.from({ length: 5 }, () =>
+      makeWarrior({ career: { wins: 3, losses: 0, kills: 1 } as never })
+    );
+
+    const impact = runSystemPass(baseState);
+
+    expect(impact.playerUpdate?.tier).toBe('Established');
+    const items = impact.newsletterItems ?? [];
+    expect(
+      items.some((n) => (n.items ?? []).some((i) => i.includes(baseState.player.stableName)))
+    ).toBe(true);
   });
 
   it('does not re-evaluate tiers mid-season (invariant)', () => {

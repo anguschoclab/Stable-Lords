@@ -133,4 +133,13 @@ describe('mergeImpacts', () => {
     const result = mergeImpacts(impacts);
     expect(result.insightTokens).toHaveLength(2);
   });
+  it('merges playerUpdate partials by dictMerge', () => {
+    const impacts: StateImpact[] = [
+      { playerUpdate: { tier: 'Established' } },
+      { playerUpdate: { fame: 100 } },
+    ];
+    const result = mergeImpacts(impacts);
+    expect(result.playerUpdate).toEqual({ tier: 'Established', fame: 100 });
+  });
 });
+

@@ -114,6 +114,7 @@ export function resolveWhiffRiposte(s: OffenseDefenseCtx): void {
       defLabel: defLabel,
       specialtyRiposteMult: 1.0,
       extraDmg: styleRip.dmgBonus,
+      weather: ctx.weather,
     });
     stampRiposteSources(s);
   } else {
@@ -222,6 +223,7 @@ function handleSuccessfulDefense(s: OffenseDefenseCtx): void {
       defLabel: defLabel,
       specialtyRiposteMult: specRiposteMult,
       extraDmg: styleRip.dmgBonus,
+      weather: ctx.weather,
     });
     stampRiposteSources(s);
   } else {
@@ -282,6 +284,7 @@ function handleSuccessfulDodge(s: OffenseDefenseCtx): void {
       defLabel: defLabel,
       specialtyRiposteMult: specRiposteMult,
       extraDmg: styleRip.dmgBonus,
+      weather: ctx.weather,
     });
     stampRiposteSources(s);
   } else {

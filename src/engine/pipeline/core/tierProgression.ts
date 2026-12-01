@@ -7,6 +7,7 @@ import { StateImpact } from '@/engine/impacts';
 import { filterActive } from '@/utils/roster';
 import { fightEquivalentsOf } from '@/engine/warrior/careerUpdate';
 
+/** Aggregated roster career stats the tier rules evaluate. */
 export interface TierStats {
   totalWins: number;
   totalKills: number;
@@ -84,7 +85,8 @@ export function deriveStableTier(stats: TierStats): StableTier {
   let tier: StableTier = 'Minor';
   for (let steps = 0; steps < 3; steps++) {
     let promoted = false;
-    for (const rule of tierRules[tier]) {
+    const rules: TierRule[] = tierRules[tier];
+    for (const rule of rules) {
       const result = rule(stats);
       if (!result) continue;
       if (TIER_ORDER.indexOf(result.newTier) > TIER_ORDER.indexOf(tier)) {

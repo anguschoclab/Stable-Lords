@@ -1,7 +1,10 @@
 // eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { isActive } from '@/engine/warrior/warriorStatus';
+// eslint-disable-next-line no-restricted-imports -- display fallback shares the engine's tier derivation
+import { computeTierStats, deriveStableTier } from '@/engine/pipeline/core/tierProgression';
 import { indexBy } from '@/utils/collections';
 import type { Warrior, RivalStableData } from '@/types/game';
+import type { StableTier } from '@/types/shared.types';
 import type { StableRow, WarriorRow } from '@/types/leaderboard';
 // eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import type { getStableTemplates } from '@/engine/rivals';
@@ -25,7 +28,7 @@ type SortDir = 'asc' | 'desc';
 
 interface WorldSlice {
   roster: Warrior[];
-  player: { id: string; name: string; stableName: string };
+  player: { id: string; name: string; stableName: string; tier?: StableTier };
   rivals: RivalStableData[] | undefined;
   fame: number;
   realmRankings?: Record<string, { overallRank: number; compositeScore: number } | undefined>;
@@ -62,7 +65,7 @@ export function buildStableRows(
     kills: pKills,
     winRate: pTotal > 0 ? Math.round((pWins / pTotal) * 100) : 0,
     roster: pActive,
-    tier: 'Player',
+    tier: state.player.tier ?? deriveStableTier(computeTierStats(state.roster)),
     motto: '',
     isPlayer: true,
   });

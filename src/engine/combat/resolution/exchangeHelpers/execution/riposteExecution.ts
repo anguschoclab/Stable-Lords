@@ -14,8 +14,10 @@ import {
 } from '../../../mechanics/combatDamage';
 import { weaponDamageBonus } from '../../../mechanics/weaponStats';
 import { recordWeaponSwing } from '../../weaponChart';
-import { MOMENTUM_CAP, MOMENTUM_FLOOR } from '@/constants/combat';
+import { MOMENTUM_CAP, MOMENTUM_FLOOR, RIPOSTE_ENDURANCE_COST } from '@/constants/combat';
+import { getWeatherEffect } from '../../../mechanics/weatherEffects';
 import { addCapped } from '@/utils/math';
+import type { WeatherType } from '@/types/shared.types';
 
 interface ExecuteRiposteArgs {
   events: CombatEvent[];
@@ -28,6 +30,8 @@ interface ExecuteRiposteArgs {
   defLabel: 'A' | 'D';
   specialtyRiposteMult?: number;
   extraDmg?: number;
+  /** Bout weather — scales the riposte endurance cost via staminaMult. */
+  weather?: WeatherType | string;
 }
 
 /**
@@ -36,6 +40,11 @@ interface ExecuteRiposteArgs {
 export function executeRiposte(args: ExecuteRiposteArgs) {
   const { events, rng, attacker, defender, defTactics } = args;
   const { defPassive, attLabel, defLabel, specialtyRiposteMult = 1.0, extraDmg = 0 } = args;
+  // The counter swing is an attack, not a freebie: executing a riposte drains
+  // the riposter's endurance (weather-scaled like ordinary attack costs).
+  defender.endurance -=
+    RIPOSTE_ENDURANCE_COST *
+    getWeatherEffect((args.weather as WeatherType) ?? 'Clear').staminaMult;
   const ripLoc = rollHitLocation(rng, defTactics.target, attacker.activePlan.protect);
   let ripDmgRaw = computeHitDamage(
     rng,

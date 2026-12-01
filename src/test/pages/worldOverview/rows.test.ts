@@ -70,6 +70,33 @@ describe('buildStableRows', () => {
     expect(r2.wins).toBe(2);
     expect(r2.roster).toBe(1); // only the active warrior counts
   });
+
+  it('shows the persisted player tier when set', () => {
+    const s = {
+      ...state,
+      player: { ...state.player, tier: 'Major' as const },
+    };
+    const rows = buildStableRows(s, { field: 'name', dir: 'asc' }, []);
+    expect(rows.find((r) => r.isPlayer)?.tier).toBe('Major');
+  });
+
+  it('derives the player tier from roster stats when unset', () => {
+    // 5 active warriors x 4 wins / 1 kill → 20w/5k/5 active → Established.
+    const s = {
+      ...state,
+      roster: Array.from({ length: 5 }, (_, i) =>
+        makeWarrior({ id: `dw${i}` as WarriorId, career: { wins: 4, losses: 1, kills: 1 } })
+      ),
+    };
+    const rows = buildStableRows(s, { field: 'name', dir: 'asc' }, []);
+    expect(rows.find((r) => r.isPlayer)?.tier).toBe('Established');
+  });
+
+  it('derives Minor for a fresh player roster when tier is unset', () => {
+    const s = { ...state, roster: [] };
+    const rows = buildStableRows(s, { field: 'name', dir: 'asc' }, []);
+    expect(rows.find((r) => r.isPlayer)?.tier).toBe('Minor');
+  });
 });
 
 describe('buildWarriorRows', () => {
@@ -115,3 +142,4 @@ describe('buildWarriorRows', () => {
     for (const r of rows) expect(r.officialRank).toBe(999);
   });
 });
+

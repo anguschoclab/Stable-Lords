@@ -1003,4 +1003,15 @@ describe('resolveImpacts', () => {
 
     expect(newState.treasury).toBe(1250); // 1000 + 100 + 200 - 50
   });
+  it('handles playerUpdate - shallow-merges onto state.player', () => {
+    const state = makeInitialState();
+    const before = state.player;
+    const impact: StateImpact = { playerUpdate: { tier: 'Major' } };
+    const newState = resolveImpacts(state, [impact]);
+
+    expect(newState.player.tier).toBe('Major');
+    expect(newState.player.stableName).toBe(before.stableName);
+    expect(newState.player.name).toBe(before.name);
+  });
 });
+

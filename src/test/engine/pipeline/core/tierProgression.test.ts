@@ -153,15 +153,178 @@ describe('TierProgression', () => {
   });
 
   describe('Legendary Tier Rules', () => {
-    it('should never change tier', () => {
+    it('should demote to Major when the active roster collapses below 5', () => {
       mockState.rivals = [
         createRival('r4', 'Legendary', [
-          { status: 'Retired' }, // No active, doesn't matter
+          { status: 'Retired' }, // No active warriors left
+        ]),
+      ];
+
+      const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
+      expect(impact.rivalsUpdates?.get('r4' as StableId)?.tier).toBe('Major');
+      expect(impact.newsletterItems?.[0]!.items[0]).toContain('downgraded to Major');
+    });
+
+    it('should stay Legendary with a healthy active roster', () => {
+      mockState.rivals = [
+        createRival('r4', 'Legendary', [
+          { status: 'Active' },
+          { status: 'Active' },
+          { status: 'Active' },
+          { status: 'Active' },
+          { status: 'Active' },
         ]),
       ];
 
       const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
       expect(impact.rivalsUpdates?.size).toBe(0);
+    });
+  });
+
+  describe('Major → Legendary promotion', () => {
+    const legendaryRoster = (over: Record<string, unknown> = {}) =>
+      Array.from({ length: 10 }, () => ({
+        status: 'Active',
+        career: { wins: 8, kills: 1, losses: 3, highestRank: 0 }, // 80w/10k/10a, 8/11 ≈ 0.73 winrate
+        ...over,
+      }));
+
+    it('should promote to Legendary when all thresholds are met', () => {
+      mockState.rivals = [createRival('r5', 'Major', legendaryRoster())];
+
+      const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
+      expect(impact.rivalsUpdates?.get('r5' as StableId)?.tier).toBe('Legendary');
+      expect(impact.newsletterItems?.[0]!.items[0]).toContain('Legendary');
+    });
+
+    it('should not promote with fewer than 60 total wins', () => {
+      mockState.rivals = [
+        createRival(
+          'r5',
+          'Major',
+          Array.from({ length: 10 }, () => ({
+            status: 'Active',
+            career: { wins: 5, kills: 1, losses: 2, highestRank: 0 }, // 50 wins total
+          }))
+        ),
+      ];
+
+      const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
+      expect(impact.rivalsUpdates?.size).toBe(0);
+    });
+
+    it('should not promote with fewer than 10 active warriors', () => {
+      mockState.rivals = [
+        createRival(
+          'r5',
+          'Major',
+          Array.from({ length: 9 }, () => ({
+            status: 'Active',
+            career: { wins: 8, kills: 2, losses: 2, highestRank: 0 }, // 72w/18k but only 9 active
+          }))
+        ),
+      ];
+
+      const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
+      expect(impact.rivalsUpdates?.size).toBe(0);
+    });
+
+    it('should not promote when win rate falls below 0.65', () => {
+      mockState.rivals = [
+        createRival(
+          'r5',
+          'Major',
+          Array.from({ length: 10 }, () => ({
+            status: 'Active',
+            career: { wins: 6, kills: 1, losses: 5, highestRank: 0 }, // 60w/10k/10a, 6/11 ≈ 0.55
+          }))
+        ),
+      ];
+
+      const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
+      expect(impact.rivalsUpdates?.size).toBe(0);
+    });
+
+    it('should not promote with fewer than 10 total kills', () => {
+      mockState.rivals = [
+        createRival(
+          'r5',
+          'Major',
+          Array.from({ length: 10 }, () => ({
+            status: 'Active',
+            career: { wins: 8, kills: 0, losses: 3, highestRank: 0 }, // 80w/0k
+          }))
+        ),
+      ];
+
+      const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
+      expect(impact.rivalsUpdates?.size).toBe(0);
+    });
+  });
+
+  describe('Player tier evaluation', () => {
+    const playerRoster = (count: number, career: Record<string, number>) =>
+      Array.from({ length: count }, () => ({
+        status: 'Active',
+        career: { wins: 0, kills: 0, losses: 0, highestRank: 0, ...career },
+      }));
+
+    it('emits playerUpdate when the player roster meets Minor→Established', () => {
+      mockState.player = { id: 'p1', stableName: 'Home Stable', tier: 'Minor' } as any;
+      mockState.roster = playerRoster(5, { wins: 3, kills: 1 }) as any; // 15w/5k/5 active
+
+      const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
+      expect(impact.playerUpdate?.tier).toBe('Established');
+      expect(impact.newsletterItems?.[0]!.items.some((i) => i.includes('Home Stable'))).toBe(true);
+    });
+
+    it('demotes the player tier on roster collapse', () => {
+      mockState.player = { id: 'p1', stableName: 'Home Stable', tier: 'Established' } as any;
+      mockState.roster = playerRoster(2, { wins: 30, kills: 5 }) as any; // active 2 < 3
+
+      const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
+      expect(impact.playerUpdate?.tier).toBe('Minor');
+    });
+
+    it('emits no playerUpdate when the player tier is unchanged', () => {
+      mockState.player = { id: 'p1', stableName: 'Home Stable', tier: 'Minor' } as any;
+      mockState.roster = playerRoster(5, { wins: 1, kills: 0 }) as any;
+
+      const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
+      expect(impact.playerUpdate).toBeUndefined();
+    });
+
+    it('evaluates the player as Minor when tier is unset', () => {
+      mockState.player = { id: 'p1', stableName: 'Home Stable' } as any;
+      mockState.roster = playerRoster(5, { wins: 3, kills: 1 }) as any;
+
+      const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
+      expect(impact.playerUpdate?.tier).toBe('Established');
+    });
+
+    it('skips player evaluation when no player exists', () => {
+      mockState.player = undefined as any;
+      mockState.roster = [] as any;
+
+      const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
+      expect(impact.playerUpdate).toBeUndefined();
+    });
+  });
+
+  describe('season wipe removal', () => {
+    it('never emits a recruitPool write', () => {
+      mockState.rivals = [
+        createRival('r1', 'Minor', [
+          { status: 'Active', career: { wins: 15, kills: 2, losses: 0, highestRank: 0 } },
+          { status: 'Active' },
+          { status: 'Active' },
+          { status: 'Active' },
+          { status: 'Active' },
+        ]),
+      ];
+
+      const impact = processTierProgression(mockState, 'Summer', 1, mockRng);
+      expect('recruitPool' in impact).toBe(false);
     });
   });
 

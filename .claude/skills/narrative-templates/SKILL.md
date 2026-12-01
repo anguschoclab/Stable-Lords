@@ -9,10 +9,14 @@ description: Add or edit Stable Lords narrative content safely — the src/data/
 
 Templates live in `src/data/narrative/*.json` — ten domain files: `combatPbp`,
 `combatStrikes`, `combatKillText`, `combatConclusions`, `combatPassives`,
-`gazette`, `recruitment`, `offseason`, `announcer`, `uiMeta`. They are merged
-for the engine by `src/data/narrative/index.ts` via a `DOMAIN_FILES` map —
-**the same map is duplicated in `scripts/daily_bard.ts`**; adding a file or a
-new top-level key means updating both, or content silently drops.
+`gazette`, `recruitment`, `offseason`, `announcer`, `uiMeta`.
+`src/data/narrative/index.ts` now loads them in two lanes: non-combat files are
+eagerly imported into `narrativeContent`; combat files are lazy-loaded through
+`loadCombatNarrative()` and cached. There is **no** `DOMAIN_FILES` map in the
+runtime index — that map lives only in `scripts/daily_bard.ts`. Adding a file
+or top-level key means updating the runtime import/loader, the
+`NarrativeContent` type shape, and the bard `DOMAIN_FILES` map, or content
+silently drops.
 
 ## Two token systems
 
@@ -91,8 +95,9 @@ bun run test --reporter=verbose "src/test/engine/narrative/" "src/test/engine/ga
   supplied keyword, select a real file/directory first; `-t "pattern"`
   filters test titles, not JSON tokens or event IDs.
 - Bulk expansion: `bun run bard:daily` (`scripts/daily_bard.ts`) reads the
-  `src/data/narrative/*.json` domain files per its `DOMAIN_FILES` map (kept
-  in sync with `src/data/narrative/index.ts`), generates expanded content,
-  splits it back, and writes `docs/reports/daily-bard-report.md`. Requires
-  `GEMINI_API_KEY`; verify a run with `bun run narrative-validate` after.
-  Validation must never launch the paid expansion job.
+  `src/data/narrative/*.json` domain files per its own `DOMAIN_FILES` map
+  (kept in sync with the runtime loader in `src/data/narrative/index.ts`),
+  generates expanded content, splits it back, and writes
+  `docs/reports/daily-bard-report.md`. Requires `GEMINI_API_KEY`; verify a run
+  with `bun run narrative-validate` after. Validation must never launch the
+  paid expansion job.

@@ -50,12 +50,13 @@ bun run lint          # eslint . — real exit code, no `|| true`
 bun run lint:fix      # autofix what's fixable
 bun run format        # prettier --write . — covers TS/TSX/JSON/CSS/MD incl. .claude docs
 bunx prettier --check "<path>"   # verify only; there is no format:check script
-bun run type-check    # bunx tsr generate (regenerates routeTree.gen.ts) + tsc --build
+bun run type-check    # bunx tsr generate (regenerates routeTree.gen.ts) + node node_modules/typescript7/bin/tsc --build
 bun run build         # vite build → dist/  (build:dev for dev-mode)
 ```
 
 - `type-check` is **not** bare `tsc --noEmit` — route changes need the `tsr
-generate` step; always run the script. It builds incrementally (tsbuildinfo
+generate` step, and the script deliberately invokes the TypeScript 7 alias
+  binary; always run the script rather than a direct tsc flavor. It builds incrementally (tsbuildinfo
   is gitignored, so clean CI checkouts still full-build).
 - Never hand-edit generated files (`routeTree.gen.ts`, `runnerGroups.json`,
   `auditBaseline.json`, `docs/reports/*`).

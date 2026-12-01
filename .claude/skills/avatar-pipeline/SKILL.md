@@ -15,10 +15,15 @@ Two lanes: **selection** (deterministic, runs in-app) and **art production**
 - `avatarGenerator.ts` — `pickGender` (forcedGender > gender > seed roll ~45/45/
   10), `pickAgeGroup` (±1 bracket jitter ~10%), `clothingCategoryForStyle`,
   `wearScore`/`avatarDescription` (age+kills+injuries+fame → scar titles).
-- **Tag filtering:** build the role pool first (`entry.tags.includes(role)` —
-  use the `Set` form for perf), then forced matches; **the role pool falls back
-  to all entries when empty** — underfilled cells degrade gracefully, never
-  throw. `pickEntry` throws only on a truly empty catalog slice.
+- **Portrait selection:** `poolWarrior` maps to the `warrior` role tag. The
+  picker hard-filters the role pool and forced gender/age, but **forced
+  demographics outrank role**: fallback order is role+forced → forced-only →
+  role-only → all entries. Survivors are tag-scored (gender/age/build/wear/
+  warpaint/wrinkles/facial hair/role) and the seeded pick is made among entries
+  within one point of the max score, with a two-candidate floor. Underfilled
+  cells degrade gracefully, never throw; `pickEntry` throws only on a truly
+  empty catalog slice. The legacy layered path only runs when no portraits
+  exist.
 - `avatarGender.ts` (`src/utils/`) — gender derived from `avatarSeed` for
   entities that carry only a seed (recruit custom-create path).
 - Catalog (`avatarCatalog.ts`): `loadAvatarCatalog` fetches the manifest,

@@ -10,7 +10,7 @@ if a symbol here no longer exists, the engine moved — re-ground before editing
 | Absolute power (per-style level)     | `src/engine/warrior/skillBreakpoints.ts` | `STYLE_PENALTIES` — `[ATT,PAR,DEF,INI,RIP,DEC]` per style; applied in `computeBaseSkills`                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Matchup matrix (rock-paper-scissors) | `src/constants/combat/combat/matchup.ts` | `MATCHUP_MATRIX`, `getMatchupBonus(att, def)`, `findAntisymmetryViolations(tol)`, `STYLE_ORDER`                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | World-only level (per-style floor)   | `src/engine/warrior/skillBreakpoints.ts` | `STYLE_SKILL_FLOORS` — `[ATT,PAR,DEF,INI,RIP,DEC]` minimum per style; applied in `computeBaseSkills`' clamp. Does not touch the all-15s fixture.                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Kill rate                            | `src/constants/combat/combat/global.ts`  | `KILL_WINDOW` — every magnitude of `calculateKillWindow`; `SCALE` is the world dial (applied at the kill roll in `hitExecution.ts`, next to `deathRateMult`)                                                                                                                                                                                                                                                                                                                                                                                            |
+| Kill rate                            | `src/constants/combat/combat/global.ts`  | `KILL_WINDOW` — every magnitude of `calculateKillWindow`; `SCALE` is the world dial (applied at the vitals kill roll in `hitExecution/killWindow.ts`, next to `deathRateMult`)                                                                                                                                                                                                                                                                                                                                                                          |
 | Weapon choice                        | `src/engine/equipment/loadoutFitting.ts` | `fitWeapon` / `getFittedLoadout` / `refitWeapon` — best wieldable weapon for a warrior; canon requirement + suitability data is read, never edited                                                                                                                                                                                                                                                                                                                                                                                                      |
 | All tunable magnitudes               | `src/constants/combat/combat/`           | shared constants live in `global.ts`/`balance.ts`/`meta.ts`; **per-style knobs live in `styles/<code>.ts`** (`AB_*`, `BA_PARDEGRADE_*`, `SL_BLEED_*`, `ST_*`, `PR_*`, `PS_COUNTERSTRIKE_ATT`, `WS_ATTRITION_FLOOR`, `LU_MOMENTUM_DMG_COEFF`, … — `styles/index.ts` re-exports through the barrel). Everything still resolves via `@/constants/combat` (`combat.ts` is the barrel). Style behavior: `src/engine/stylePassives/strategies/<style>.ts`, `STYLES` registry in `strategies/index.ts`. Per-style view: `bun run scripts/style-card.ts <code>` |
 
@@ -25,7 +25,7 @@ tests. Run the full suite.
 | Guardrail tests (antisymmetry, mirror, 40–60% band, kill-rate) | `src/test/engine/economy/balance.slow.test.ts` (fixture), `worldBalance.slow.test.ts` (world)           |
 | Lab tooling                                                    | `scripts/balance-lab.ts`, `scripts/style-probe.ts`, `scripts/world-diag.ts`, `scripts/lab-overrides.ts` |
 | Live headless sim                                              | `scripts/simulation-harness.ts`, `scripts/daily_oracle.ts` → `docs/reports/daily-balance-report.md`     |
-| Per-style rollups                                              | `simulationMetrics.ts` (stats/styleRollups.ts removed in V14)                                           |
+| Per-style rollups                                              | `src/engine/stats/simulationMetrics.ts` (`stats/styleRollups.ts` removed in V14)                        |
 
 The balance test builds `styleWins`/`styleFights`/`matchupWins` once with identical
 `STD_ATTRS`. The mirror cell `matchupWins[s][s]/FIGHTS_PER_MATCHUP` is A-side bias;
@@ -40,29 +40,42 @@ The balance test builds `styleWins`/`styleFights`/`matchupWins` once with identi
 
 ## The damage pipeline — `executeHit`
 
-`src/engine/combat/resolution/exchangeHelpers/execution/hitExecution/` (index.ts, damage.ts, killWindow.ts), function
-`executeHit` (the **landed-hit** path; called from `resolution.ts` only when the
-defender's defense fails). Order of the pipeline, with the style hooks already in place:
+`src/engine/combat/resolution/exchangeHelpers/execution/hitExecution/` is split
+into `index.ts` (orchestration), `damage.ts` (pre-armor damage, multipliers,
+crit/protect/disarm/weapon-break), and `killWindow.ts` (post-hit chain). The
+current order is:
 
-1. `rollHitLocation(...)` → **AB** shifts location one step toward higher severity.
-2. `computeHitDamage(...)` → `preArmor`. **LU** adds momentum damage via
-   `getMomentumDamageBonus(...)`; **BA** accumulates `parDegrade` on the defender
-   via `accumulateGuardBreak`; **WS** adds `getWsAttritionBonus`; **SL** applies
-   bleed via `accumulateBleed`.
-3. `applyArmorTypeMod(...)` → `postArmor`. **AB** bypasses a DF-scaled fraction of
-   mitigation (`AB_ARMOR_BYPASS_*`).
-4. weather / commit multipliers. **ST** front-load (`getFrontloadMult(style,
-ctx.exchange)`) and **ST** execute (`getExecuteBonus`) apply here, before crit.
-5. **Crit:** `effectiveCritChance = attPassive.critChance + getStCritChanceBonus(...)`;
-   damage `× (CRIT_DAMAGE_MULT + getStCritDamageBonus(...))`.
-6. `defender.hp -= damage`.
-7. **Knockdown:** fires only if the defender _survives_ (`hp > 0`),
-   `hpRatioAfterHit < KNOCKDOWN_HP_RATIO` (0.4), and `damageRatio >=
-KNOCKDOWN_DAMAGE_RATIO` (0.12). Note: anything that makes a style lethal enough
-   to _kill_ a low-HP defender removes its knockdowns (this broke a narration test).
+1. **Pre-hit short-circuits** — a pending `survivalStrike` riposte can resolve
+   first; otherwise low-HP/high-KD attackers flip `committed`.
+2. `computePreArmorDamage(...)` (`damage.ts`) — `rollHitLocation`; doomed
+   defenders are driven to vitals; **AB** shifts location toward severity;
+   `computeHitDamage` uses derived damage + offensive-tactic bonus + style
+   passive + weapon bonus/unarmed bonus. **LU** momentum damage and **WS**
+   attrition add here; **BA** accumulates `parDegrade`; **SL** accumulates
+   `bleedStacks`.
+3. `applyDamageMultipliers(...)` — weapon×armor type multiplier, then flat
+   armor+helm mitigation. **AB** bypasses a DF-scaled fraction of that flat
+   mitigation. Weather/style-weather multipliers, commit multiplier, trainer
+   damage-received multiplier, **ST** front-load, and **ST** execute apply in
+   that order.
+4. `applyHitAndCounters(...)` — crit chance = attacker passive + **ST** crit
+   bonus + `ATT_CRIT_COEFF` + favorite-weapon crit (suppressed against doomed
+   defenders); crit damage uses `CRIT_DAMAGE_MULT + ST bonus`. Shield-zone and
+   protect mitigation produce applied damage; then hp/hit-count mutation,
+   disarm, and weapon break.
+5. `afterHitEvents(...)` (`killWindow.ts`) — knockdown → momentum shift →
+   survival-strike arm → insight roll → kill-window check. Preserve that RNG
+   order exactly.
+6. Kill flow — vital hits can open death intent, then the death roll marks the
+   defender `doomed`; hp depletion without doom takes the infirmary roll and can
+   become `DIED_OF_WOUNDS`, otherwise KO. Knockdown still requires the defender
+   to survive (`hp > 0`), `hpRatioAfterHit < KNOCKDOWN_HP_RATIO` (0.4), and
+   `damageRatio >= KNOCKDOWN_DAMAGE_RATIO` (0.12).
 
 Pure helpers used here live in `src/engine/combat/resolution/`: `tempoMechanics.ts`
 (LU/WS), `guardBreak.ts` (BA), `strikingAttack.ts` (ST), `bleed.ts` (SL).
+Weapon charting (`weaponChart.ts`) records swings/crits/knockdowns across the
+hit and riposte paths.
 
 ## Riposte bonuses — `styleRiposteBonus`
 

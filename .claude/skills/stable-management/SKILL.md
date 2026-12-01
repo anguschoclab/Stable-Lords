@@ -80,5 +80,11 @@ bun run test --reporter=verbose "src/test/engine/ai/recruitMaterialization.parit
   avatar metadata rather than rerolling a different warrior. Seeded
   name/style draws are order-sensitive. Compare player/AI materialization,
   not just pool creation.
+- Tiered recruit-potential scouting lives in `recruitScouting.ts`:
+  `revealRecruitPotential` produces a `PotentialScoutReport`; Basic/Detailed/
+  Expert reveal 1/2/3 ceilings with quality-dependent variance, deterministic
+  by week + recruit id, clamped so revealed ceilings never go below current
+  attributes. Do not merge this with opponent scouting in `src/engine/scouting/`
+  — they are separate report surfaces.
 - Intentional AI/player asymmetries (`AI_TRAINING_EFFECTIVENESS` etc.) are
   adjudicated house rules — `docs/MEGAPLAN_BACKLOG.md` §3; don't "fix" them.

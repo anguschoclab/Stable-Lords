@@ -33,6 +33,11 @@ Each rival stable runs a **LeadAgent** turn every week inside
   `memory/seasonRecord.ts`.
 - **Lifecycle:** `stableManager.ts`, `bankruptcyService.ts`,
   `expansionService.ts`, `seasonalRetirementService.ts`.
+- **Supporting policy/world modules:** `ambition.ts`, `competence.ts`,
+  `weatherSuitability.ts`, `worldManagement.ts`, `legacyFounder.ts`,
+  `featureFlags.ts`, `debug.ts`, and the market worker subtree `market/`.
+  Inventory the exact module before editing — the AI tree is broader than the
+  LeadAgent worker list.
 
 ## The perception contract — the part people get wrong
 

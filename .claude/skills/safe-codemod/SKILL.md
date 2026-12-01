@@ -82,7 +82,8 @@ These bite every time:
 
 After the transform, prove you didn't break anything:
 
-- **Typecheck:** `tsc --noEmit` (or the project's typecheck). Specifically check
+- **Typecheck:** `bun run type-check` (not bare `tsc` — the script regenerates
+  `routeTree.gen.ts` first). Specifically check
   for **new** corruption: `grep "Cannot find name '<TOKEN_SHAPE>'"`. Compare the
   error _count_ to a pre-transform baseline — it must not increase.
 - **Lint** the changed files.

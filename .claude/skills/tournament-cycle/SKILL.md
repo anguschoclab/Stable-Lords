@@ -23,12 +23,13 @@ open bracket. Core spec: `src/engine/matchmaking/tournamentSelection/classes.ts`
   recompute live FE for a live cycle or the class-jump exploit returns.
 - **Entries** — `CLASS_INVITE_COUNT` committee invites per class;
   `STABLE_CLASS_ENTRY_CAP` bounds one stable's declared entries.
-- **Emission** — `tournamentSelection/emission.ts`, `freeze.ts`,
-  `generation.ts`, `bracket.ts`, `committee.ts`/`ncaaCommittee.ts`;
-  multi-bracket days in `multiBracketDay` paths.
-- **Resolution** — `tournamentResolution.ts`, `tournamentSelection/resolveRound`
-  - `resolution/` (`results`, `bouts`, `awards`). Bronze match injected when
-    two semifinal losers exist; `(bye)` opponents auto-advance.
+- **Emission** — `tournamentSelection/emission.ts`, `freeze.ts`, `core.ts`,
+  `committee.ts`, and `utils.ts`; bracket resolution lives under
+  `tournamentSelection/resolution/` and tournament-day flows in the adjacent
+  `src/engine/matchmaking/tournament/` tree.
+- **Resolution** — `tournamentSelection/resolution/` (`index.ts` orchestrates
+  `resolveRound`; `results`, `bouts`, `seeding` own the stages). Bronze match
+  injected when two semifinal losers exist; `(bye)` opponents auto-advance.
 - **Terminal sweep** — `sweepUnfinishedTournaments(state, true)` runs at autosim
   completion so a final-week bracket never returns unresolved.
 

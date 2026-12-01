@@ -35,9 +35,10 @@ its whole matrix row negative, you have smuggled absolute power into the wrong
 layer — and every later matchup tune fights that distortion. Fix _power_ in
 `STYLE_PENALTIES`; fix _matchups_ in the matrix. Never cross them.
 
-A guardrail enforces this: `findAntisymmetryViolations()` in `combat.ts` fails the
-build if any matrix pair sums outside ±1. If you change the matrix and it trips,
-you put power in the wrong place.
+A guardrail enforces this: `findAntisymmetryViolations()` in
+`src/constants/combat/combat/matchup.ts` (re-exported through `@/constants/combat`)
+fails the balance harness if any matrix pair sums outside ±1. If you change the
+matrix and it trips, you put power in the wrong place.
 
 ## Two populations, two guardrails
 
@@ -59,7 +60,7 @@ skills mostly sit _below_ the penalty, on the clamp floor. Consequences:
   minimum a style's signature skills take whatever the attributes. A floor only
   touches warriors below it, so it leaves the fixture exactly unchanged — keep
   every floor below the fixture's value for that skill (a test enforces this).
-- A **passive** (`src/engine/stylePassives/strategies/<style>.ts` — one file per style, `STYLES` registry in `index.ts`) moves both surfaces.
+- A **style strategy** (`src/engine/stylePassives/strategies/<style>.ts` — one file per style, `STYLES` registry in `strategies/index.ts`) moves both surfaces. The strategy owns tempo/endurance, passive bonuses, kill mechanics, and anti-synergy; stateful exchange helpers still live in `src/engine/combat/resolution/`.
 
 So: lift a style that is weak only in the world with a floor; move a style
 that is off on both surfaces with its penalty row or passive; re-ratchet the
@@ -90,14 +91,17 @@ attributes per style, then asserts:
 - **Antisymmetry** — matrix carries no absolute-power bias (tolerance 1).
 - **Mirror-match band** — each style's self-match ≈ 50% (catches engine A/D bias).
 - **Absolute-power band** — every style's overall win rate in **[0.40, 0.60]**.
-- **Kill-rate** — kills in [9%, 19%] of fixture bouts (the fixture runs hotter than
-  the ~8% weekly world rate; the world dial is `KILL_WINDOW.SCALE`).
+- **Kill-rate** — kills in [9%, 19%] of fixture bouts. The world gates are
+  different surfaces, not the same number: `worldBalance.slow.test.ts` certifies
+  a 4–14% yearly band while the oracle's advisory band is 8–15%; the world dial
+  is `KILL_WINDOW.SCALE`.
 
-These bands are tunable constants in `combat.ts` (`ABSOLUTE_POWER_LOW/HIGH`,
-`MIRROR_MATCH_BAND`, `MATRIX_ANTISYMMETRY_TOLERANCE`). "Balanced" is not a vibe —
-it is this file passing. There is also a live `scripts/simulation-harness.ts`
-
-- daily balance report; prefer measuring over guessing.
+These bands are tunable constants in `src/constants/combat/combat/balance.ts`
+(`ABSOLUTE_POWER_LOW/HIGH`, `MIRROR_MATCH_BAND`) and `matchup.ts`
+(`MATRIX_ANTISYMMETRY_TOLERANCE`). "Balanced" is not a vibe — it is this file
+passing. The live measurement path is `scripts/simulation-harness.ts` through
+`scripts/daily_oracle.ts` → the daily balance report; prefer measuring over
+guessing.
 
 ## Identity is _shape_, not _level_
 
@@ -125,18 +129,25 @@ it keeps changes small, testable, and reversible:
 
 1. **Ground first.** Read the real hook before writing. `references/hook-map.md`
    has the file/symbol map; confirm line numbers with `grep` (they drift).
-2. **Constant** for every magnitude → `src/constants/combat/combat/` (`global.ts`, `matchup.ts`, `balance.ts`, `meta.ts` — `combat.ts` is just the barrel). **Style-scoped** knobs go in `styles/<code>.ts` (`AB_*` in `ab.ts`, `SL_BLEED_*` in `sl.ts`, …); shared mechanics stay in `balance.ts`. No bare
+2. **Constant** for every magnitude → `src/constants/combat/combat/` (`global.ts`, `matchup.ts`, `balance.ts`, `meta.ts`, plus `weaponArmorMatrix.ts`/`learn.ts` where those domains apply — `combat.ts` is just the barrel). **Style-scoped** knobs go in `styles/<code>.ts` (`AB_*` in `ab.ts`, `SL_BLEED_*` in `sl.ts`, …); shared mechanics stay in `global.ts`/`balance.ts`. No bare
    numbers in logic; magnitudes are knobs the harness tunes.
-3. **Pure helper** in `src/engine/combat/resolution/` (e.g. `guardBreak.ts`,
-   `bleed.ts`, `strikingAttack.ts`). Style-gated, returns the no-op value for
-   other styles. Unit-test it in isolation — this is your TDD core.
+3. **Pick the correct behavior surface.** A stateful exchange mechanic gets a
+   pure helper in `src/engine/combat/resolution/` (e.g. `guardBreak.ts`,
+   `bleed.ts`, `strikingAttack.ts`); a phase/context passive, tempo/endurance
+   modifier, kill mechanic, or anti-synergy belongs in the style's
+   `src/engine/stylePassives/strategies/<style>.ts` strategy. Style-gate either
+   surface so other styles get the no-op value. Unit-test it in isolation —
+   this is your TDD core.
 4. **State field** (only if the mechanic spans exchanges) on `FighterState`
    (`src/engine/combat/resolution/types.ts`) + initialise in
    `src/engine/bout/fighterState.ts`. The `survivalStrike` field is the precedent
    for a one-exchange flag.
-5. **Wire** the helper at the real hook (damage in `hitExecution.ts`, riposte in
-   `styleRiposteBonus`, per-exchange tick before `resolveExchange` returns, ATT at
-   the `performAttackCheck` site, defense penalty via `extraDefPenalty`).
+5. **Wire** the helper at the real hook (damage in
+   `resolution/exchangeHelpers/execution/hitExecution/`, riposte in
+   `styleRiposteBonus` / `execution/riposteExecution.ts`, per-exchange tick before
+   `resolveExchange` returns, ATT at the `performAttackCheck` site in
+   `offenseDefense/prepare.ts`, defense penalty via `extraDefPenalty` in
+   `offenseDefense/defense.ts`).
 6. **Integration test** with `simulateFight` asserting a directional floor (e.g.
    "BA favored vs TP"), not an exact rate.
 7. **Re-ratchet** (mandatory). The mechanic shifts power, so adjust only the
@@ -144,6 +155,16 @@ it keeps changes small, testable, and reversible:
    again. The matrix stays untouched, so antisymmetry stays green. For
    already-strong styles (BA, ST) this is the anti-power-creep step — do not skip
    it.
+
+## Active canon campaign — damage model
+
+The live hit pipeline is still the pre-rework model. The V22-D3 campaign
+(`.devin/plans/plan-v22d3-v31-campaign.md`) has an `it.fails` RED battery in
+`src/test/engine/combat/mechanics/canonDamageModel.test.ts` for the Pagan literal
+model (`ST + class variance + weapon variance`; additive armor soak). Do not treat
+`computeHitDamage`, `applyFlatMitigation`, or weapon/armor damage tables as
+ordinary tuning surface: read the campaign plan first, expect the future signature
+change, and keep balance levers separate from canon damage parameters.
 
 ## Verification discipline — the gate that gets skipped
 

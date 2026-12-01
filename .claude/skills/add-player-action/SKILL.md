@@ -32,7 +32,7 @@ For anything that resolves synchronously from current state:
    ```
 
    Slices: `economySlice` (`addFunds`/`deductFunds` — guard with `canTransact`),
-   `rosterSlice`, `worldSlice/{playerActions,boutActions,combatActions,promoterActions}`,
+   `rosterSlice`, `worldSlice/{playerActions,boutActions,promoterActions}`,
    `tournamentSlice`, `progressionSlice`, `bookmarksSlice`, `avatarSlice`.
 
 3. **Dispatch from the UI**:

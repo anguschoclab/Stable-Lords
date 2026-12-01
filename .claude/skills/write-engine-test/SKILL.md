@@ -37,7 +37,8 @@ it's named, what it imports, or how it mocks. Get the placement right first.
   `src/engine/factories/gameStateFactory.ts` is the canonical world builder).
 - The audit fails on real local `make*` factory implementations — including
   `function`-declared ones. Local factories survive only via the shrink-only
-  allowlist in `src/test/_setup/auditBaseline.json` (3 residuals — don't add).
+  allowlist in `src/test/_setup/auditBaseline.json` (shrink-only — don't add; the
+  live count is whatever the regenerated baseline currently carries).
 - `resetFixtureIds()` exists when deterministic ids matter.
 
 ## 3. Guard specs (structural ratchets)

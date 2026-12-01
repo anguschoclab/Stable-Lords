@@ -124,7 +124,7 @@ test, suspect _your_ harness first (step 6), then theirs.
 
 ```bash
 bun run test                                     # FULL fast suite, not just changed files
-bun run type-check                               # regens routeTree.gen.ts, then tsc --build --force
+bun run type-check                               # regens routeTree.gen.ts, then typescript7 tsc --build
 bun run build                                    # production build compiles
 bun run test:slow                                # when sim/pipeline/economy/balance paths touched
 grep -rn "Math.random\|Date.now\|crypto\." src/engine   # must stay free of new hits

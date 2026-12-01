@@ -7,7 +7,10 @@ description: Add or modify a weekly pipeline pass — the GameState-week-advance
 
 Week advancement is a staged, declarative pipeline — not a sequence of function
 calls. Almost every "runs every week" mechanic is a pass, and the pipeline's
-invariants are enforced by tests, not convention.
+invariants are enforced by tests, not convention. The deliberate exception is
+bout resolution: `runBoutPhase`/`BoutSimulationPass` executes **before** the
+pass table, using `processWeekBouts` in-line or `processWeekBoutsSharded`
+through `ctx.pool`, because core impacts must settle on top of bout impacts.
 
 ## The contract — `src/engine/pipeline/pipelineStages.ts`
 
@@ -85,7 +88,9 @@ verification for unrelated work.
 
 - `WeekPipelineContext` carries `currentWeek`, `nextWeek`, `nextYear`,
   `rootRng`, `headless`, and `pool` (shard pool — treat absence as "run in-line").
-- Rival-stable work parallelizes through `rivalStableShard` — shard output must
-  be deterministic (`shardInputSize`/`parallelDeterminism` tests).
+- Parallel lanes: rival-stable work parallelizes through `rivalStableShard` at
+  the postCore stage; bout resolution parallelizes through `pool.mapBoutShards`
+  at the weekStart stage. Shard output must be deterministic
+  (`shardInputSize`/`parallelDeterminism` tests).
 - The offseason boundary (week 1) is SeasonalPass territory — see the
   offseason-event skill for adding events there.

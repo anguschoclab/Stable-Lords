@@ -16,6 +16,7 @@ import {
   makePromoter as fixturePromoter,
   makeGameState as fixtureGameState,
   makeGameState,
+  makeRival,
   ATTRS_10,
 } from '@/test/_fixtures/factories';
 
@@ -813,7 +814,11 @@ describe('Score-window matching', () => {
       realmRankings[s.id] = { overallRank: 1, classRank: 1, compositeScore: s.score };
     }
 
-    return fixtureGameState({ week: 5, roster: warriors, realmRankings });
+    // Cross-stable fixtures: one warrior per rival stable — the 1.1 rule
+    // never pairs stablemates, and warriors in the player roster are all
+    // same-stable to each other.
+    const rivals = warriors.map((w, i) => makeRival({ id: `rs${i}` as never, roster: [w] }));
+    return fixtureGameState({ week: 5, roster: [], rivals, realmRankings });
   }
 
   it('warrior with score 30 and gap 0.25 should not match score 20 or 40', () => {
@@ -953,8 +958,10 @@ describe('Edge cases for optimized matching', () => {
     const state = makeGameState({
       meta: { gameName: '', version: '', createdAt: '' },
       week: 5,
-      roster: warriors,
-      rivals: [],
+      roster: [],
+      // One warrior per stable — the 1.1 cross-stable rule never pairs
+      // stablemates (and the player roster is one big stable).
+      rivals: warriors.map((w, i) => makeRival({ id: `rs${i}` as never, roster: [w] })),
       promoters: {
         ['p' as import('@/types/shared.types').PromoterId]: createTestPromoter(
           'p',
@@ -1222,7 +1229,11 @@ describe('sortedScores index alignment', () => {
       realmRankings[s.id] = { overallRank: 1, classRank: 1, compositeScore: s.score };
     }
 
-    return fixtureGameState({ week: 5, roster: warriors, realmRankings });
+    // Cross-stable fixtures: one warrior per rival stable — the 1.1 rule
+    // never pairs stablemates, and warriors in the player roster are all
+    // same-stable to each other.
+    const rivals = warriors.map((w, i) => makeRival({ id: `rs${i}` as never, roster: [w] }));
+    return fixtureGameState({ week: 5, roster: [], rivals, realmRankings });
   }
 
   it('produces correct matches when scores are in non-sorted input order', () => {

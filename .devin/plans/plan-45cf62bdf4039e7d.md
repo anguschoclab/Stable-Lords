@@ -335,6 +335,39 @@ decline rates prove it over-blocks the repaired supply).
 
 ---
 
+## Phase 1 — execution status (2026-12-01, through HEAD e6850537d)
+
+| Item | Status | Evidence |
+|---|---|---|
+| 1.0c pre-gate reason persistence | **LANDED** `32679bbdf` | Reasonless declines 6/25 → **0** in all subsequent runs |
+| 1.0d funnel intra/cross split | **LANDED** `08f53da97` | Driver prints `split: intra=… cross=…`; instrument of record for all measurements below |
+| 1.1 same-stable exclusion | **LANDED** `425ec72d5` + fixture repairs `717b47d14`, contractCycle repair follow-up | Intra spam 136/172 → **0**; offers 163→67 (all cross-stable); opponent fame delta −74 → −28; repeatRate 13% → 0%. Fixture fallout was deliberate-update repair: PromoterPass window specs and contractCycle both pinned the spam behavior (warriors all in player roster); contractCycle repair also exposed a populateTestState quirk — engine-factory warriors never stamp `status`, so isActive() filters them from every pool (pre-existing infra quirk, noted for mason) |
+| 1.2 additive score-window | **LANDED** `e6850537d` | Semantics correct and pinned (non-scaling spec). Constants evidence-tuned through two funnel iterations — wide (120–210pt): supply flood 19.56 offers/wk, fame delta −126, junk-mismatch volume; tight (40–140pt, shipped): 4.12 offers/wk all cross-stable, repeatRate 0%, uniqueOpponents 6, player fights 7, fame delta −87. Width is an admission gate, not a preference — candidate scoring still ranks by proximity |
+| 1.3 rival-bid pool inclusion | **DEFERRED to next session** | Channel analysis post-1.2: promoter channel now flows (103 offers/25wk). Rival-bid remains 0 but is the SECOND supply channel — its marginal value drops as promoter supply normalizes. The residual starvation is no longer offer volume — it is opponent quality (see below) and response-week capacity. Implement when Phase 2 mint normalization creates worth-bidding opponents, or sooner if a seed shows promoter-only supply insufficient |
+| 1.4 verify + pressure gate | **PARTIAL** — single-seed elite verified per step; multi-seed + slow-tier integration + pressure-system decision gate outstanding | — |
+
+### Key strategic finding from the 1.2 tuning evidence
+
+The residual opponent fame delta (−87 at shipped constants) is **structural**,
+not a window defect: elite player warriors (scores ~305–400) sit far above a
+field whose mints don't scale with world age (Phase 2 diagnosis). Within any
+window, candidate preference already picks the closest opponent — the delta
+reflects what the pool OFFERS. **The binding constraint on bout quality has
+shifted to the world's power curve: Phase 2 mint normalization is now the
+highest-value item in the campaign.** Further window widening only deepens
+mismatches; further tightening recreates the 1.1 concentration pathology
+(one warrior soaking 42/68 offers).
+
+### Fast-tier guard status at checkpoint
+
+Campaign-owned guard surface clean. Remaining fast-tier failures are all
+parallel-campaign or pre-existing: duplication ×2 + file budget (+1 fn >80)
+trace to the parallel combat lethality campaign (`killWindow.ts` 118 lines,
+riposte/guardBreak test pairs); scan-in-loop tierProgression + handler-keys +
+phase-pending markers pre-existing/parallel. Do not fix in this lane.
+
+---
+
 ## Phase 2 — Mint normalization (corrected mechanism)
 
 ### 2.0a — mint-anomaly root cause (FIRST): explain the 82-mints-in-25-weeks

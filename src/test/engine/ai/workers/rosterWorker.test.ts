@@ -4,12 +4,13 @@
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { processRoster, selectTrainingFocus } from '@/engine/ai/workers/rosterWorker';
+import { applyGearUpgrade } from '@/engine/ai/workers/rosterWorkerEquipment';
 import { performAITraining } from '@/engine/ai/workers/rosterWorkerTraining';
 import { FLAW_EXPOSURE_CHANCE } from '@/engine/ai/workers/rosterWorker';
 import type { IRNGService } from '@/engine/core/rng/IRNGService';
 
-// RNG that always passes the AI_TRAINING_EFFECTIVENESS gate (next() → 0 < 0.8)
-// and returns no training injury — so the chosen focus is deterministic.
+// RNG that always succeeds at training rolls (next() → 0 passes every
+// probability gate) and returns no training injury — so the chosen focus is deterministic.
 const alwaysTrainRng = {
   next: () => 0,
   roll: (min: number) => min,
@@ -211,5 +212,87 @@ describe('FLAW_EXPOSURE_CHANCE', () => {
     expect(typeof FLAW_EXPOSURE_CHANCE).toBe('number');
     expect(FLAW_EXPOSURE_CHANCE).toBeGreaterThan(0);
     expect(FLAW_EXPOSURE_CHANCE).toBeLessThan(0.1);
+  });
+});
+
+// ─── gear policy (applyGearPolicy via processRoster) ────────────────────────
+// RED-first coverage for the three gear-policy defects pinned by the rival-AI
+// audit validation: EXPANSION precedence bypass, same-week champion double-buy,
+// and charge-before-validate on no-op upgrades.
+describe('gear policy', () => {
+  const maxedAttrs: Attributes = {
+    ST: ATTRIBUTE_MAX,
+    CN: ATTRIBUTE_MAX,
+    SZ: ATTRIBUTE_MAX,
+    WT: ATTRIBUTE_MAX,
+    WL: ATTRIBUTE_MAX,
+    SP: ATTRIBUTE_MAX,
+    DF: ATTRIBUTE_MAX,
+  };
+
+  const gearLedgerEntries = (r: RivalStableData) =>
+    (r.ledger ?? []).filter((e) => e.label.startsWith('Gear upgrade'));
+
+  const activeWarrior = (
+    id: string,
+    overrides: Partial<Warrior> = {}
+  ): Warrior =>
+    makeWarrior(id, maxedAttrs, {
+      fatigue: 0,
+      injuries: [],
+      style: FightingStyle.BashingAttack,
+      ...overrides,
+    });
+
+  it('does not buy expansion gear below the EXPANSION treasury gate', () => {
+    // Precedence defect: `A || (B && gate)` lets EXPANSION skip the 1000g gate.
+    const w = activeWarrior('w1');
+    const rival = makeRivalStable({
+      roster: [w],
+      treasury: 900, // above champion gate (800), below expansion gate (1000)
+      strategy: { intent: 'EXPANSION' } as never,
+    });
+    const result = processRoster(rival, { currentWeek: 1, season: 'Spring', seed: 42 });
+    expect(gearLedgerEntries(result)).toHaveLength(0);
+  });
+
+  it('does buy expansion gear above the EXPANSION treasury gate', () => {
+    const w = activeWarrior('w1');
+    const rival = makeRivalStable({
+      roster: [w],
+      treasury: 1500,
+      strategy: { intent: 'EXPANSION' } as never,
+    });
+    const result = processRoster(rival, { currentWeek: 1, season: 'Spring', seed: 42 });
+    expect(gearLedgerEntries(result).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('never buys two upgrades for the champion in the same week', () => {
+    const champ = activeWarrior('champ', { champion: true });
+    const other = activeWarrior('w2');
+    const rival = makeRivalStable({
+      roster: [champ, other],
+      treasury: 2000,
+      strategy: { intent: 'EXPANSION' } as never,
+    });
+    const result = processRoster(rival, { currentWeek: 1, season: 'Spring', seed: 42 });
+    const champEntries = gearLedgerEntries(result).filter((e) =>
+      e.label.includes('Warrior champ')
+    );
+    expect(champEntries.length).toBeLessThanOrEqual(1);
+  });
+
+  it('does not charge when the upgrade changes nothing', () => {
+    // Pre-fit the warrior with exactly what the deterministic upgrade produces;
+    // the repeat purchase is a no-op and must not debit the treasury.
+    const base = activeWarrior('champ', { champion: true });
+    const fitted = applyGearUpgrade(base, alwaysTrainRng);
+    const rival = makeRivalStable({
+      roster: [fitted],
+      treasury: 2000,
+      strategy: { intent: 'CONSOLIDATION' } as never,
+    });
+    const result = processRoster(rival, { currentWeek: 1, season: 'Spring', seed: 42 });
+    expect(gearLedgerEntries(result)).toHaveLength(0);
   });
 });

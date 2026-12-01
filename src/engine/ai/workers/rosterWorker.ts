@@ -127,17 +127,35 @@ interface BuyGearUpgradeArgs {
   isChampion: boolean;
 }
 
-/** Purchase a gear upgrade for one warrior: deduct cost, apply, log both books. */
+/** Item slots compared to decide whether an upgrade actually changed the loadout. */
+const LOADOUT_SLOTS = ['weapon', 'armor', 'shield', 'helm', 'backup', 'offhand'] as const;
+
+/** True when two loadouts are item-for-item identical. */
+function sameLoadout(
+  a: RivalStableData['roster'][number]['equipment'],
+  b: RivalStableData['roster'][number]['equipment']
+): boolean {
+  if (!a || !b) return a === b;
+  return LOADOUT_SLOTS.every((slot) => (a[slot] ?? '') === (b[slot] ?? ''));
+}
+
+/**
+ * Purchase a gear upgrade for one warrior: apply first, then deduct cost and
+ * log both books — but only when the fit actually changed something. The
+ * upgrade is deterministic per warrior (the rng param is vestigial), so a
+ * repeat purchase on an already-fitted warrior is a pure waste otherwise.
+ */
 function buyGearUpgrade(args: BuyGearUpgradeArgs): RivalStableData {
   const { rival, warrior, gearCost, currentWeek, rngService } = args;
   const { isChampion } = args;
   const budgetReport = checkBudget(rival, gearCost, 'ROSTER');
   if (!budgetReport.isAffordable) return rival;
 
+  const upgradedWarrior = applyGearUpgrade(warrior, rngService);
+  if (sameLoadout(warrior.equipment, upgradedWarrior.equipment)) return rival;
+
   rival.treasury -= gearCost;
-  rival.roster = updateEntityInList(rival.roster, warrior.id, (w) =>
-    applyGearUpgrade(w, rngService)
-  );
+  rival.roster = updateEntityInList(rival.roster, warrior.id, () => upgradedWarrior);
   let updated = logFinanceEvent(rival, {
     label: `Gear upgrade — ${warriorDisplayName(warrior)}`,
     amount: -gearCost,
@@ -271,13 +289,15 @@ function applyGearPolicy(
     });
   }
   if (
-    intent === 'EXPANSION' ||
-    (intent === 'VENDETTA' && updated.treasury > AI_GEAR_EXPANSION_TREASURY_GATE)
+    (intent === 'EXPANSION' || intent === 'VENDETTA') &&
+    updated.treasury > AI_GEAR_EXPANSION_TREASURY_GATE
   ) {
+    // Never gear the same warrior twice in one week — the champion branch
+    // above may already have fitted them, and a second purchase is a no-op.
+    const ungeared = activeForGear.filter((w) => w.id !== champWarrior?.id);
     const gearCandidate =
-      champWarrior ??
-      activeForGear.find((w) => w.style === FightingStyle.BashingAttack) ??
-      (activeForGear.length > 0 ? rngService.pick(activeForGear) : undefined);
+      ungeared.find((w) => w.style === FightingStyle.BashingAttack) ??
+      (ungeared.length > 0 ? rngService.pick(ungeared) : undefined);
 
     if (gearCandidate) {
       updated = buyGearUpgrade({

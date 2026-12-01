@@ -57,7 +57,8 @@ extend the snapshot instead (see `perf-audit` for the once-per-tick rubric).
 ## Traps
 
 - **AI/player asymmetry is intentional** — adjudicated house rules in
-  `docs/MEGAPLAN_BACKLOG.md` §3 (e.g. `AI_TRAINING_EFFECTIVENESS`). Don't "fix".
+  `docs/MEGAPLAN_BACKLOG.md` §3 (league subsidy, prestige tax, competence
+  jitter, personality gating). Don't "fix".
 - **Player-offer parity** — autosim evaluates player offers with the _same_
   `evaluateBoutOffer` rivals use (`src/engine/autosim/autosim.ts` presents the
   stable through a rival-shaped adapter). New offer logic must keep that parity.

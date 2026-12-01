@@ -231,12 +231,22 @@ findings don't re-litigate them.
   keep).
 - **Learn caps canon literals** — `LEARN_PER_SKILL_CAP = 20`,
   `LEARN_CAREER_CAP = 120` (`constants/combat/combat/learn.ts`).
-- **Intentional AI/player asymmetries** (V26 §B): `AI_TRAINING_EFFECTIVENESS
-= 0.8` attempt-rate handicap; `competenceJitter`; personality gating —
-  design, not gap. Player-only surfaces (PlanBuilder, Design Review,
-  TurnaroundCard, Almanac, insight tokens) vs AI-only surfaces (planIntel
-  dossiers, strategy-lab memory, masked decoys) — different interfaces
-  over the same intent.
+- **Intentional AI/player asymmetries** (V26 §B, refreshed 2026-12-01):
+  `competenceJitter`; personality gating — design, not gap. Player-only
+  surfaces (PlanBuilder, Design Review, TurnaroundCard, Almanac, insight
+  tokens) vs AI-only surfaces (planIntel dossiers, strategy-lab memory,
+  masked decoys) — different interfaces over the same intent.
+  `AI_TRAINING_EFFECTIVENESS` was removed in V30 — one shared training
+  ruleset, enforced absent by `scripts/parity-flow-scan.mjs`. The live
+  AI-only economic asymmetries, all deliberate: **league subsidy**
+  (`weeklyBreakdown.ts` — `LEAGUE_SUBSIDY_RATE` 0.65 of the upkeep-vs-purse
+  gap, ramping to zero as the rival count approaches the soft cap);
+  **idle-stipend gate** (rivals receive `IDLE_STIPEND` only while the world
+  is below `WORLD_RIVAL_SOFT_CAP`; the player always qualifies); **prestige
+  tax** (`AI_PRESTIGE_*` — 4% marginal upkeep on treasuries over 10k, capped
+  at 5% of total); **seasonal retirement** (`seasonalRetirementService.ts`
+  — effective-age retirement probability with permanent-injury pressure and
+  champion deferral; the player manages retirements manually).
 - **`docs/archive/` filenames stay verbatim** (V28): the ~100 archived
   lineage files keep their original (non-kebab) names as frozen audit
   records; `ARCHIVED_DOCS` in `megaplanDocLayout.guard.test.ts` pins them

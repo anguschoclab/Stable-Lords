@@ -86,5 +86,6 @@ bun run test --reporter=verbose "src/test/engine/ai/recruitMaterialization.parit
   by week + recruit id, clamped so revealed ceilings never go below current
   attributes. Do not merge this with opponent scouting in `src/engine/scouting/`
   — they are separate report surfaces.
-- Intentional AI/player asymmetries (`AI_TRAINING_EFFECTIVENESS` etc.) are
-  adjudicated house rules — `docs/MEGAPLAN_BACKLOG.md` §3; don't "fix" them.
+- Intentional AI/player asymmetries (league subsidy, prestige tax,
+  competence jitter etc.) are adjudicated house rules —
+  `docs/MEGAPLAN_BACKLOG.md` §3; don't "fix" them.

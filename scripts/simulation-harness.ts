@@ -89,6 +89,14 @@ export interface SimulationConfig {
    * weekly pipeline) that the week-mode soak never touches.
    */
   advanceMode?: 'week' | 'day';
+  /**
+   * Override the weekly player-decision step (default: the dumb auto-accept
+   * of attractive offers below). Runs pre-advance — the faithful player
+   * ordering: training/offer decisions made during the week are consumed by
+   * that week's pipeline. Pass `applyCouncilDecisions` for the council
+   * autopilot (offers + training + tactics), as runAutosim does.
+   */
+  playerDecisions?: (state: GameState) => GameState;
 }
 
 /**
@@ -285,7 +293,11 @@ async function runWeek(
   const truncateInterval = config.truncateIntervalWeeks ?? 50;
 
   // A. Weekly Decision Logic (AI/Player)
-  autoRespondToPlayerOffers(state);
+  if (config.playerDecisions) {
+    state = config.playerDecisions(state);
+  } else {
+    autoRespondToPlayerOffers(state);
+  }
   if (config.counterBait) seedCounterBaitOffer(state);
 
   // B. Advance Week

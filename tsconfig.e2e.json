@@ -3,8 +3,14 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "lib": ["ES2022", "DOM"],
-    "types": ["node", "@playwright/test"],
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "node",
+      "@playwright/test"
+    ],
     "strict": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
@@ -15,8 +21,12 @@
     "moduleDetection": "force",
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@/*": ["./src/*"],
-      "#scripts/*": ["./scripts/*"]
+      "@/*": [
+        "./src/*"
+      ],
+      "#scripts/*": [
+        "./scripts/*"
+      ]
     }
   },
   "include": [
@@ -50,6 +60,7 @@
     "scripts/nodeArchiveService.ts",
     "scripts/probe-*.ts",
     "scripts/simulation-harness.ts",
+    "scripts/offer-funnel-diag.ts",
     "scripts/tournament-dominance.ts",
     "scripts/avatar-pool"
   ]

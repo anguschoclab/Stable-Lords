@@ -233,6 +233,35 @@ describe('ownerless warriors — void-marked declines', () => {
   });
 });
 
+describe('pre-gate reason persistence (1.0c — measurement-unblocking transparency)', () => {
+  // The verifyBoutAcceptance pre-gate (weather, canon-nemesis, fame gap,
+  // RECOVERY/SURVIVAL refusals) declines offers without persisting WHY —
+  // unlike every negotiation-stage verdict, which carries a machine-readable
+  // note. 6 of 25 declines in the elite funnel baseline were reasonless,
+  // making all gate-texture evidence unfalsifiable and leaving the player's
+  // offer card unable to explain the refusal.
+  it('persists the fame-gap pre-gate refusal reason onto responseNotes', () => {
+    const w1 = makeWarrior('w1', 'Fighter1');
+    w1.fame = 50;
+    const rival = makeRival('r1', [w1]);
+    const monster = makeWarrior('opp-1', 'Monster', FightingStyle.BashingAttack);
+    monster.fame = 400; // 400 > 50 + 300 — the flat fame-gap pre-gate fires
+    const offer = makeOffer('o-outclassed', ['w1', 'opp-1'], {
+      boutWeek: 10,
+      hype: 100,
+      purse: 500,
+      responses: { w1: 'Pending', 'opp-1': 'Pending' } as never,
+    });
+    const state = makeState([offer], [rival], [monster]);
+    const result = processAllRivalsBoutOffers(state, [rival]);
+    const out = result.boutOffers as Record<string, BoutOffer>;
+    expect(out['o-outclassed']?.responses?.['w1' as WarriorId]).toBe('Declined');
+    expect(out['o-outclassed']?.responseNotes?.['w1' as WarriorId]).toBe(
+      'Opponent outclasses us significantly.'
+    );
+  });
+});
+
 describe('bout-week-keyed commitment (direction-B starvation fix)', () => {
   // Slate processing commits a warrior per BOUT WEEK, not per processing week:
   // a warrior who accepts a week-10 bout must still be evaluated for week-11

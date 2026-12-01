@@ -49,6 +49,18 @@ function weatherGateDeclined(args: WeatherGateDeclinedArgs): boolean {
     'Declined'
   );
   applyOfferImpact(currentOffers, impact);
+  // Persist the refusal reason exactly as negotiation-stage verdicts do —
+  // a reasonless decline is invisible to the funnel texture and leaves the
+  // offer card unable to explain why the stable passed.
+  if (acceptance.reason) {
+    const updated = currentOffers[offer.id];
+    if (updated) {
+      updated.responseNotes = {
+        ...(updated.responseNotes ?? {}),
+        [rivalWarrior.id as WarriorId]: acceptance.reason,
+      };
+    }
+  }
   return true;
 }
 

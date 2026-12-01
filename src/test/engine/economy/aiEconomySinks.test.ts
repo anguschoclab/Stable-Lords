@@ -84,10 +84,8 @@ describe('AI prestige upkeep', () => {
     expect(prestigeOf(poor)).toBe(0);
   });
 
-  it('does not charge the player stable prestige upkeep', () => {
-    const player = computeWeeklyBreakdown({ ...baseInput, isPlayer: true, treasury: 500_000 });
-    expect(player.expenses.some((e) => e.label.toLowerCase().includes('prestige'))).toBe(false);
-  });
+  // NB: the player exemption this suite once pinned is REMOVED — plan item 4
+  // mandates prestige-upkeep parity. Coverage lives in fame60Parity.test.ts.
 
   it('caps prestige upkeep so it can never drain a stable in one week', () => {
     const rich = computeWeeklyBreakdown({ ...baseInput, isPlayer: false, treasury: 1_000_000 });

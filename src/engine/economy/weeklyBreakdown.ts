@@ -292,7 +292,7 @@ function buildExpenses(input: StableEconomyInput): BreakdownItem[] {
 }
 
 /**
- * AI prestige upkeep: wealthy rival stables spend proportionally on
+ * Prestige upkeep: wealthy stables spend proportionally on
  * facilities, retainers, and patron feasts. This is the equilibrating sink
  * that keeps rival treasuries from growing linearly forever — net cost
  * rises with wealth and is hard-capped so it can never bankrupt a stable
@@ -300,7 +300,7 @@ function buildExpenses(input: StableEconomyInput): BreakdownItem[] {
  */
 function prestigeUpkeep(input: StableEconomyInput): number {
   const treasury = input.treasury ?? 0;
-  if (input.isPlayer || treasury <= AI_PRESTIGE_FREE_TREASURY) return 0;
+  if (treasury <= AI_PRESTIGE_FREE_TREASURY) return 0;
   return Math.min(
     Math.floor((treasury - AI_PRESTIGE_FREE_TREASURY) * AI_PRESTIGE_RATE),
     Math.floor(treasury * AI_PRESTIGE_CAP_RATE)

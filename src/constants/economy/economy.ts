@@ -136,9 +136,12 @@ export const TRAINER_SALARY_FALLBACK = 35;
 // ─── Income Scaling ────────────────────────────────────────────────────────
 /**
  * Fame at/above which the purse multiplier stops growing.
- * Keeps legend payouts bounded.
+ * Keeps legend payouts bounded. Raised 60 -> 100 (plan item 3): the 60 cap
+ * meant veterans earned nothing more per fight while upkeep kept scaling —
+ * the mid-game squeeze. Marginal purse per fame now stays positive through
+ * the veteran band.
  */
-export const FAME_PURSE_CAP = 60;
+export const FAME_PURSE_CAP = 100;
 
 /**
  * Divisor that converts capped fame into the purse multiplier.

@@ -4,6 +4,48 @@ import { SeededRNG } from '@/utils/random';
 import { makeWarrior } from '@/engine/factories/warriorFactory';
 import { makeGameState, makePromoter } from '@/test/_fixtures/factories';
 
+/** Shared bout-spec warrior builder — the boilerplate every pipeline bout
+ * fixture repeats (explicit flat attrs + id/name/fame wiring). */
+export function makeBoutWarrior(
+  id: string,
+  name: string,
+  style: FightingStyle,
+  fame: number,
+  rng: SeededRNG
+) {
+  return makeWarrior({
+    id: id as import('@/types/shared.types').WarriorId,
+    name,
+    style,
+    attrs: { ST: 10, CN: 10, SZ: 10, WT: 10, WL: 10, SP: 10, DF: 10 },
+    overrides: { fame },
+    rng: rng,
+  });
+}
+
+/** Shared player-stable identity boilerplate for pipeline bout specs. */
+export function makeBoutPlayer(fame = 10) {
+  return {
+    id: 'player-1',
+    name: 'Player',
+    stableName: 'Player Stable',
+    fame,
+    renown: 0,
+    titles: 0,
+  };
+}
+
+/** Shared promoter fixture for pipeline bout specs. */
+export function makeBoutPromoter(): Promoter {
+  return makePromoter({
+    id: 'promoter-1' as import('@/types/shared.types').PromoterId,
+    name: 'Test Promoter',
+    age: 40,
+    capacity: 5,
+    biases: [],
+  });
+}
+
 /**
  * Minimal week state carrying one signed bout: Fighter A (player roster) vs
  * Fighter D (rival roster), promoted by a Local Honorable promoter. Shared by
@@ -79,13 +121,6 @@ export function makeSignedBoutState(): GameState {
     boutOffers: { ['offer-1' as import('@/types/shared.types').BoutOfferId]: offer as any },
     promoters: { ['promoter-1' as import('@/types/shared.types').PromoterId]: promoter as any },
     recruitPool: [],
-    player: {
-      id: 'player-1',
-      name: 'Player',
-      stableName: 'Player Stable',
-      fame: 10,
-      renown: 0,
-      titles: 0,
-    } as any,
+    player: makeBoutPlayer() as any,
   });
 }

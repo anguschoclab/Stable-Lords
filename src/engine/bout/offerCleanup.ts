@@ -27,7 +27,12 @@ export function pruneBoutOffers(
     if (
       offer.status !== 'Signed' &&
       offer.expirationWeek != null &&
-      boutOfferExpirationAbsoluteWeek(offer) <= justFinishedAbsoluteWeek
+      // Strict inequality: the offer is valid THROUGH its expiration week and
+      // lapses only once that week has passed. `<=` pruned it at the start of
+      // the very week responses were due — and since promoter-born offers are
+      // invisible to same-week processing (impact timing), that was their
+      // only evaluation window: every promoter offer was born dead.
+      boutOfferExpirationAbsoluteWeek(offer) < justFinishedAbsoluteWeek
     ) {
       continue;
     }

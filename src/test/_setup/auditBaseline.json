@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T11:29:08.943Z",
+  "generatedAt": "2026-12-01T13:39:13.339Z",
   "strayTestFiles": [],
   "misplacedCategoryFiles": [
     "src/test/engine/grudgeMap.test.ts",
@@ -16,6 +16,7 @@
   ],
   "missingJsdomPragma": [
     "src/test/engine/analytics/almanac.test.ts",
+    "src/test/engine/analytics/offerFunnel.test.ts",
     "src/test/engine/learning/learnCapAndBurn.canon.test.ts",
     "src/test/engine/matchmaking/bloodfeud.canon.test.ts"
   ]

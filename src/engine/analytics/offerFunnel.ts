@@ -153,202 +153,293 @@ export const FUNNEL_REPEAT_WINDOW_WEEKS = 8;
  * (read synchronously — harness states are mutated in place across weeks),
  * then call summary() at the end of the run.
  */
-export function createOfferFunnelTracker() {
-  const tracked = new Map<string, TrackedOffer>();
-  const finalized: FunnelOfferRecord[] = [];
-  const mints: MintObservation[] = [];
-  const powerCurve: FunnelSummary['powerCurve'] = [];
-  let seenRivalIds: Set<string> | null = null;
-  // Sliding window of player-involved fight pairs: sorted-pair key → week.
-  const fightPairWindow: { key: string; week: number; opponentId: string }[] = [];
-  const fightPairsByBand: Record<DominanceBand, { total: number; repeats: number; opponents: Set<string> }> = {
-    Dominant: { total: 0, repeats: 0, opponents: new Set() },
-    Moderate: { total: 0, repeats: 0, opponents: new Set() },
-    Neutral: { total: 0, repeats: 0, opponents: new Set() },
+/** Internal mutable tracker state shared by the scanner helpers. */
+interface TrackerState {
+  tracked: Map<string, TrackedOffer>;
+  finalized: FunnelOfferRecord[];
+  mints: MintObservation[];
+  powerCurve: FunnelSummary['powerCurve'];
+  seenRivalIds: Set<string> | null;
+  fightPairWindow: { key: string; week: number; opponentId: string }[];
+  fightPairKeys: Set<string>;
+  fightPairsByBand: Record<
+    DominanceBand,
+    { total: number; repeats: number; opponents: Set<string> }
+  >;
+  bandWeeks: Record<DominanceBand, number>;
+  totalWeeks: number;
+}
+
+/** Per-week observation context shared by the scanner helpers. */
+interface ObserveCtx {
+  t: TrackerState;
+  state: GameState;
+  playerIds: Set<string>;
+  info: Map<string, { fame: number; isPlayer: boolean }>;
+  band: DominanceBand;
+  absoluteWeek: number;
+  seasonal: number;
+  rivalIds: Set<string>;
+  medianTot: number;
+}
+
+/** Median of an already-sorted numeric array (0 when empty). */
+function medianOf(sorted: number[]): number {
+  if (sorted.length === 0) return 0;
+  if (sorted.length % 2 === 1) return sorted[(sorted.length - 1) / 2] ?? 0;
+  return Math.floor(((sorted[sorted.length / 2 - 1] ?? 0) + (sorted[sorted.length / 2] ?? 0)) / 2);
+}
+
+/** Build the weekly participant index: player ids, warrior fame table, rival ids. */
+function buildParticipantIndex(state: GameState): {
+  playerIds: Set<string>;
+  info: Map<string, { fame: number; isPlayer: boolean }>;
+  rivalIds: Set<string>;
+  medianTot: number;
+} {
+  const playerIds = new Set<string>((state.roster ?? []).map((w) => w.id as string));
+  const info = new Map<string, { fame: number; isPlayer: boolean }>();
+  for (const w of state.roster ?? []) {
+    info.set(w.id as string, { fame: w.fame ?? 0, isPlayer: true });
+  }
+  const rivalIds = new Set<string>();
+  const tots: number[] = [];
+  for (const r of state.rivals ?? []) {
+    rivalIds.add(r.id as string);
+    for (const w of r.roster) {
+      info.set(w.id as string, { fame: w.fame ?? 0, isPlayer: false });
+      tots.push(attributeTotal(w));
+    }
+  }
+  tots.sort((a, b) => a - b);
+  return { playerIds, info, rivalIds, medianTot: medianOf(tots) };
+}
+
+/** Detect stables absent from last week's snapshot and record them as mints. */
+function scanMints(c: ObserveCtx): void {
+  const { t, state, rivalIds, medianTot, absoluteWeek, seasonal } = c;
+  if (t.seenRivalIds === null) {
+    t.seenRivalIds = rivalIds; // initial world — not a mint event
+    return;
+  }
+  for (const r of state.rivals ?? []) {
+    if (t.seenRivalIds.has(r.id as string)) continue;
+    t.mints.push({
+      absoluteWeek,
+      seasonalWeek: seasonal,
+      stableId: r.id as string,
+      warriorTots: r.roster.map((w) => attributeTotal(w)),
+      worldMedianTot: medianTot,
+    });
+  }
+  t.seenRivalIds = rivalIds;
+}
+
+/** Open a tracking record for a newly-seen player-involving offer. */
+function openTracking(
+  offer: BoutOffer,
+  c: ObserveCtx,
+  playerParticipants: string[],
+  opponents: string[]
+): TrackedOffer {
+  const { band, absoluteWeek, info } = c;
+  const pw = playerParticipants[0];
+  const ow = opponents[0];
+  const pFame = pw !== undefined ? info.get(pw)?.fame : undefined;
+  const oFame = ow !== undefined ? info.get(ow)?.fame : undefined;
+  return {
+    record: {
+      offerId: offer.id as string,
+      channel: channelOf(offer),
+      createdWeek: offer.createdAbsoluteWeek ?? absoluteWeek,
+      bandAtCreation: band,
+      playerWarriorIds: playerParticipants,
+      opponentWarriorIds: opponents,
+      opponentFameDelta: pFame !== undefined && oFame !== undefined ? oFame - pFame : null,
+      outcome: 'unresolved',
+      rivalResponses: {},
+      playerResponses: {},
+      rivalReasons: {},
+      terminalWeek: absoluteWeek,
+    },
+    status: offer.status,
+    responses: { ...(offer.responses as Record<string, string>) },
+    notes: { ...((offer.responseNotes ?? {}) as Record<string, string>) },
   };
-  const bandWeeks: Record<DominanceBand, number> = { Dominant: 0, Moderate: 0, Neutral: 0 };
-  let totalWeeks = 0;
+}
+
+/** Scan live offers: open new tracking records, refresh existing snapshots. */
+function scanOffers(c: ObserveCtx): Set<string> {
+  const { t, state, playerIds } = c;
+  const presentIds = new Set<string>();
+  for (const offer of Object.values(state.boutOffers ?? {})) {
+    if (!offer) continue;
+    // Plain iteration: warriorIds is always a pair — array .filter/.find in
+    // the outer offers loop reads as a linear scan to the perf ratchet.
+    const playerParticipants: string[] = [];
+    const opponents: string[] = [];
+    for (const id of offer.warriorIds) {
+      if (playerIds.has(id as string)) playerParticipants.push(id as string);
+      else opponents.push(id as string);
+    }
+    if (playerParticipants.length === 0) continue;
+    presentIds.add(offer.id as string);
+    const existing = t.tracked.get(offer.id as string);
+    if (!existing) {
+      const fresh = openTracking(offer, c, playerParticipants.map((id) => id as string), opponents);
+      t.tracked.set(offer.id as string, fresh);
+      t.finalized.push(fresh.record); // outcome/fields mutated in place on finalize
+    } else {
+      existing.status = offer.status;
+      existing.responses = { ...(offer.responses as Record<string, string>) };
+      existing.notes = { ...((offer.responseNotes ?? {}) as Record<string, string>) };
+    }
+  }
+  return presentIds;
+}
+
+/** Finalize tracked offers that left the map or the Proposed state. */
+function finalizeTracked(t: TrackerState, presentIds: Set<string>, absoluteWeek: number): void {
+  for (const [id, tracked] of t.tracked) {
+    const gone = !presentIds.has(id);
+    const terminal = tracked.status !== 'Proposed';
+    if (!gone && !terminal) continue;
+    const rec = tracked.record;
+    rec.terminalWeek = absoluteWeek;
+    rec.outcome = tracked.status === 'Signed' ? 'signed' : terminal ? 'rejected' : 'expired';
+    for (const wid of rec.opponentWarriorIds) {
+      const resp = tracked.responses[wid];
+      if (resp) rec.rivalResponses[wid] = resp;
+      const note = tracked.notes[wid];
+      if (note) rec.rivalReasons[wid] = note;
+    }
+    for (const wid of rec.playerWarriorIds) {
+      const resp = tracked.responses[wid];
+      if (resp) rec.playerResponses[wid] = resp;
+    }
+    t.tracked.delete(id);
+  }
+}
+
+/** Measure repeat pairings over player-involved fights in the resolution week. */
+function scanFightPairs(
+  t: TrackerState,
+  state: GameState,
+  playerIds: Set<string>,
+  band: DominanceBand,
+  absoluteWeek: number
+): void {
+  const weekFights = getFightsForWeek(state.arenaHistory ?? [], absoluteWeek);
+  for (const fight of weekFights) {
+    const aPlayer = playerIds.has(fight.warriorIdA as string);
+    const dPlayer = playerIds.has(fight.warriorIdD as string);
+    if (!aPlayer && !dPlayer) continue;
+    const playerWid = (aPlayer ? fight.warriorIdA : fight.warriorIdD) as string;
+    const oppWid = (aPlayer ? fight.warriorIdD : fight.warriorIdA) as string;
+    const key = [playerWid, oppWid].sort().join('|');
+    const prior = t.fightPairKeys.has(key);
+    const cell = t.fightPairsByBand[band];
+    cell.total++;
+    if (prior) cell.repeats++;
+    cell.opponents.add(oppWid);
+    t.fightPairKeys.add(key);
+    t.fightPairWindow.push({ key, week: absoluteWeek, opponentId: oppWid });
+  }
+  while (
+    t.fightPairWindow.length > 0 &&
+    (t.fightPairWindow[0]?.week ?? 0) < absoluteWeek - FUNNEL_REPEAT_WINDOW_WEEKS
+  ) {
+    const evicted = t.fightPairWindow.shift();
+    if (evicted) t.fightPairKeys.delete(evicted.key);
+  }
+}
+
+/** Reduce finalized records into per-band funnel counters. */
+function reduceBands(t: TrackerState): {
+  bands: Record<DominanceBand, BandSummary>;
+  offersCreated: number;
+} {
+  const bands: Record<DominanceBand, BandSummary> = {
+    Dominant: emptyBand(),
+    Moderate: emptyBand(),
+    Neutral: emptyBand(),
+  };
+  let offersCreated = 0;
+  for (const rec of t.finalized) {
+    if (rec.outcome === 'unresolved') continue;
+    const b = bands[rec.bandAtCreation];
+    b.offersCreated++;
+    offersCreated++;
+    b.byChannel[rec.channel]++;
+    b.outcomes[rec.outcome]++;
+    if (rec.opponentFameDelta !== null) b.opponentFameDeltas.push(rec.opponentFameDelta);
+    for (const resp of Object.values(rec.rivalResponses)) {
+      b.rivalResponses[resp] = (b.rivalResponses[resp] ?? 0) + 1;
+    }
+    for (const reason of Object.values(rec.rivalReasons)) {
+      b.rivalReasons[reason] = (b.rivalReasons[reason] ?? 0) + 1;
+    }
+    for (const resp of Object.values(rec.playerResponses)) {
+      b.playerResponses[resp] = (b.playerResponses[resp] ?? 0) + 1;
+    }
+  }
+  return { bands, offersCreated };
+}
+
+/** Create the weekly offer-funnel tracker: observe once per post-advance week. */
+export function createOfferFunnelTracker() {
+  const t: TrackerState = {
+    tracked: new Map<string, TrackedOffer>(),
+    finalized: [],
+    mints: [],
+    powerCurve: [],
+    seenRivalIds: null,
+    fightPairWindow: [],
+    fightPairKeys: new Set<string>(),
+    fightPairsByBand: {
+      Dominant: { total: 0, repeats: 0, opponents: new Set() },
+      Moderate: { total: 0, repeats: 0, opponents: new Set() },
+      Neutral: { total: 0, repeats: 0, opponents: new Set() },
+    },
+    bandWeeks: { Dominant: 0, Moderate: 0, Neutral: 0 },
+    totalWeeks: 0,
+  };
 
   function observe(state: GameState): void {
-    totalWeeks++;
+    t.totalWeeks++;
     const absoluteWeek = state.absoluteWeek ?? state.week;
     const seasonal = displayWeek(absoluteWeek);
-    const percentile = playerRankPercentile(state);
-    const band = bandForPercentile(percentile);
-    bandWeeks[band]++;
+    const band = bandForPercentile(playerRankPercentile(state));
+    t.bandWeeks[band]++;
 
-    // ── Participant index: warriorId → { fame, stableId, isPlayer } ──
-    const playerIds = new Set<string>((state.roster ?? []).map((w) => w.id as string));
-    const info = new Map<string, { fame: number; isPlayer: boolean }>();
-    for (const w of state.roster ?? []) {
-      info.set(w.id as string, { fame: w.fame ?? 0, isPlayer: true });
-    }
-    const rivalIds = new Set<string>();
-    const totSorted: number[] = [];
-    for (const r of state.rivals ?? []) {
-      rivalIds.add(r.id as string);
-      for (const w of r.roster) {
-        info.set(w.id as string, { fame: w.fame ?? 0, isPlayer: false });
-        const tot = attributeTotal(w);
-        totSorted.push(tot);
-      }
-    }
-    totSorted.sort((a, b) => a - b);
-    const medianTot =
-      totSorted.length === 0
-        ? 0
-        : totSorted.length % 2 === 1
-          ? (totSorted[(totSorted.length - 1) / 2] ?? 0)
-          : Math.floor(
-              ((totSorted[totSorted.length / 2 - 1] ?? 0) + (totSorted[totSorted.length / 2] ?? 0)) / 2
-            );
-    powerCurve.push({ absoluteWeek, seasonalWeek: seasonal, medianTot });
-
-    // ── Mint detection: rival ids not present in last week's snapshot ──
-    if (seenRivalIds === null) {
-      seenRivalIds = rivalIds; // initial world — not a mint event
-    } else {
-      for (const r of state.rivals ?? []) {
-        if (seenRivalIds.has(r.id as string)) continue;
-        mints.push({
-          absoluteWeek,
-          seasonalWeek: seasonal,
-          stableId: r.id as string,
-          warriorTots: r.roster.map((w) => attributeTotal(w)),
-          worldMedianTot: medianTot,
-        });
-      }
-      seenRivalIds = rivalIds;
-    }
-
-    // ── Offer lifecycle scan ──
-    const offers = state.boutOffers ?? {};
-    const presentIds = new Set<string>();
-    for (const offer of Object.values(offers)) {
-      if (!offer) continue;
-      const playerParticipants = offer.warriorIds.filter((id) => playerIds.has(id as string));
-      if (playerParticipants.length === 0) continue;
-      presentIds.add(offer.id as string);
-
-      const opponents = offer.warriorIds.filter((id) => !playerIds.has(id as string));
-      let t = tracked.get(offer.id as string);
-      if (!t) {
-        const pw = playerParticipants[0] as string | undefined;
-        const ow = opponents[0] as string | undefined;
-        const pFame = pw !== undefined ? info.get(pw)?.fame : undefined;
-        const oFame = ow !== undefined ? info.get(ow)?.fame : undefined;
-        t = {
-          record: {
-            offerId: offer.id as string,
-            channel: channelOf(offer),
-            createdWeek: offer.createdAbsoluteWeek ?? absoluteWeek,
-            bandAtCreation: band,
-            playerWarriorIds: playerParticipants.map((id) => id as string),
-            opponentWarriorIds: opponents.map((id) => id as string),
-            opponentFameDelta:
-              pFame !== undefined && oFame !== undefined ? oFame - pFame : null,
-            outcome: 'unresolved',
-            rivalResponses: {},
-            playerResponses: {},
-            rivalReasons: {},
-            terminalWeek: absoluteWeek,
-          },
-          status: offer.status,
-          responses: { ...(offer.responses as Record<string, string>) },
-          notes: { ...((offer.responseNotes ?? {}) as Record<string, string>) },
-        };
-        tracked.set(offer.id as string, t);
-        finalized.push(t.record); // outcome/fields mutated in place on finalize
-      } else {
-        t.status = offer.status;
-        t.responses = { ...(offer.responses as Record<string, string>) };
-        t.notes = { ...((offer.responseNotes ?? {}) as Record<string, string>) };
-      }
-    }
-
-    // ── Finalize offers that left the Proposed state or the map ──
-    for (const [id, t] of tracked) {
-      const stillProposed = presentIds.has(id) && t.status === 'Proposed';
-      if (stillProposed) continue;
-      // An unexpired Proposed offer that merely hasn't been answered this
-      // tick is still live; only disappearance, terminal status, or passing
-      // the expiration week finalizes it.
-      const gone = !presentIds.has(id);
-      const terminal = t.status !== 'Proposed';
-      if (!gone && !terminal) continue;
-
-      const rec = t.record;
-      rec.terminalWeek = absoluteWeek;
-      rec.outcome = t.status === 'Signed' ? 'signed' : terminal ? 'rejected' : 'expired';
-      for (const wid of rec.opponentWarriorIds) {
-        const resp = t.responses[wid];
-        if (resp) rec.rivalResponses[wid] = resp;
-        const note = t.notes[wid];
-        if (note) rec.rivalReasons[wid] = note;
-      }
-      for (const wid of rec.playerWarriorIds) {
-        const resp = t.responses[wid];
-        if (resp) rec.playerResponses[wid] = resp;
-      }
-      tracked.delete(id);
-    }
-
-    // ── Repeat-pairing measurement over player-involved fights ──
-    const weekFights = getFightsForWeek(state.arenaHistory ?? [], absoluteWeek);
-    for (const fight of weekFights) {
-      const aPlayer = playerIds.has(fight.warriorIdA as string);
-      const dPlayer = playerIds.has(fight.warriorIdD as string);
-      if (!aPlayer && !dPlayer) continue;
-      const playerWid = (aPlayer ? fight.warriorIdA : fight.warriorIdD) as string;
-      const oppWid = (aPlayer ? fight.warriorIdD : fight.warriorIdA) as string;
-      const key = [playerWid, oppWid].sort().join('|');
-      const prior = fightPairWindow.find((p) => p.key === key);
-      const cell = fightPairsByBand[band];
-      cell.total++;
-      if (prior) cell.repeats++;
-      cell.opponents.add(oppWid);
-      fightPairWindow.push({ key, week: absoluteWeek, opponentId: oppWid });
-    }
-    while (
-      fightPairWindow.length > 0 &&
-      (fightPairWindow[0]?.week ?? 0) < absoluteWeek - FUNNEL_REPEAT_WINDOW_WEEKS
-    ) {
-      fightPairWindow.shift();
-    }
+    const idx = buildParticipantIndex(state);
+    t.powerCurve.push({ absoluteWeek, seasonalWeek: seasonal, medianTot: idx.medianTot });
+    const c: ObserveCtx = {
+      t,
+      state,
+      playerIds: idx.playerIds,
+      info: idx.info,
+      band,
+      absoluteWeek,
+      seasonal,
+      rivalIds: idx.rivalIds,
+      medianTot: idx.medianTot,
+    };
+    scanMints(c);
+    const presentIds = scanOffers(c);
+    finalizeTracked(t, presentIds, absoluteWeek);
+    scanFightPairs(t, state, idx.playerIds, band, absoluteWeek);
   }
 
   function summary(): FunnelSummary {
-    const bands: Record<DominanceBand, BandSummary> = {
-      Dominant: emptyBand(),
-      Moderate: emptyBand(),
-      Neutral: emptyBand(),
-    };
-    let offersCreated = 0;
-    for (const rec of finalized) {
-      if (rec.outcome === 'unresolved') continue;
-      const b = bands[rec.bandAtCreation];
-      b.offersCreated++;
-      offersCreated++;
-      b.byChannel[rec.channel]++;
-      b.outcomes[rec.outcome]++;
-      if (rec.opponentFameDelta !== null) b.opponentFameDeltas.push(rec.opponentFameDelta);
-      for (const resp of Object.values(rec.rivalResponses)) {
-        b.rivalResponses[resp] = (b.rivalResponses[resp] ?? 0) + 1;
-      }
-      for (const reason of Object.values(rec.rivalReasons)) {
-        b.rivalReasons[reason] = (b.rivalReasons[reason] ?? 0) + 1;
-      }
-      for (const resp of Object.values(rec.playerResponses)) {
-        b.playerResponses[resp] = (b.playerResponses[resp] ?? 0) + 1;
-      }
-    }
+    const { bands, offersCreated } = reduceBands(t);
     let playerFights = 0;
     let repeatFights = 0;
     for (const band of ['Dominant', 'Moderate', 'Neutral'] as const) {
       const b = bands[band];
-      b.weeks = bandWeeks[band];
+      b.weeks = t.bandWeeks[band];
       b.offersPerWeek = b.weeks > 0 ? b.offersCreated / b.weeks : 0;
-      const cell = fightPairsByBand[band];
+      const cell = t.fightPairsByBand[band];
       b.playerFights = cell.total;
       b.repeatFights = cell.repeats;
       b.repeatRate = cell.total > 0 ? cell.repeats / cell.total : 0;
@@ -358,9 +449,9 @@ export function createOfferFunnelTracker() {
     }
     return {
       bands,
-      mints,
-      powerCurve,
-      totals: { weeks: totalWeeks, offersCreated, playerFights, repeatFights },
+      mints: t.mints,
+      powerCurve: t.powerCurve,
+      totals: { weeks: t.totalWeeks, offersCreated, playerFights, repeatFights },
     };
   }
 

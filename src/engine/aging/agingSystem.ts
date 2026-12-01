@@ -105,7 +105,8 @@ export function checkForcedRetirement(
 
   if (currentAge >= FORCED_RETIRE_MIN && !isChampion) {
     const retireChance =
-      ((currentAge - FORCED_RETIRE_MIN) / (FORCED_RETIRE_MAX - FORCED_RETIRE_MIN)) * 0.15;
+      ((currentAge - FORCED_RETIRE_MIN) / (FORCED_RETIRE_MAX - FORCED_RETIRE_MIN)) *
+        WARRIOR_AGING.WEEKLY_HAZARD_MAX;
     if (rng.next() < retireChance) {
       return {
         retired: true,

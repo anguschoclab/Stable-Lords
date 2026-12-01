@@ -14,6 +14,12 @@ export const WARRIOR_AGING = {
   PENALTY_INTERVAL: 3,
   FORCED_RETIREMENT_MIN: 26,
   FORCED_RETIREMENT_MAX: 32,
+  /** Weekly hazard at the top of the retirement ramp (age MAX−1), before
+   *  the guaranteed hard cap. Scales linearly from zero at MIN. Halved
+   *  0.15 → 0.075 (plan item 10): weekly compounding made the window a
+   *  cliff — 7.5%/wk at 29 is ~98%/yr. At 0.075 the ramp descends over
+   *  years: ~27% annual survival at 28, ~7% at 30, spread exit ages. */
+  WEEKLY_HAZARD_MAX: 0.075,
 } as const;
 
 // ─── Trainer Aging ─────────────────────────────────────────────────────────

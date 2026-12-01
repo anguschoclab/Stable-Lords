@@ -127,6 +127,8 @@ export interface FunnelSummary {
     playerFights: number;
     repeatFights: number;
   };
+  /** Per-offer terminal lifecycles — the diagnostic's raw evidence. */
+  offerRecords: FunnelOfferRecord[];
 }
 
 const emptyBand = (): BandSummary => ({
@@ -455,6 +457,7 @@ export function createOfferFunnelTracker() {
       mints: t.mints,
       powerCurve: t.powerCurve,
       totals: { weeks: t.totalWeeks, offersCreated, playerFights, repeatFights },
+      offerRecords: t.finalized,
     };
   }
 

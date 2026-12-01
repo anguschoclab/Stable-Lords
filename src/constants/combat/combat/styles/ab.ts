@@ -8,6 +8,11 @@ export const AB_ARMOR_BYPASS_DF_DIVISOR = 50;
 export const AB_SHELL_GAP_ATT_MAX = 2;
 /** Aimed Blow shell-gap payoff: DF divisor (bonus = min(MAX, ceil((def.PAR - att.ATT) * DF / this))). */
 export const AB_SHELL_GAP_DF_DIVISOR = 12;
+/** Aimed Blow parry bypass: max reduction of the defender's shell when AB's
+ *  precision finds the seam — the defense-side half of the shell-gap payoff.
+ *  Exceeds the legacy attack-gate cap because this is the canon counter
+ *  mechanism (plan item 7a): accuracy must degrade the shell itself. */
+export const AB_SHELL_GAP_PARRY_BYPASS_MAX = 4;
 
 // ─── Passive ────────────────────────────────────────────────────────────────
 /** Aimed Blow passive: ATT bonus — called-shot targeted vs untargeted. Balance knob. */

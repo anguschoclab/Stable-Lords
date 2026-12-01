@@ -1,5 +1,5 @@
 import { FightingStyle } from '@/types/shared.types';
-import { AB_SHELL_GAP_ATT_MAX, AB_SHELL_GAP_DF_DIVISOR } from '@/constants/combat/combat';
+import { AB_SHELL_GAP_ATT_MAX, AB_SHELL_GAP_DF_DIVISOR, AB_SHELL_GAP_PARRY_BYPASS_MAX } from '@/constants/combat/combat';
 import type { FighterState } from './types';
 
 /**
@@ -25,5 +25,24 @@ export function aimedBlowShellGapBonus(att: FighterState, def: FighterState): nu
   return Math.min(
     AB_SHELL_GAP_ATT_MAX,
     Math.ceil((gap * att.attributes.DF) / AB_SHELL_GAP_DF_DIVISOR)
+  );
+}
+
+/**
+ * Aimed Blow parry bypass — the defense-side half of the shell-gap payoff.
+ *
+ * The attack-gate bonus alone cannot fix the world inversion: it caps at +2
+ * against gaps of 6+. Canon precision means the strike is placed where the
+ * guard isn't — modelled as a direct reduction of the defender's parry
+ * craft for the purpose of the defense check, scaling with the same
+ * DF-weighted gap. Returns 0 for non-AB attackers or when no shell exists.
+ */
+export function aimedBlowParryBypass(att: FighterState, def: FighterState): number {
+  if (att.style !== FightingStyle.AimedBlow) return 0;
+  const gap = def.skills.PAR - att.skills.ATT;
+  if (gap <= 0) return 0;
+  return Math.min(
+    AB_SHELL_GAP_PARRY_BYPASS_MAX,
+    Math.ceil((gap * att.attributes.DF) / AB_SHELL_GAP_DF_DIVISOR / 2)
   );
 }

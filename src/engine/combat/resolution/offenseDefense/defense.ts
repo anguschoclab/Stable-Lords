@@ -22,6 +22,7 @@ import {
 } from '@/constants/combat';
 import { getZonePenalty } from '../../mechanics/distanceResolution';
 import { accumulateGuardBreak } from '../guardBreak';
+import { aimedBlowParryBypass } from '../aimedBlow';
 import { getStyleWeatherModifier } from '@/constants/arena';
 import { FightingStyle } from '@/types/shared.types';
 import { styleRiposteBonus } from '../styleRiposteBonus';
@@ -146,6 +147,10 @@ function computeExtraDefPenalty(s: OffenseDefenseCtx): number {
   const zonePenalty =
     ctx.pushedFighter === def.label ? Math.abs(getZonePenalty(ctx.zone, ctx.arenaConfig)) : 0;
   const defRangePenalty = Math.max(0, -s.defWeaponRangeMod);
+  // AB precision: the aimed strike is placed where the guard isn't — the
+  // shell itself weakens, scaling with the defensive gap (plan item 7a).
+  // Attacker is the fighter opposite the defender in this exchange.
+  const att = def.label === 'A' ? s.fD : s.fA;
   return (
     zonePenalty -
     s.defCommit.defPenalty +
@@ -153,7 +158,8 @@ function computeExtraDefPenalty(s: OffenseDefenseCtx): number {
     defRangePenalty -
     s.defDynTraitPar -
     s.defDynTraitDef +
-    (def.parDegrade ?? 0)
+    (def.parDegrade ?? 0) +
+    aimedBlowParryBypass(att, def)
   );
 }
 

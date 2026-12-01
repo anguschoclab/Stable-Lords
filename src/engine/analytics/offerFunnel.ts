@@ -329,7 +329,10 @@ function scanFightPairs(
   band: DominanceBand,
   absoluteWeek: number
 ): void {
-  const weekFights = getFightsForWeek(state.arenaHistory ?? [], absoluteWeek);
+  // Observation is post-finalize: state.absoluteWeek has already advanced past
+  // the week whose bouts just resolved. Those fights are stamped with the
+  // resolution week — the PREVIOUS absolute week — not the observed one.
+  const weekFights = getFightsForWeek(state.arenaHistory ?? [], absoluteWeek - 1);
   for (const fight of weekFights) {
     const aPlayer = playerIds.has(fight.warriorIdA as string);
     const dPlayer = playerIds.has(fight.warriorIdD as string);

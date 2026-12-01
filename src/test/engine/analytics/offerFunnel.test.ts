@@ -222,13 +222,16 @@ describe('createOfferFunnelTracker', () => {
         week: absWeek,
       });
 
-    // Week 1: fight opp-a. Week 3: same pairing again (repeat), plus opp-b (new).
-    const w1 = { ...ranked, absoluteWeek: 114, arenaHistory: [fight(114, 'opp-a')] } as GameState;
+    // Pipeline timing: bouts resolving during the week-N advance are stamped
+    // N, but the tracker observes the post-finalize state whose absoluteWeek
+    // has already incremented to N+1. The fight scan must therefore read the
+    // PREVIOUS absolute week — observing at 114 sees the fights stamped 113.
+    const w1 = { ...ranked, absoluteWeek: 114, arenaHistory: [fight(113, 'opp-a')] } as GameState;
     tracker.observe(w1);
     const w3 = {
       ...ranked,
       absoluteWeek: 116,
-      arenaHistory: [fight(114, 'opp-a'), fight(116, 'opp-a'), fight(116, 'opp-b')],
+      arenaHistory: [fight(113, 'opp-a'), fight(115, 'opp-a'), fight(115, 'opp-b')],
     } as GameState;
     tracker.observe(w3);
 

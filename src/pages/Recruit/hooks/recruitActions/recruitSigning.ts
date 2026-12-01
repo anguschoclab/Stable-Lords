@@ -9,13 +9,12 @@ import {
 import { STYLE_DISPLAY_NAMES } from '@/types/game';
 import type { Warrior } from '@/types/game';
 import { BASE_ROSTER_CAP } from '@/constants/economy/roster';
+import { BONUS_COST } from '@/constants/recruitment';
 // eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { collectUsedWarriorIds } from '@/engine/core/warriorCollection';
 // eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { deadIdSet, isActive } from '@/engine/warrior/warriorStatus';
 import { toast } from 'sonner';
-
-const BONUS_COST = 50;
 
 /** Active-roster cap for the player stable. */
 function playerRosterCap(state: Pick<GameStore, 'rosterBonus'>): number {
@@ -62,7 +61,7 @@ function applyRecruitDraft(draft: GameStore, w: PoolWarrior, bonus: boolean, tot
   ];
   if (bonus)
     items.push(
-      `A 50g signing bonus sealed the deal — ${w.name} arrived eager to prove themselves.`
+      `A ${BONUS_COST}g signing bonus sealed the deal — ${w.name} arrived eager to prove themselves.`
     );
   draft.newsletter.push({
     id: String(hashStr(`${draft.week}-recruitment-${w.name}`)),

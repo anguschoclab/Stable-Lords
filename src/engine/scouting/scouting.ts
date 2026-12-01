@@ -18,6 +18,7 @@ import { narrativeContent } from '@/data/narrative';
 import type { PersonaDescriptor, PersonaGood } from '@/types/narrative.types';
 import { generateScoutInsights, type ScoutQuality } from './scoutInsights';
 import { warriorDisplayName } from '@/utils/warriorDisplay';
+import { SCOUT_COST as BASE_SCOUT_COST } from '@/constants/economy';
 
 // Re-export ScoutQuality for backward compatibility
 export type { ScoutQuality };
@@ -29,7 +30,7 @@ const QUALITY_FUZZ: Record<ScoutQuality, number> = {
 };
 
 const SCOUT_COST: Record<ScoutQuality, number> = {
-  Basic: 25,
+  Basic: BASE_SCOUT_COST,
   Detailed: 50,
   Expert: 100,
 };

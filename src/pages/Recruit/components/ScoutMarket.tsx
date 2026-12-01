@@ -9,7 +9,9 @@ import { RecruitFilters } from './RecruitFilters';
 import type { PoolWarrior, RecruitTier } from '@/engine/recruitment/recruitment';
 // eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import type { PotentialScoutReport } from '@/engine/recruitment/recruitScouting';
+import { BONUS_COST } from '@/constants/recruitment';
 import type { FightingStyle } from '@/types/game';
+import type { ScoutQuality } from '@/types/shared.types';
 
 type SortBy = 'cost-asc' | 'cost-desc' | 'random' | 'age-asc';
 
@@ -30,7 +32,7 @@ interface ScoutMarketProps {
   setSortBy: (s: SortBy) => void;
   toggleTier: (tier: RecruitTier) => void;
   handleRecruit: (w: PoolWarrior, bonus?: boolean) => void;
-  handleScout: (w: PoolWarrior) => void;
+  handleScout: (w: PoolWarrior, quality: ScoutQuality) => void;
   handleRefresh: () => void;
 }
 
@@ -114,8 +116,8 @@ export function ScoutMarket(props: ScoutMarketProps) {
                 onRecruit={handleRecruit}
                 isScouted={scoutedIds.has(w.id)}
                 onScout={handleScout}
-                canAffordScout={canTransact(treasury, 25)}
-                canAffordBonus={canTransact(treasury, w.cost + 50)}
+                treasury={treasury}
+                canAffordBonus={canTransact(treasury, w.cost + BONUS_COST)}
                 scoutReport={scoutReports[w.id]}
                 selected={selectedId === w.id}
                 onSelect={onSelect}

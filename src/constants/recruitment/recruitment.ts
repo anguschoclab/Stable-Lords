@@ -25,6 +25,12 @@ export const POOL_CONSTANTS = {
 export const REFRESH_COST = 50;
 
 /**
+ * Signing-bonus surcharge on a pool recruit — the +Bonus button and the
+ * signing funnel both price it from here.
+ */
+export const BONUS_COST = 50;
+
+/**
  * Default pool size (re-exported for convenience)
  */
 export const DEFAULT_POOL_SIZE = POOL_CONSTANTS.DEFAULT_SIZE;

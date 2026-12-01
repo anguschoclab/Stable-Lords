@@ -10,6 +10,7 @@ import type { GameState } from '@/types/state.types';
 import type { PoolWarrior } from '@/engine/recruitment/recruitment';
 import { makePoolWarrior as fixturePoolWarrior } from '@/test/_fixtures/factories';
 import { REFRESH_COST } from '@/engine/recruitment/recruitment';
+import { getScoutCost } from '@/engine/scouting/scouting';
 import { BASE_ROSTER_CAP } from '@/constants/economy/roster';
 import { SeededRNG, hashStr } from '@/utils/random';
 import { toast } from 'sonner';
@@ -465,17 +466,25 @@ describe('useRecruitActions', () => {
 
   // ── handleScout ──
 
-  it('handleScout calls deductFunds with 25g', () => {
+  it('handleScout calls deductFunds with the purchased tier cost', () => {
     const result = renderActionsHook();
     const w = makePoolWarrior({ id: 'scout1' });
-    act(() => result.current.handleScout(w));
-    expect(deductFunds).toHaveBeenCalledWith(25, expect.any(String), 'other');
+    act(() => result.current.handleScout(w, 'Basic'));
+    expect(deductFunds).toHaveBeenCalledWith(getScoutCost('Basic'), expect.any(String), 'other');
+  });
+
+  it('handleScout charges the Expert tier price for Expert reports', () => {
+    const result = renderActionsHook();
+    const w = makePoolWarrior({ id: 'scout1' });
+    act(() => result.current.handleScout(w, 'Expert'));
+    expect(deductFunds).toHaveBeenCalledWith(getScoutCost('Expert'), expect.any(String), 'other');
+    expect(result.current.scoutReports['scout1']?.quality).toBe('Expert');
   });
 
   it('handleScout adds id to scoutedIds and report to scoutReports', () => {
     const result = renderActionsHook();
     const w = makePoolWarrior({ id: 'scout1' });
-    act(() => result.current.handleScout(w));
+    act(() => result.current.handleScout(w, 'Detailed'));
     expect(result.current.scoutedIds.has('scout1')).toBe(true);
     expect(result.current.scoutReports['scout1']).toBeDefined();
   });
@@ -493,7 +502,7 @@ describe('useRecruitActions', () => {
       })
     );
     const w = makePoolWarrior({ id: 'scout1' });
-    act(() => result.current.handleScout(w));
+    act(() => result.current.handleScout(w, 'Basic'));
     expect(result.current.scoutedIds.has('scout1')).toBe(false);
   });
 

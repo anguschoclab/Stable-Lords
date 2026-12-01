@@ -4,6 +4,13 @@ import { TIER_CONFIG } from './recruitTierConfig';
 // eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { type PotentialScoutReport } from '@/engine/recruitment/recruitScouting';
 import { ATTRIBUTE_KEYS, ATTRIBUTE_LABELS } from '@/types/game';
+import type { ScoutQuality } from '@/types/shared.types';
+import { SCOUT_QUALITIES } from '@/types/enumSources';
+// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+import { getScoutCost } from '@/engine/scouting/scouting';
+// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+import { canTransact } from '@/engine/economy/utils';
+import { BONUS_COST } from '@/constants/recruitment';
 import { Badge } from '@/components/ui/badge';
 import { StatBadge } from '@/components/ui/WarriorBadges';
 import { Button } from '@/components/ui/button';
@@ -67,33 +74,41 @@ function IntelPanel({
   warrior,
   isScouted,
   onScout,
-  canAffordScout,
+  treasury,
   scoutReport,
 }: {
   warrior: PoolWarrior;
   isScouted: boolean;
-  onScout: (w: PoolWarrior) => void;
-  canAffordScout: boolean;
+  onScout: (w: PoolWarrior, quality: ScoutQuality) => void;
+  treasury: number;
   scoutReport?: PotentialScoutReport;
 }) {
   if (!isScouted) {
     return (
-      <div className="bg-white/[0.02] border border-white/5 p-6 flex items-center justify-between group/scout">
+      <div className="bg-white/[0.02] border border-white/5 p-6 flex items-center justify-between gap-4 group/scout">
         <div className="flex items-center gap-3 opacity-40">
           <Info className="h-4 w-4" />
           <span className="text-[10px] font-black uppercase tracking-[0.15em]">
             Potential Unknown
           </span>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-8 text-[9px] font-black uppercase tracking-widest border-white/10 hover:border-primary/50 transition-all motion-reduce:transition-none motion-reduce:transform-none rounded-none"
-          disabled={!canAffordScout}
-          onClick={() => onScout(warrior)}
-        >
-          Scout [25G]
-        </Button>
+        <div className="flex items-center gap-2">
+          {SCOUT_QUALITIES.map((quality) => {
+            const cost = getScoutCost(quality);
+            return (
+              <Button
+                key={quality}
+                variant="outline"
+                size="sm"
+                className="h-8 text-[9px] font-black uppercase tracking-widest border-white/10 hover:border-primary/50 transition-all motion-reduce:transition-none motion-reduce:transform-none rounded-none"
+                disabled={!canTransact(treasury, cost)}
+                onClick={() => onScout(warrior, quality)}
+              >
+                {quality} [{cost}G]
+              </Button>
+            );
+          })}
+        </div>
       </div>
     );
   }
@@ -104,6 +119,14 @@ function IntelPanel({
         <span className="text-[10px] font-black uppercase tracking-[0.15em] text-primary">
           Scouted
         </span>
+        {scoutReport && (
+          <Badge
+            variant="outline"
+            className="text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-none border-primary/30 text-primary"
+          >
+            {scoutReport.quality}
+          </Badge>
+        )}
       </div>
       {scoutReport && (
         <p className="text-[11px] text-muted-foreground italic leading-relaxed">
@@ -205,9 +228,9 @@ function SignActions({
           className="flex-1 sm:flex-none h-14 px-6 border-arena-gold/30 text-arena-gold font-black uppercase text-[10px] tracking-widest rounded-none hover:bg-arena-gold/5 transition-all motion-reduce:transition-none motion-reduce:transform-none"
           disabled={!canAffordBonus || rosterFull}
           onClick={() => onRecruit(warrior, true)}
-          title="Pay a 50g signing bonus — warrior arrives eager (+2 XP) and gets a gazette mention."
+          title={`Pay a ${BONUS_COST}g signing bonus — warrior arrives eager (+2 XP) and gets a gazette mention.`}
         >
-          + Bonus [50G]
+          + Bonus [{BONUS_COST}G]
         </Button>
       </div>
     </div>
@@ -220,8 +243,8 @@ interface RecruitCardProps {
   rosterFull: boolean;
   onRecruit: (w: PoolWarrior, bonus?: boolean) => void;
   isScouted: boolean;
-  onScout: (w: PoolWarrior) => void;
-  canAffordScout: boolean;
+  onScout: (w: PoolWarrior, quality: ScoutQuality) => void;
+  treasury: number;
   canAffordBonus: boolean;
   scoutReport?: PotentialScoutReport;
   selected?: boolean;
@@ -270,7 +293,7 @@ function RecruitCardHeader({ warrior }: { warrior: PoolWarrior }) {
 /** Recruit card — header, intel panel, vitals, lore, and sign actions. */
 export function RecruitCard(props: RecruitCardProps) {
   const { warrior, canAfford, rosterFull, onRecruit, isScouted } = props;
-  const { onScout, canAffordScout, canAffordBonus, scoutReport, selected } = props;
+  const { onScout, treasury, canAffordBonus, scoutReport, selected } = props;
   const { onSelect } = props;
   return (
     <Surface
@@ -291,7 +314,7 @@ export function RecruitCard(props: RecruitCardProps) {
           warrior={warrior}
           isScouted={isScouted}
           onScout={onScout}
-          canAffordScout={canAffordScout}
+          treasury={treasury}
           scoutReport={scoutReport}
         />
 

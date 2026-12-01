@@ -4,6 +4,7 @@ import { render, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import type { PoolWarrior } from '@/engine/recruitment/recruitment';
 import type { PotentialScoutReport } from '@/engine/recruitment/recruitScouting';
+import { getScoutCost } from '@/engine/scouting/scouting';
 import { makePoolWarrior as fixturePoolWarrior } from '@/test/_fixtures/factories';
 
 vi.mock('@/components/ui/Surface', () => ({ ...__SHARED_MOCKS.uiSurface }));
@@ -39,7 +40,7 @@ const baseProps = {
   rosterFull: false,
   onRecruit: vi.fn(),
   onScout: vi.fn(),
-  canAffordScout: true,
+  treasury: 1000,
   canAffordBonus: true,
 };
 
@@ -51,27 +52,49 @@ describe('RecruitCard', () => {
     expect(getByTestId('recruit-avatar')).toBeInTheDocument();
   });
 
-  it('renders Scout [25G] button when unscouted', () => {
+  it('renders a priced scout button per quality tier when unscouted', () => {
     const { container } = render(
       <RecruitCard {...baseProps} warrior={makePoolWarrior()} isScouted={false} />
     );
-    expect(container.textContent).toContain('Scout');
-    expect(container.textContent).toContain('25G');
+    for (const q of ['Basic', 'Detailed', 'Expert'] as const) {
+      const btn = Array.from(container.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes(q)
+      );
+      expect(btn, `${q} scout button`).toBeTruthy();
+      expect(btn!.textContent).toContain(`${getScoutCost(q)}G`);
+    }
   });
 
-  it('disables Scout button when canAffordScout is false', () => {
+  it('disables all scout tier buttons when treasury cannot cover any tier', () => {
+    const { container } = render(
+      <RecruitCard {...baseProps} warrior={makePoolWarrior()} isScouted={false} treasury={0} />
+    );
+    for (const q of ['Basic', 'Detailed', 'Expert'] as const) {
+      const btn = Array.from(container.querySelectorAll('button')).find((b) =>
+        b.textContent?.includes(q)
+      );
+      expect(btn, `${q} scout button`).toBeDisabled();
+    }
+  });
+
+  it('disables only the scout tiers the treasury cannot afford', () => {
+    const affordable = getScoutCost('Basic');
     const { container } = render(
       <RecruitCard
         {...baseProps}
         warrior={makePoolWarrior()}
         isScouted={false}
-        canAffordScout={false}
+        treasury={affordable}
       />
     );
-    const scoutBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Scout')
+    const basicBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Basic')
     );
-    expect(scoutBtn).toBeDisabled();
+    const expertBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Expert')
+    );
+    expect(basicBtn).not.toBeDisabled();
+    expect(expertBtn).toBeDisabled();
   });
 
   it('does not render any potential grade letter (S/A/B/C/D) or POTENTIAL: label when unscouted', () => {
@@ -85,6 +108,7 @@ describe('RecruitCard', () => {
     const scoutReport: PotentialScoutReport = {
       recruitId: 'pw1',
       week: 1,
+      quality: 'Detailed',
       revealed: { ST: 20, CN: 20 },
       summary: 'Scouts confirm a ST ceiling of 20 (+1 more noted).',
     };
@@ -98,6 +122,7 @@ describe('RecruitCard', () => {
     const scoutReport: PotentialScoutReport = {
       recruitId: 'pw1',
       week: 1,
+      quality: 'Detailed',
       revealed: { ST: 20, CN: 20 },
       summary: 'Scouts confirm a ST ceiling of 20 (+1 more noted).',
     };
@@ -111,6 +136,7 @@ describe('RecruitCard', () => {
     const scoutReport: PotentialScoutReport = {
       recruitId: 'pw1',
       week: 1,
+      quality: 'Expert',
       revealed: { ST: 22, WL: 18 },
       summary: 'Scouts confirm a ST ceiling of 22 (+1 more noted).',
     };
@@ -159,15 +185,15 @@ describe('RecruitCard', () => {
     expect(onRecruit).toHaveBeenCalledWith(expect.any(Object), true);
   });
 
-  it('calls onScout when Scout button is clicked', () => {
+  it('calls onScout with the clicked tier quality', () => {
     const onScout = vi.fn();
     const { container } = render(
       <RecruitCard {...baseProps} onScout={onScout} warrior={makePoolWarrior()} isScouted={false} />
     );
-    const scoutBtn = Array.from(container.querySelectorAll('button')).find((b) =>
-      b.textContent?.includes('Scout')
+    const expertBtn = Array.from(container.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('Expert')
     );
-    fireEvent.click(scoutBtn!);
-    expect(onScout).toHaveBeenCalledWith(expect.any(Object));
+    fireEvent.click(expertBtn!);
+    expect(onScout).toHaveBeenCalledWith(expect.any(Object), 'Expert');
   });
 });

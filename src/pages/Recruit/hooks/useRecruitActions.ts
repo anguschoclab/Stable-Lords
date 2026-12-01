@@ -7,13 +7,14 @@ import {
   revealRecruitPotential,
   type PotentialScoutReport,
 } from '@/engine/recruitment/recruitScouting';
+// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+import { getScoutCost } from '@/engine/scouting/scouting';
 import type { FightingStyle, Attributes } from '@/types/game';
+import type { ScoutQuality } from '@/types/shared.types';
 import type { LedgerEntry } from '@/types/state.types';
 import { toast } from 'sonner';
 import { recruitFromPool } from './recruitActions/recruitSigning';
 import { customCreate, refreshPool } from './recruitActions/recruitPoolOps';
-
-const SCOUT_COST = 25;
 
 export interface CustomCreateData {
   name: string;
@@ -44,7 +45,7 @@ function chargeOrToast(
   return false;
 }
 
-/** Recruit actions — sign, scout (25g), refresh pool, custom create — with scouting state. */
+/** Recruit actions — sign, scout potential (Basic/Detailed/Expert), refresh pool, custom create — with scouting state. */
 export function useRecruitActions({
   rosterFull,
   setState,
@@ -62,21 +63,22 @@ export function useRecruitActions({
   );
 
   const handleScout = useCallback(
-    (w: PoolWarrior) => {
+    (w: PoolWarrior, quality: ScoutQuality) => {
+      const cost = getScoutCost(quality);
       if (
         !chargeOrToast(
           deductFunds,
-          SCOUT_COST,
+          cost,
           `Scout Potential: ${w.name}`,
           'other',
-          'Not enough gold to scout potential (need 25g).'
+          `Not enough gold to scout potential (need ${cost}g).`
         )
       )
         return;
       setScoutedIds((s) => new Set(s).add(w.id));
-      const report = revealRecruitPotential(w.id, week, w.potential);
+      const report = revealRecruitPotential(w.id, week, w.potential, quality, w.attributes);
       setScoutReports((prev) => ({ ...prev, [w.id]: report }));
-      toast.success(`Scouted potential for ${w.name}! (-25g)`);
+      toast.success(`Scouted potential for ${w.name}! (-${cost}g)`);
     },
     [deductFunds, week]
   );

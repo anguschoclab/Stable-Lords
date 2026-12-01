@@ -43,6 +43,27 @@ Every claim in the audit and every assumption in the draft plan re-verified agai
 
 ---
 
+## Part 1b — Validation ledger, second pass (2026-12-01, post-1.0b re-review)
+
+The 1.0b evidence reframing and all remaining unexecuted phase content
+re-validated against the codebase. Verdicts integrated into the phase
+schedule; the reasoning record lives here.
+
+| # | Claim under review | Verdict | Evidence & consequence |
+|---|---|---|---|
+| V1 | "Canon is explicit: never same-stable" justifies D1 as a defect fix | **CORRECTED** | The §161 line governs the **AIvsAI world-matchmaking algorithm** ("Each week, rival stables also fight each other"); the two "no stablemate matchups in regular rounds" lines are tournament-bracket UI-delta guards. The matchmaking spec never mentions promoters (the system postdates it). D1 stands as an **adjudicated design decision** — the cross-stable principle is canon for every matchmaking lane that IS specified, intra-stable bouts are zero-sum within a stable, and spam cannibalizes the exact supply under repair — recorded in BACKLOG §3, not cited as canon |
+| V2 | stableId-based exclusion is straightforward | **CORRECTED — asymmetric** | Probe: rival warriors carry `stableId` 691/691; player roster warriors carry **none**. The exclusion needs both lanes: equal non-null stableIds (rival pairs) AND joint `playerWarriorIds` membership (player pairs) — same pattern the feud-owner key already uses. Pinned in 1.1-RED spec (b) |
+| V3 | Autopilot accepts at most one offer per week globally | **DISPROVED** | `applyWarriorPayload` runs per warrior — the cap is one per warrior per week (up to 4/wk in the elite scenario). Observed ~1.84/wk acceptance is advisory-selective, not cap-limited. Harness realism downgraded to modest priority |
+| V4 | compositeScore window needs "progressive widening" | **CORRECTED — wrong fix shape** | compositeScore = fame + winRate×100 + kills×50 is additive; elite ~305-400 vs world median ~85. A proportional window is scale-mismatched in BOTH directions (excludes the world for elites, razor-thin for weak warriors). Multiplicative widening preserves the defect; the band must be absolute-width. Existing window pins in `offerMatchmaking.test.ts` rewritten deliberately in 1.2-RED |
+| V5 | "Zero fame-gate declines" — gate evidence-inert | **WEAKENED — unfalsifiable as stated** | `weatherGateDeclined` (slate.ts) discards `verifyBoutAcceptance`'s reason — 6/25 baseline declines are reasonless. Fame/nemesis/weather/RECOVERY refusals are invisible in funnel texture until 1.0c lands. Gate inertness is plausible (210 < 330 arithmetic) but strictly unproven — deprioritization retained on the arithmetic, not the absence of evidence |
+| V6 | The 1.0a direction-B fix is healthy | **APPROVED** | Cross-stable expired-silent count is genuinely zero — every cross-stable offer reaches a verdict in its window; the silent mass was entirely intra-stable offers with no rival respondent |
+| V7 | already-booked is a concentration artifact | **APPROVED — plus a newly found amplifier** | 2 warriors soak 23/36 cross-stable offers. Validation additionally found the spam **suppresses new supply generation**: `collectUnavailableWarriorIds` blocks warriors on Proposed offers for the target and target+1 weeks, so intra-spam occupying player warriors directly suppresses re-booking — D1's supply impact is larger than the spam-share alone suggests |
+| V8 | Phase 2 mint-path claims | **APPROVED — still accurate** | `churn.ts:182` passes seasonal `nextWeek`; `successorMint.ts:23` passes literal 0; `worldSeeder.ts:28` passes 0 (correct); `expansionService.ts:118` unchanged. The seasonal-lottery diagnosis stands for Phase 2 execution |
+| V9 | Funnel measurement valid for before/after | **CORRECTED — instrument first** | Band counters lump intra+cross; repeat/unique-opponent metrics count stablemate fights as opponents. 1.0d measurement split must land BEFORE 1.1 or the before/after comparison is uninterpretable — sequencing correction enforced in the schedule |
+| V10 | Same-stable behavior pin coverage | **APPROVED — pure addition** | No existing test covers same-stable pairing either way; 1.1-RED is additive, no silent re-baselining risk. Window-semantics pins DO exist (see V4) and are explicitly scheduled for deliberate rewrite |
+
+---
+
 ## Part 2 — Test-first methodology (mandated)
 
 **Strict ordering within every phase — no implementation before its tests exist:**
@@ -67,6 +88,9 @@ Test conventions (per `write-engine-test` + `docs/engineering/testing.md`): fast
 | Gear spending | `src/test/engine/ai/workers/rosterWorkerEquipment.test.ts`, `rosterWorker.test.ts` |
 | Tournament seeding (if approved) | `src/test/engine/matchmaking/tournament/ncaaCommittee.test.ts`, `tournamentSelectionCommittee.test.ts` |
 | Broad seeded fallout | `RivalStrategyPass.slow.test.ts`, `rivalOffers.sharedCtx.test.ts`, `rivalBidsWeather.test.ts`, economy/balance slow harnesses |
+| Proportional score-window semantics (Phase 1.2) | `src/test/engine/promoters/offerMatchmaking.test.ts` — "restricts candidates to the gap-threshold score window" + "includes boundary scores exactly on the window edges" pin multiplicative windowing; rewrite deliberately for additive bands |
+| Promoter matchmaking integration | `src/test/engine/pipeline/passes/PromoterPass.test.ts`, `weatherAwareMatchmaking.test.ts`, `bloodfeud.harmonized.test.ts` — same-stable exclusion must not regress feud/challenge lanes |
+| Funnel measurement contract | `src/test/engine/analytics/offerFunnel.test.ts` — the 1.0d intra/cross split extends the summary shape the driver consumes |
 
 ---
 
@@ -185,22 +209,129 @@ supply-side texture Phase 1 gate design must reckon with.
 Phase 1.0-RED proper (gate tuning) is unblocked: measurement is trustworthy,
 responses flow, and the remaining levers are behavioral rather than wiring.
 
-### 1.0-RED — tests before any implementation
-- `conversion.ts` pool inclusion: untargeted bids can select player warriors; avoid-list vetoes still apply; caps count **by outcome** (offer actually involves a player warrior), not bid intent — new specs in `src/test/engine/ai/workers/competitionWorker/` (`boutBidding.test.ts`/`playerBids.test.ts` extended or new `playerPoolInclusion.test.ts`)
-- Fame-gate redesign specs replacing `boutAcceptance.test.ts:62` — exact formula **evidence-designed from 0.1 data**, not the audit's ratio (validated as weakly motivated)
-- Avoid-expiry specs in `stableAvoids.test.ts` (expiry after N weeks without fresh loss / roster turnover)
-- Repeat-pairing penalty specs (8-week window, `historyLogic.ts`)
-- A slow integration spec asserting improved unique-opponent supply to a dominant injected player
+### 1.0b — supply evidence deep-dive (2026-12-01, per-offer lifecycle records) — REFRAMES PHASE 1
 
-### 1.1-GREEN — implementation (subset confirmed by 0.1 evidence)
-- Player warriors in `collectCandidates` untargeted branch + `nonVendettaByStyle`, fame-proximity weighted; caps re-keyed on outcome
-- Evidence-designed fame-gap gate replacing flat +300 (direction-B only; RECOVERY/SURVIVAL gates unchanged)
-- `stableIsAvoided` expiry via `lastSeenWeek`/new `lastLossWeek`
-- Repeat-pairing penalty in `pickBestCandidate`; standing player-offer dedup
-- Cap re-sizing per funnel data
-- **Explicitly account for the pre-existing dominant-player pressure system** (`threat.ts`/`negotiation.ts`) — it is itself a starvation contributor; decide per evidence whether its strength needs re-tuning alongside the supply fixes
+Per-offer lifecycle extraction (`offerRecords` added to the funnel) plus a
+fight-provenance probe on elite s12345/25w produced findings that reorder
+the Phase 1 work entirely:
 
-### 1.2-VERIFY — funnel before/after on ≥2 seeds; slow-tier integration; expect seeded re-baselines in `RivalStrategyPass.slow.test.ts` and neighboring suites
+1. **79% of "player-involving" offers are intra-player spam (136/172).**
+   Promoter matchmaking has NO same-stable exclusion anywhere —
+   `evalOpponentCandidate` filters self/matched/recent/avoids but never
+   stablemates. (Validation correction: the "never same-stable" canon line
+   governs the AIvsAI world-matchmaking algorithm specifically, and the
+   stablemate guards are tournament-bracket-specific — neither mentions
+   promoter matchmaking, which postdates the spec. The exclusion is instead
+   an ADJUDICATED design decision — see validation ledger — justified by the
+   cross-stable principle canon establishes for every other matchmaking
+   lane plus the zero-sum supply-cannibalization logic below.) Because the elite roster's four warriors are each other's
+   closest score-window neighbors (`candidateScore = personality×100 − gap`
+   rewards proximity), the promoter pairs them with each other in nearly
+   every scan. 6 of these spam offers even SIGNED.
+2. **Real player-fight provenance over 25w: cross-stable 2, intra-stable 6,
+   tournament 8.** The offer pipeline delivers essentially ZERO real fights
+   to a dominant player; the seasonal tournament bracket carries the entire
+   competitive experience, and six warrior-weeks burn on zero-sum stablemate
+   fights. The earlier headline (16 fights, 7 unique opponents, 13% repeat)
+   was measurement noise — true cross-stable supply is 36 offers (~1.4/wk)
+   producing 2 fights.
+3. **The direction-B response pipeline is healthy post-fix.** Cross-stable
+   expired-silent count: ZERO — every cross-stable offer receives a rival
+   verdict in its window. The 131-silent mass was entirely intra-player
+   offers (no rival exists to respond). 1.0a's fix is confirmed sufficient.
+4. **Cross-stable expiry anatomy:** (Declined, Pending)×17 — mostly
+   `already-booked-that-week`×18 overall, a CONCENTRATION artifact: 11 unique
+   rival opponents appear in offers, two warriors soak 23 of 36 (the only
+   in-window rivals everyone chases); they accept one bout-week and the rest
+   of the chase-pack declines. (Accepted, Pending)×5 — player-side pass-through. (Validation correction:
+   the autopilot cap is one offer PER WARRIOR per week, not one globally —
+   `applyWarriorPayload` runs per warrior. The pass-throughs are advisory
+   decisions or prior commitments, not a cap artifact; the harness council
+   advisor IS the realistic player model, so harness realism work is modest
+   priority, not a measurement blocker.)
+5. **The fame-gap gate is inert at observed fame scales — with two validation
+   caveats.** No rival is ever +300 above an elite player warrior, and player
+   warriors at 120-210 fame never reach +300 above even a green rival
+   (210 < 30+300) — the flat +300 is mis-scaled to a game whose fame range
+   is 0-~300. Caveat (a): it is NOT structurally inert — a 400+-fame warrior
+   vs a weak opponent would trip it. Caveat (b), the important one: 6 of 25
+   declines in the dataset carry NO reason note because the
+   `verifyBoutAcceptance` pre-gate in slate.ts discards its reason — the
+   "zero fame-gate declines" claim is unfalsifiable until that transparency
+   defect is fixed (now 1.0c). Deprioritization stands but as
+   evidence-gated-with-incomplete-evidence. Same caution for matchup-
+   skepticism (zero occurrences — supply rarely reaches evaluation in-window)
+   and the repeat-pairing extension (2 cross fights — nothing to measure).
+
+**Phase 1 schedule — validation-restructured (strict test-first; see ledger
+below for the verdicts driving each ordering decision):**
+
+- **1.0c-RED — pre-gate reason persistence (FIRST, measurement-unblocking).**
+  `weatherGateDeclined` in slate.ts discards the `verifyBoutAcceptance`
+  reason — 6/25 declines in the baseline are reasonless, making ALL
+  gate-texture evidence unfalsifiable. RED spec: a pre-gate decline (weather,
+  nemesis, fame, RECOVERY/SURVIVAL) persists its reason onto the offer's
+  `responseNotes` exactly as negotiation-stage verdicts do. GREEN: thread the
+  existing `acceptance.reason` through. Cheap, no behavior change, and it is
+  a UI transparency fix in its own right.
+- **1.0d-RED — funnel intra/cross measurement split (BEFORE any supply fix).**
+  Band aggregates currently lump intra-stable spam with real cross-stable
+  supply; without the split, D1's before/after measurement is meaningless.
+  RED specs in `offerFunnel.test.ts`: band counters split offersCreated/
+  outcomes/responses by `intra` (no opponent warrior) vs `cross`; fight-pair
+  scanning excludes intra-stable fights from unique-opponent/repeat metrics
+  (they pollute both today). GREEN: implement the split. Land before 1.1 so
+  the baseline is re-measurable on the new instrument.
+- **1.1-RED — same-stable exclusion specs.** New specs in
+  `offerMatchmaking.test.ts`: (a) a candidate sharing the searcher's non-null
+  `stableId` is never selected even when closest-in-window; (b) two PLAYER
+  warriors are never paired — validated constraint: roster warriors carry NO
+  `stableId` (probe: rival warriors 691/691 carry it, player warriors null),
+  so the exclusion must key off `ctx.playerWarriorIds` membership for the
+  player pair, mirroring the feud-owner keying pattern; (c) feud-lane
+  non-regression — bloodfeud targets remain selectable (they are cross-stable
+  by construction, but pin it); (d) challenge/avoid interactions unchanged.
+  No existing pins break — same-stable behavior is currently untested.
+  GREEN: implement in `evalOpponentCandidate`. ADJUDICATED design decision
+  (not a canon citation — see ledger); record in BACKLOG §3.
+- **1.2-RED — additive score-window specs replacing the proportional pins.**
+  Validation refinement: compositeScore = fame + winRate×100 + kills×50 is
+  ADDITIVE — a ±25% proportional window around an elite score (~305-400)
+  excludes nearly the whole world (median ~85), while around a weak score it
+  is razor-thin in absolute terms. Proportional widening preserves the
+  mismatch; the band must be absolute-width (personality-scaled width, not
+  personality-scaled ratio). RED specs REPLACE the existing pins
+  (`offerMatchmaking.test.ts` "restricts candidates to the gap-threshold
+  score window" / "includes boundary scores exactly on the window edges") —
+  rewritten deliberately, documented in-spec. Exact width constants
+  evidence-tuned from the post-1.1 funnel baseline before authoring.
+- **1.3-RED — rival-bid pool inclusion (the original conversion.ts item).**
+  Untargeted bids may select player warriors, fame-proximity weighted;
+  caps re-keyed on outcome not bid intent. Test files per the original
+  inventory (`boutBidding`/`playerBids`).
+- **1.4-VERIFY — funnel before/after on ≥2 seeds with the 1.0d split
+  instrument**; slow-tier integration; seeded re-baselines as needed.
+  Decision gate after measurement: does the dominant-player pressure system
+  (threat.ts/negotiation.ts) need de-tuning now that supply flows — measure
+  matchup-skepticism decline rates on the repaired reason-texture first.
+- **Deferred, evidence-gated:** fame-gap redesign (inert at observed scales —
+  re-evaluate on post-1.0c reason texture), threat-system tuning (measure
+  first), repeat-window extension (no data), avoid-expiry (orthogonal,
+  still valid but not starvation-critical), harness autopilot realism
+  (modest — the council advisor is the realistic player model).
+
+### 1.0-RED/1.1-GREEN/1.2-VERIFY — SUPERSEDED (2026-12-01, second validation pass)
+
+The pre-evidence item list written before the funnel existed is replaced by
+the validation-restructured schedule in §1.0b above. Disposition of every
+original item: conversion.ts pool inclusion → **1.3-RED** (still valid);
+fame-gap redesign → deferred, evidence-gated on post-1.0c reason texture;
+avoid-expiry → deferred (orthogonal, not starvation-critical); repeat-
+pairing penalty → deferred (no measurable data); the slow integration spec
+asserting improved unique-opponent supply → **retained, folded into
+1.4-VERIFY**; the dominant-player pressure system accounting → **retained
+as the 1.4 decision gate** (de-tune only if post-fix matchup-skepticism
+decline rates prove it over-blocks the repaired supply).
 
 ---
 
@@ -278,5 +409,5 @@ Present with evidence; user decides each; outcomes recorded in BACKLOG §3:
 - **Compounding difficulty**: Phases 1+2 both move difficulty — measure pairwise, and note the existing dominant-player pressure system may need de-tuning as supply opens up (double-compensation risk)
 - **Shard determinism**: mint changes run inside rival-shard execution — draws key off `hashStr(entity.id)`, never scan order
 - **Autosim parity**: direction-B acceptance changes automatically affect the player autopilot (shared `evaluateBoutOffer`) — funnel must split "rivals decline player" vs "player-side declines"
-- **Sequencing dependency**: Phase 1's exact fix list depends on 0.1 evidence — if promoter gap-windows (`PERSONALITY_GAP_THRESHOLDS`/`RANK_REQUIREMENTS`) are the binding constraint rather than bid pools, the implementation target shifts to `offerMatchmaking.ts`/`promoterConfig.ts`
-- **Dirty tree**: unrelated V22-D3 combat work in flight — do not touch (`injurySystem.ts`, `combat/global.ts`, combat canon tests, `snap.json`); commit or stash before starting
+- **Sequencing dependency**: ~~Phase 1's exact fix list depends on 0.1 evidence~~ — RESOLVED by measurement: promoter matchmaking (`offerMatchmaking.ts` same-stable exclusion + window semantics) IS the binding constraint, confirmed per V4/V7; bid-pool inclusion is the second channel, not the first
+- **Dirty tree**: ~~unrelated V22-D3 combat work in flight~~ — committed since; resolved. `snap.json` remains a harness artifact, deliberately untracked

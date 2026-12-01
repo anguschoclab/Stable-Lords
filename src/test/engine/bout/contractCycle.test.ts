@@ -7,7 +7,9 @@ import { processWeekBouts } from '@/engine/bout/services/boutProcessorService';
 import { respondToBoutOffer } from '@/engine/bout/mutations/contractMutations';
 import { resolveImpacts } from '@/engine/impacts';
 import { GameState, BoutOffer } from '@/types/state.types';
-import type { BoutOfferId } from '@/types/shared.types';
+import type { BoutOfferId, WarriorId } from '@/types/shared.types';
+import { makeWarrior, makeRival } from '@/test/_fixtures/factories';
+import { FightingStyle } from '@/types/shared.types';
 
 describe('Contract System Cycle', () => {
   let state: GameState;
@@ -16,10 +18,29 @@ describe('Contract System Cycle', () => {
     state = createFreshState('test-seed');
     state = populateTestState(state);
 
-    // Remove rivals so that the limited promoter capacity
-    // is filled purely by player warriors, guaranteeing offers are generated
-    // for the player roster in tests that expect them.
-    state.rivals = [];
+    // Deterministic cross-stable world (1.1 fallout): the engine-factory
+    // warriors populateTestState adds never stamp `status`, so isActive()
+    // filters them out of every pool — pre-1.1 this test passed purely on
+    // intra-player pairings, the spam the cross-stable rule removed. Fixture
+    // warriors carry status 'Active'; makeRival auto-stamps stableId.
+    const pw = [0, 1, 2, 3].map((i) =>
+      makeWarrior({
+        id: `pw${i}` as WarriorId,
+        name: `Player ${i}`,
+        style: FightingStyle.StrikingAttack,
+        overrides: { fame: 80 + i * 10 },
+      })
+    );
+    const rw = [0, 1, 2, 3].map((i) =>
+      makeWarrior({
+        id: `rw${i}` as WarriorId,
+        name: `Rival ${i}`,
+        style: FightingStyle.BashingAttack,
+        overrides: { fame: 80 + i * 10 },
+      })
+    );
+    state.roster = pw;
+    state.rivals = [makeRival({ id: 'r1' as never, roster: rw })];
 
     // Pre-initialize rankings cache
     const rankingImpact = runRankingsPass(state);
@@ -47,8 +68,8 @@ describe('Contract System Cycle', () => {
     const playerWarrior = stateWithOffers.roster.find((w) => offer.warriorIds.includes(w.id));
     if (!playerWarrior) throw new Error('Player warrior not found for offer');
 
-    // Simulate accepting an offer. Since both warriors in the test are player warriors (rivals removed),
-    // we need BOTH warriors to accept to reach 'Signed' status.
+    // Simulate accepting an offer — BOTH warriors must accept to reach
+    // 'Signed' status.
     const w1 = offer.warriorIds[0]!;
     const w2 = offer.warriorIds[1]!;
     let impact = respondToBoutOffer(stateWithOffers, offer.id, w1, 'Accepted');

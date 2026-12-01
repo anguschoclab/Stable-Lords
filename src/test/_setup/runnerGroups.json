@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T13:39:13.341Z",
+  "generatedAt": "2026-12-01T14:12:49.587Z",
   "isolated": [
     "src/test/_setup/bunViCompat.test.ts",
     "src/test/_setup/setup.regression.test.ts",
@@ -183,6 +183,7 @@
     "src/test/engine/autosim/autosim.unit.test.ts",
     "src/test/engine/autosim/councilAutoPilot.test.ts",
     "src/test/engine/avatar/avatarCatalog.test.ts",
+    "src/test/engine/bout/offerCleanup.test.ts",
     "src/test/engine/bout/services/weekFinalizationRollover.test.ts",
     "src/test/engine/boutSimulationTimestamp.test.ts",
     "src/test/engine/combat/aimedBlow.test.ts",

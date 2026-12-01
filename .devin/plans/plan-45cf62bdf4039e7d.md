@@ -146,15 +146,44 @@ Phase 0 landed: funnel harness (`3bc3458` area), doc-drift fixes, gear fixes
 ## Phase 1 — Bout supply for dominant players
 
 
-### 1.0a-RED — direction-B non-response root cause (FIRST, evidence-mandated)
-Write a failing pipeline-level regression test: inject a `Proposed` promoter
-offer pairing rival+player warriors into a real one-week pipeline advance;
-assert the rival warrior's response leaves `Pending` (with a persisted
-`responseNotes` reason). Currently fails silently. Root-cause through
-`finish.ts` wiring, `groupOffersByRival` ownership indexing, shard-merge
-impact ordering, and `pruneStaleBoutOffers` timing; land the minimal wiring
-fix before ANY gate tuning — every downstream funnel measurement depends on
-responses existing at all.
+### 1.0a — direction-B non-response root cause — RESOLVED 2026-12-01 (two compounding defects)
+
+Root-caused and fixed, test-first. The defect was never one bug but two
+stacked failures, each sufficient alone to zero the channel:
+
+1. **Every promoter offer was born dead** (the deeper defect). Promoter offers
+   are created mid-week as PromoterPass impacts; pipeline passes within a
+   stage resolve against one snapshot, so same-week processing can never see
+   them — architectural, and fine BY DESIGN since the intended response
+   window is the following week (matching the player's decision window). But
+   `pruneBoutOffers` expired unsigned offers with `expiration <= justFinished`
+   — killing them at the start of the very week responses were due. Strictly
+   zero promoter offers could ever receive a rival response, in any game,
+   ever. Fixed to strict `<` ("valid THROUGH the expiration week") in
+   `offerCleanup.ts`. The first pipeline regression test initially PASSED
+   falsely because injecting into week-start state grants a window real
+   offers never get — the test had to mirror born-mid-week timing to go RED.
+2. **Silent commitment skip, keyed to the wrong week** (`slate.ts`): warriors
+   who accepted any offer had every other slate offer silently skipped — no
+   decline, no note — and the throttle keyed on the processing week in a
+   system where everything else is bout-week-aware. High-scoring world bouts
+   sorted first in every slate and consumed the warriors. Fixed: commitments
+   keyed by absolute bout week; same-week conflicts now decline explicitly
+   with reason `already-booked-that-week`.
+
+**Post-fix funnel evidence (elite s12345, 25w):** rival responses at terminal
+went from `Pending×100` to **zero Pending — Accepted×7, Declined×25**, with
+the decline texture exposing the real starvation mechanics:
+`already-booked-that-week×18` dominates (the world IS heavily committed —
+fight supply is capacity-constrained, not just gate-constrained), plus
+merit-based refusals (upset-spectacle, purse-fit, marquee-draw). Player
+fights 16 in 25 weeks (measurement off-by-one also fixed — scan was querying
+the post-increment week), 7 unique opponents, repeat rate 13%. Opponent fame
+delta median −74: promoters cannot find fair matches for elite warriors —
+supply-side texture Phase 1 gate design must reckon with.
+
+Phase 1.0-RED proper (gate tuning) is unblocked: measurement is trustworthy,
+responses flow, and the remaining levers are behavioral rather than wiring.
 
 ### 1.0-RED — tests before any implementation
 - `conversion.ts` pool inclusion: untargeted bids can select player warriors; avoid-list vetoes still apply; caps count **by outcome** (offer actually involves a player warrior), not bid intent — new specs in `src/test/engine/ai/workers/competitionWorker/` (`boutBidding.test.ts`/`playerBids.test.ts` extended or new `playerPoolInclusion.test.ts`)

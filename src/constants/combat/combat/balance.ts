@@ -19,6 +19,13 @@ export const ABSOLUTE_POWER_HIGH = 0.6;
  *  at zero cost (audit: TP/PR duopoly driver). */
 export const RIPOSTE_ENDURANCE_COST = 1;
 
+/** Fraction of full weapon damage a riposte swing carries. Canon ripostes are
+ *  quick counters, not full-power attacks — measured driver of the TP/PR
+ *  duopoly: defensive styles win by KO (TP 47% of wins) because the counter
+ *  chain was full-strength. Applied post-mitigation alongside the trainer
+ *  specialty multiplier so the lever is exact. */
+export const RIPOSTE_DAMAGE_MULT = 0.7;
+
 // Per-style knobs (AB_*, BA_*, LU_*, PL_*, PR_*, PS_*, SL_*, ST_*, TP_*,
 // WS_*) live in ./styles/<code>.ts — re-exported through the barrel.
 

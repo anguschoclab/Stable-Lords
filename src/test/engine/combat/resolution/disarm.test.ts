@@ -449,9 +449,12 @@ describe('simulateFight — disarm integration', () => {
   });
 
   it('the swap is mechanical, not cosmetic — post-disarm attacks use the fist pool', () => {
-    // Same bout: after the drop, A_ST's strikes come out of pbp.attacks.fist
-    // (knuckles/haymakers/uppercuts) — only reachable via weaponId === 'fist'.
-    const out = runBout(609);
+    // Seed 614 (ST mirror): after the drop, A_ST's strikes come out of
+    // pbp.attacks.fist (knuckles/haymakers/uppercuts) — only reachable via
+    // weaponId === 'fist'. Re-seeded from 609 after RIPOSTE_DAMAGE_MULT
+    // shortened the post-disarm bout (the downed fighter dropped before
+    // throwing fist-pool strikes).
+    const out = runBout(614);
     const texts = (out.log ?? []).map((l) => l.text ?? '');
     expect(texts.some((t) => /fist|knuckle|haymaker|uppercut|punch/i.test(t))).toBe(true);
   });

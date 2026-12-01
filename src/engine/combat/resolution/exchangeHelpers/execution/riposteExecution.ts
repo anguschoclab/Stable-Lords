@@ -14,7 +14,7 @@ import {
 } from '../../../mechanics/combatDamage';
 import { weaponDamageBonus } from '../../../mechanics/weaponStats';
 import { recordWeaponSwing } from '../../weaponChart';
-import { MOMENTUM_CAP, MOMENTUM_FLOOR, RIPOSTE_ENDURANCE_COST } from '@/constants/combat';
+import { MOMENTUM_CAP, MOMENTUM_FLOOR, RIPOSTE_DAMAGE_MULT, RIPOSTE_ENDURANCE_COST } from '@/constants/combat';
 import { getWeatherEffect } from '../../../mechanics/weatherEffects';
 import { addCapped } from '@/utils/math';
 import type { WeatherType } from '@/types/shared.types';
@@ -55,7 +55,7 @@ export function executeRiposte(args: ExecuteRiposteArgs) {
   );
   ripDmgRaw = applyArmorTypeMod(ripDmgRaw, defender.weaponId, attacker.armorId);
   ripDmgRaw = applyFlatMitigation(ripDmgRaw, attacker.armorId, attacker.helmId);
-  ripDmgRaw = Math.round(ripDmgRaw * specialtyRiposteMult);
+  ripDmgRaw = Math.round(ripDmgRaw * RIPOSTE_DAMAGE_MULT * specialtyRiposteMult);
   const ripDmg =
     applyProtectMod(ripDmgRaw, ripLoc, attacker.activePlan.protect) + Math.round(extraDmg);
 

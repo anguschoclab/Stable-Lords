@@ -20,7 +20,7 @@ import { makeFighterState, makeResolutionContext } from '@/test/_fixtures/factor
 import { makeDodgerD, makeStrikerA } from './_helpers';
 import { SeededRNG } from '@/utils/random';
 import { FightingStyle } from '@/types/shared.types';
-import { RIPOSTE_ENDURANCE_COST } from '@/constants/combat';
+import { RIPOSTE_DAMAGE_MULT, RIPOSTE_ENDURANCE_COST } from '@/constants/combat';
 import type { CombatEvent } from '@/types/combat.types';
 
 interface ExchangeOutcome {
@@ -140,5 +140,56 @@ describe('riposte endurance economy', () => {
     // Sanity: RIP 0 suppresses the counter almost entirely — the cost model
     // keys on executed ripostes, so no riposte means no cost.
     expect(ripostes).toBeLessThan(10);
+  });
+});
+
+/**
+ * Riposte damage scaling — canon ripostes are quick counters, not full swings.
+ *
+ * Measured driver of the TP/PR duopoly (plan-9d365900c712131b item 1): TP wins
+ * by KO 47% of the time — defensive styles out-KO bashers because the riposte
+ * chain is a full-power attack. The unscaled fixture mean for the setup below
+ * is 10.69 (measured at mult 1.0, seed grid 1–400×131); the scaled mean must
+ * track `RIPOSTE_DAMAGE_MULT` against that baseline.
+ */
+describe('riposte damage scaling', () => {
+  const FULL_POWER_MEAN = 10.69;
+
+  const meanRiposteDamage = (): number => {
+    const vals: number[] = [];
+    for (let seed = 1; seed <= 400; seed++) {
+      const rng = new SeededRNG(seed * 131);
+      const fA = makeStrikerA();
+      const fD = makeDodgerD(15);
+      const events: CombatEvent[] = [];
+      executeRiposte({
+        events,
+        rng: () => rng.next(),
+        attacker: fA,
+        defender: fD,
+        defTactics: resolveEffectiveTactics(fD.activePlan, 'opening'),
+        defPassive: getStylePassive(fD.style, passiveCtx(fA.style)),
+        attLabel: 'A',
+        defLabel: 'D',
+        weather: 'Clear',
+      });
+      const hit = events.find((e) => e.type === 'HIT');
+      if (hit?.value) vals.push(hit.value);
+    }
+    return vals.reduce((a, b) => a + b, 0) / vals.length;
+  };
+
+  it('the damage-scale constant exists and is a proper fraction', () => {
+    expect(RIPOSTE_DAMAGE_MULT).toBeGreaterThan(0);
+    expect(RIPOSTE_DAMAGE_MULT).toBeLessThan(1);
+  });
+
+  it('riposte hits scale to RIPOSTE_DAMAGE_MULT of the full-power mean', () => {
+    const mean = meanRiposteDamage();
+    const expected = FULL_POWER_MEAN * RIPOSTE_DAMAGE_MULT;
+    // ±8% band: rounding in the damage chain plus location-roll granularity
+    // make the scaled mean slightly superlinear at small magnitudes.
+    expect(mean).toBeGreaterThanOrEqual(expected * 0.92);
+    expect(mean).toBeLessThanOrEqual(expected * 1.08);
   });
 });

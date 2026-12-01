@@ -22,7 +22,7 @@ export const opponentCtx = (over: Partial<OpponentSearchContext> = {}): Opponent
     playerWarriorIds: new Set(),
     avoidSet: new Set(),
     challengeSet: new Set(),
-    gapThreshold: 0.5,
+    gapWidth: 75,
     ...over,
   }) as OpponentSearchContext;
 

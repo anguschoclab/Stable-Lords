@@ -155,7 +155,8 @@ export interface OpponentSearchContext {
   feudTargetsByStable?: Map<string, Set<string>>;
   /** The player stable's id — the feud-owner key for roster warriors. */
   playerStableId?: string;
-  gapThreshold: number;
+  /** Additive score-window width in compositeScore points (1.2). */
+  gapWidth: number;
 }
 
 /**
@@ -172,9 +173,11 @@ export function findBestOpponent(
 ): Warrior | null {
   const maxScoreA = Math.max(1, scoreA);
 
-  // Compute score window for gap threshold
-  const minScoreB = scoreA - ctx.gapThreshold * maxScoreA;
-  const maxScoreB = scoreA + ctx.gapThreshold * maxScoreA;
+  // Additive score window (1.2) — width in compositeScore points, constant
+  // at every scale. Candidate PREFERENCE still ranks by proportional gap in
+  // evalOpponentCandidate; the width only gates admission.
+  const minScoreB = scoreA - ctx.gapWidth;
+  const maxScoreB = scoreA + ctx.gapWidth;
 
   // Binary search to find the contiguous window in sortedByScore
   const lo = lowerBound(sortedScores, minScoreB);

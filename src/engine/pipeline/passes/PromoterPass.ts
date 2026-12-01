@@ -7,7 +7,7 @@ import { resolveRng } from '@/utils/random';
 import { collectAllWarriors } from '@/engine/core/warriorCollection';
 import { isBookable } from '@/engine/warrior/warriorStatus';
 import { buildRecentFightPairs } from '@/engine/core/historyUtils';
-import { RANK_REQUIREMENTS, PERSONALITY_GAP_THRESHOLDS } from '@/engine/promoters/promoterConfig';
+import { RANK_REQUIREMENTS, PERSONALITY_GAP_WIDTHS } from '@/engine/promoters/promoterConfig';
 import {
   isWeatherDisadvantaged,
   pruneStaleBoutOffers,
@@ -68,7 +68,7 @@ function generatePromoterOffers(
   if (shuffledEligible.length < 2) return;
 
   // Get personality-specific gap threshold
-  const gapThreshold = PERSONALITY_GAP_THRESHOLDS[promoter.personality] ?? 0.25;
+  const gapWidth = PERSONALITY_GAP_WIDTHS[promoter.personality] ?? 150;
 
   // Build score-sorted array for binary-search windowing — decorated sort so
   // the rankings lookup runs once per warrior, not once per comparison.
@@ -98,7 +98,7 @@ function generatePromoterOffers(
     challengeCounts: ctx.challengeCounts,
     feudTargetsByStable: ctx.feudTargetsByStable,
     playerStableId: state.player?.id as string | undefined,
-    gapThreshold,
+    gapWidth,
   };
   const offerCtx: OfferBuildContext = { playerWarriorIds: ctx.playerWarriorIds, weather };
 

@@ -20,10 +20,19 @@ export const RANK_REQUIREMENTS = {
 } as const;
 
 /** Personality-based skill gap thresholds for matching */
-export const PERSONALITY_GAP_THRESHOLDS = {
-  Greedy: 0.35, // Prefer bigger mismatches (crowd-pleasing blowouts)
-  Honorable: 0.1, // Tight skill parity (<10% vs default 25%)
-  Sadistic: 0.25, // Default
-  Flashy: 0.25, // Default
-  Corporate: 0.2, // Stable, predictable matches
+/**
+ * Additive score-window widths in compositeScore points (1.2). compositeScore
+ * is additive (fame + winRate×100 + kills×50) — a proportional window excludes
+ * nearly the whole world for elite scores while going razor-thin for weak
+ * ones. The width is an ADMISSION gate, not a preference: candidate scoring
+ * still ranks by proximity, so wide windows only matter when nothing closer
+ * exists — exactly the supply-starved tail they exist to rescue. Personality
+ * ordering preserved from the legacy proportional constants.
+ */
+export const PERSONALITY_GAP_WIDTHS = {
+  Greedy: 140, // Prefer bigger mismatches (crowd-pleasing blowouts)
+  Honorable: 40, // Tight skill parity
+  Sadistic: 100, // Default
+  Flashy: 100, // Default
+  Corporate: 80, // Stable, predictable matches
 } as const;

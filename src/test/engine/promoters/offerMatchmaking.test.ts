@@ -43,7 +43,7 @@ function makeCtx(over: Partial<OpponentSearchContext> = {}): OpponentSearchConte
     playerWarriorIds: new Set<string>(),
     avoidSet: new Set<string>(),
     challengeSet: new Set<string>(),
-    gapThreshold: 0.25,
+    gapWidth: 20,
     ...over,
   };
 }
@@ -197,26 +197,45 @@ describe('findBestOpponent', () => {
     expect(result).toBeNull();
   });
 
-  it('restricts candidates to the gap-threshold score window', () => {
+  it('restricts candidates to the additive gap-width score window (1.2)', () => {
+    // 1.2 semantic change — deliberately replacing the proportional-window
+    // pin: compositeScore is ADDITIVE (fame + winRate×100 + kills×50), so a
+    // proportional window is scale-mismatched in both directions — around an
+    // elite score (~350) it excludes nearly the whole world (median ~85);
+    // around a weak score it is razor-thin. The width is now absolute points.
     const wa = w('wa');
-    const wBelow = w('w70'); // score 70 < 75 floor
-    const wIn = w('w90'); // score 90 inside [75, 125]
-    const wAbove = w('w130'); // score 130 > 125 ceiling
+    const wBelow = w('w70'); // score 70 — outside [80, 120] at width 20
+    const wIn = w('w90'); // score 90 — inside
+    const wAbove = w('w130'); // score 130 — outside
     const sorted = [wBelow, wIn, wa, wAbove];
     const scores = [70, 90, 100, 130];
-    const result = findBestOpponent(wa, 100, sorted, scores, makeCtx());
+    const result = findBestOpponent(wa, 100, sorted, scores, makeCtx({ gapWidth: 20 }));
     expect(result?.id).toBe('w90');
   });
 
-  it('includes boundary scores exactly on the window edges', () => {
+  it('includes boundary scores exactly on the additive window edges (1.2)', () => {
     const wa = w('wa');
-    const wLo = w('w75');
-    const wHi = w('w125');
+    const wLo = w('w80');
+    const wHi = w('w120');
     const sorted = [wLo, wa, wHi];
-    const scores = [75, 100, 125];
-    // Corporate: 500 - gap; w75 gap=.25 → 499.75, w125 gap=.25 → 499.75; first in order wins
-    const result = findBestOpponent(wa, 100, sorted, scores, makeCtx());
-    expect(result?.id).toBe('w75');
+    const scores = [80, 100, 120];
+    // width 20 → window [80, 120] inclusive on both ends; equal gaps —
+    // first in order wins.
+    const result = findBestOpponent(wa, 100, sorted, scores, makeCtx({ gapWidth: 20 }));
+    expect(result?.id).toBe('w80');
+  });
+
+  it('window width does not scale with the searcher score (1.2)', () => {
+    // The proportional defect: at scoreA=400 the old ±25% window spanned
+    // [300, 500]; additive width 20 must span [380, 420] regardless of how
+    // large scoreA is — same width at every scale.
+    const wa = w('wa');
+    const wIn = w('w390');
+    const wOut = w('w370');
+    const sorted = [wOut, wIn, wa];
+    const scores = [370, 390, 400];
+    const result = findBestOpponent(wa, 400, sorted, scores, makeCtx({ gapWidth: 20 }));
+    expect(result?.id).toBe('w390');
   });
 
   it('picks the tightest gap for Corporate promoters', () => {
@@ -231,7 +250,7 @@ describe('findBestOpponent', () => {
     const wa = w('wa');
     const w80 = w('w80');
     const w110 = w('w110');
-    const ctx = makeCtx({ promoter: makePromoter({ personality: 'Greedy' }), gapThreshold: 0.35 });
+    const ctx = makeCtx({ promoter: makePromoter({ personality: 'Greedy' }), gapWidth: 40 });
     const result = findBestOpponent(wa, 100, [w80, wa, w110], [80, 100, 110], ctx);
     expect(result?.id).toBe('w80');
   });
@@ -425,8 +444,8 @@ describe('findBestOpponent — window boundaries & early-exit pin', () => {
     scores: entries.map(([, s]) => s),
   });
 
-  it('includes candidates exactly at the gap-threshold edges', () => {
-    // scoreA=100, gapThreshold 0.25 → window [75,125] inclusive on both ends.
+  it('includes candidates exactly at the gap-width edges', () => {
+    // scoreA=100, gapWidth 25 → window [75,125] inclusive on both ends.
     const a = w('a');
     const lo = w('lo');
     const hi = w('hi');
@@ -435,7 +454,7 @@ describe('findBestOpponent — window boundaries & early-exit pin', () => {
       [a, 100],
       [hi, 125],
     ]);
-    const ctx = makeCtx({ promoter: makePromoter({ personality: 'Corporate' }) });
+    const ctx = makeCtx({ promoter: makePromoter({ personality: 'Corporate' }), gapWidth: 25 });
     // Corporate personality score is a constant 5 → nearest score wins; both
     // edge candidates are eligible, the first-seen (lower index) takes ties.
     const best = findBestOpponent(a, 100, warriors, scores, ctx);

@@ -1,8 +1,11 @@
 // ─── Bashing Attack (BA) — per-style balance knobs ──────────────────────────
 /** Parry/dodge penalty added to a defender per landed Bashing Attack hit. Balance knob. */
 export const BA_PARDEGRADE_PER_HIT = 0.5;
+/** Parry penalty added when a bash is BLOCKED — a parried bash still batters the
+ *  guard (user canon: bashers wail on turtled-up competition). Half the on-hit rate. */
+export const BA_PARDEGRADE_ON_BLOCK = 0.5;
 /** Maximum accumulated guard-break penalty a defender can suffer in one fight. */
-export const BA_PARDEGRADE_CAP = 3;
+export const BA_PARDEGRADE_CAP = 5;
 
 // ─── Passive ────────────────────────────────────────────────────────────────
 /** Bashing Attack passive: momentum damage — min(baseCap + mastery bonus, hits/div). */

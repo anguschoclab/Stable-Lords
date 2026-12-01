@@ -437,10 +437,11 @@ describe('simulateFight — disarm integration', () => {
   });
 
   it('disarms surface in real bouts — projected into exchangeLog + reasonCodes', () => {
-    // Seed 609 (ST mirror): A is disarmed and never re-arms. (Re-seeded for
+    // Seed 656 (ST mirror): A is disarmed and never re-arms. (Re-seeded for
     // V23/V24: weapon-side gating means only weapon-arm hits can disarm;
-    // re-seeded again post-F2 for the corrected armor-type matrix.)
-    const out = runBout(609);
+    // re-seeded again post-F2 for the corrected armor-type matrix; re-seeded
+    // 609→656 after blocked-hit guard break shifted bout trajectories.)
+    const out = runBout(656);
     const log = out.exchangeLog ?? [];
     const disarmEntry = log.find((e) => e.disarm);
     expect(disarmEntry?.disarm).toBe('A');

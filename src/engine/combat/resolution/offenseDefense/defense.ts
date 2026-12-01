@@ -13,6 +13,7 @@ import {
   TACTIC_OVERUSE_CAP,
   WHIFF_ENDURANCE_COST_MULT,
   WHIFF_RIPOSTE_DEF_PENALTY,
+  BA_PARDEGRADE_ON_BLOCK,
   MOMENTUM_CAP,
   MOMENTUM_FLOOR,
   DODGE_RIPOSTE_MOD,
@@ -20,6 +21,7 @@ import {
   PR_LOW_KD_RIPOSTE_PENALTY,
 } from '@/constants/combat';
 import { getZonePenalty } from '../../mechanics/distanceResolution';
+import { accumulateGuardBreak } from '../guardBreak';
 import { getStyleWeatherModifier } from '@/constants/arena';
 import { FightingStyle } from '@/types/shared.types';
 import { styleRiposteBonus } from '../styleRiposteBonus';
@@ -179,6 +181,13 @@ function handleSuccessfulDefense(s: OffenseDefenseCtx): void {
   // PS win condition: a successful parry primes a counterstrike on PS's next attack.
   if (def.style === FightingStyle.ParryStrike) {
     def.counterstrikePrimed = true;
+  }
+  // BA guard break on the block: a parried bash still batters the guard —
+  // the shell absorbs the blow's force. User canon (plan item 7a): bashers
+  // with heavy frames wail on turtled-up competition; before this, degrade
+  // accrued only on penetrating hits, a chicken-and-egg against shells.
+  if (att.style === FightingStyle.BashingAttack) {
+    def.parDegrade = accumulateGuardBreak(def.parDegrade ?? 0, BA_PARDEGRADE_ON_BLOCK);
   }
   const styleRip = styleRiposteBonus(def, att, {
     afterParry: true,

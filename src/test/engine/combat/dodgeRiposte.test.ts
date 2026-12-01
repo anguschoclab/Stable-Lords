@@ -7,46 +7,16 @@
  */
 import { describe, it, expect } from 'vitest';
 import { resolveExchange } from '@/engine/combat/resolution/resolution';
-import { makeFighterState, makeResolutionContext } from '@/test/_fixtures/factories';
+import { makeResolutionContext } from '@/test/_fixtures/factories';
+import { makeDodgerD, makeStrikerA } from './_helpers';
 import { SeededRNG } from '@/utils/random';
-import { FightingStyle } from '@/types/shared.types';
-import type { FighterState } from '@/engine/combat/resolution/types';
-
-/** Defender who only dodges: AL 8 + no defensive tactic → every defend check is a dodge. */
-const dodger = (rip: number): FighterState => {
-  const plan = {
-    style: FightingStyle.ParryRiposte,
-    OE: 2,
-    AL: 8,
-  } as FighterState['activePlan'];
-  return makeFighterState({
-    label: 'D',
-    style: FightingStyle.ParryRiposte,
-    skills: { ATT: 5, PAR: 3, DEF: 18, INI: 3, RIP: rip, DEC: 10 },
-    plan,
-    activePlan: plan,
-  });
-};
-
-const attacker = () => {
-  const plan = {
-    style: FightingStyle.StrikingAttack,
-    OE: 8,
-    AL: 8,
-  } as FighterState['activePlan'];
-  return makeFighterState({
-    skills: { ATT: 12, PAR: 8, DEF: 8, INI: 14, RIP: 5, DEC: 10 },
-    plan,
-    activePlan: plan,
-  });
-};
 
 /** Run one exchange; report the D's DEFENSE result sequence. */
 const defenseResults = (seed: number, rip = 15) => {
   const rng = new SeededRNG(seed);
   const ctx = makeResolutionContext({ rng: () => rng.next() });
-  const fA = attacker();
-  const fD = dodger(rip);
+  const fA = makeStrikerA();
+  const fD = makeDodgerD(rip);
   return resolveExchange(ctx, fA, fD)
     .filter((e) => e.type === 'DEFENSE' && e.actor === 'D')
     .map((e) => e.result as string);

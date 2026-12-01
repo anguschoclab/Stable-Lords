@@ -1,5 +1,5 @@
 import { FightingStyle, type Warrior, type FightPlan, type WarriorId } from '@/types/game';
-import { makeComputedWarrior } from '@/test/_fixtures/factories';
+import { makeComputedWarrior, makeFighterState } from '@/test/_fixtures/factories';
 import { makeStatWarrior } from '@/test/_fixtures/statWarrior';
 
 /** Build a computed-stats warrior for combat specs. */
@@ -26,4 +26,34 @@ export function makePlan(style: FightingStyle, overrides: Partial<FightPlan> = {
 /** Shorthand for a stat-table warrior of a style. */
 export function mk(style: FightingStyle, id: string): Warrior {
   return makeStatWarrior(style, id);
+}
+
+/** PR defender who only dodges (AL 8, no defensive tactic) — riposte-window fixture. */
+export function makeDodgerD(rip: number) {
+  const plan = {
+    style: FightingStyle.ParryRiposte,
+    OE: 2,
+    AL: 8,
+  } as import('@/engine/combat/resolution/types').FighterState['activePlan'];
+  return makeFighterState({
+    label: 'D',
+    style: FightingStyle.ParryRiposte,
+    skills: { ATT: 5, PAR: 3, DEF: 18, INI: 3, RIP: rip, DEC: 10 },
+    plan,
+    activePlan: plan,
+  });
+}
+
+/** Aggressive ST attacker for riposte-window fixtures. */
+export function makeStrikerA() {
+  const plan = {
+    style: FightingStyle.StrikingAttack,
+    OE: 8,
+    AL: 8,
+  } as import('@/engine/combat/resolution/types').FighterState['activePlan'];
+  return makeFighterState({
+    skills: { ATT: 12, PAR: 8, DEF: 8, INI: 14, RIP: 5, DEC: 10 },
+    plan,
+    activePlan: plan,
+  });
 }

@@ -13,52 +13,41 @@
  */
 import { describe, it, expect } from 'vitest';
 import { resolveExchange } from '@/engine/combat/resolution/resolution';
+import { executeRiposte } from '@/engine/combat/resolution/exchangeHelpers';
+import { resolveEffectiveTactics } from '@/engine/combat/resolution/tactics';
+import { getStylePassive } from '@/engine/stylePassives';
 import { makeFighterState, makeResolutionContext } from '@/test/_fixtures/factories';
+import { makeDodgerD, makeStrikerA } from './_helpers';
 import { SeededRNG } from '@/utils/random';
 import { FightingStyle } from '@/types/shared.types';
 import { RIPOSTE_ENDURANCE_COST } from '@/constants/combat';
-import type { FighterState } from '@/engine/combat/resolution/types';
-
-/** Defender who only dodges: AL 8 + no defensive tactic → every defend check is a dodge. */
-const dodger = (rip: number): FighterState => {
-  const plan = {
-    style: FightingStyle.ParryRiposte,
-    OE: 2,
-    AL: 8,
-  } as FighterState['activePlan'];
-  return makeFighterState({
-    label: 'D',
-    style: FightingStyle.ParryRiposte,
-    skills: { ATT: 5, PAR: 3, DEF: 18, INI: 3, RIP: rip, DEC: 10 },
-    plan,
-    activePlan: plan,
-  });
-};
-
-const attacker = () => {
-  const plan = {
-    style: FightingStyle.StrikingAttack,
-    OE: 8,
-    AL: 8,
-  } as FighterState['activePlan'];
-  return makeFighterState({
-    skills: { ATT: 12, PAR: 8, DEF: 8, INI: 14, RIP: 5, DEC: 10 },
-    plan,
-    activePlan: plan,
-  });
-};
+import type { CombatEvent } from '@/types/combat.types';
 
 interface ExchangeOutcome {
   riposted: boolean;
   defEnduranceDelta: number;
 }
 
+/** Minimal passive context — contents irrelevant to the endurance assertion. */
+const passiveCtx = (opponentStyle: FightingStyle) => ({
+  phase: 'OPENING' as const,
+  exchange: 0,
+  hitsLanded: 0,
+  hitsTaken: 0,
+  ripostes: 0,
+  consecutiveHits: 0,
+  hpRatio: 1,
+  endRatio: 1,
+  opponentStyle,
+  totalFights: 0,
+});
+
 /** Run one seeded exchange; report whether D riposted and D's endurance delta. */
 const runExchange = (seed: number): ExchangeOutcome => {
   const rng = new SeededRNG(seed);
   const ctx = makeResolutionContext({ rng: () => rng.next() });
-  const fA = attacker();
-  const fD = dodger(15);
+  const fA = makeStrikerA();
+  const fD = makeDodgerD(15);
   const before = fD.endurance;
   const events = resolveExchange(ctx, fA, fD);
   const riposted = events.some((e) => e.type === 'DEFENSE' && e.actor === 'D' && e.result === 'RIPOSTE');
@@ -68,6 +57,42 @@ const runExchange = (seed: number): ExchangeOutcome => {
 describe('riposte endurance economy', () => {
   it('the cost constant exists and is positive', () => {
     expect(RIPOSTE_ENDURANCE_COST).toBeGreaterThan(0);
+  });
+
+  it('executeRiposte drains exactly RIPOSTE_ENDURANCE_COST in Clear weather', () => {
+    const att = makeFighterState({ label: 'A' });
+    const def = makeFighterState({ label: 'D', style: FightingStyle.ParryRiposte });
+    const before = def.endurance;
+    executeRiposte({
+      events: [] as CombatEvent[],
+      rng: () => 0.5,
+      attacker: att,
+      defender: def,
+      defTactics: resolveEffectiveTactics(def.activePlan, 'opening'),
+      defPassive: getStylePassive(def.style, passiveCtx(att.style)),
+      attLabel: 'A',
+      defLabel: 'D',
+      weather: 'Clear',
+    });
+    expect(before - def.endurance).toBeCloseTo(RIPOSTE_ENDURANCE_COST, 5);
+  });
+
+  it('the cost scales with the weather stamina multiplier', () => {
+    const att = makeFighterState({ label: 'A' });
+    const def = makeFighterState({ label: 'D', style: FightingStyle.ParryRiposte });
+    const before = def.endurance;
+    executeRiposte({
+      events: [] as CombatEvent[],
+      rng: () => 0.5,
+      attacker: att,
+      defender: def,
+      defTactics: resolveEffectiveTactics(def.activePlan, 'opening'),
+      defPassive: getStylePassive(def.style, passiveCtx(att.style)),
+      attLabel: 'A',
+      defLabel: 'D',
+      weather: 'Crimson Snow', // staminaMult 1.4
+    });
+    expect(before - def.endurance).toBeCloseTo(RIPOSTE_ENDURANCE_COST * 1.4, 5);
   });
 
   it('exchanges where the defender ripostes drain more defender endurance than exchanges without one', () => {
@@ -91,9 +116,11 @@ describe('riposte endurance economy', () => {
     const ripMean = ripCostTotal / ripCount;
     const noRipMean = noRipCostTotal / noRipCount;
     // The riposte itself must cost: the delta between the two populations is
-    // the counter swing's exertion. Assert the full constant (Clear weather,
-    // staminaMult 1) — same fighter, same baseline costs in both buckets.
-    expect(ripMean - noRipMean).toBeGreaterThanOrEqual(RIPOSTE_ENDURANCE_COST);
+    // the counter swing's exertion. Directional floor, not exact parity —
+    // riposte exchanges correlate with altered attacker behavior, so the
+    // measured increment sits slightly below the constant (exact magnitude
+    // is pinned by the executeRiposte unit tests above).
+    expect(ripMean - noRipMean).toBeGreaterThanOrEqual(RIPOSTE_ENDURANCE_COST * 0.75);
   });
 
   it('a defender who never ripostes does not pay the riposte cost', () => {
@@ -103,19 +130,8 @@ describe('riposte endurance economy', () => {
     for (let seed = 1; seed <= 100; seed++) {
       const rng = new SeededRNG(seed);
       const ctx = makeResolutionContext({ rng: () => rng.next() });
-      const fA = attacker();
-      const plan = {
-        style: FightingStyle.ParryRiposte,
-        OE: 2,
-        AL: 8,
-      } as FighterState['activePlan'];
-      const fD = makeFighterState({
-        label: 'D',
-        style: FightingStyle.ParryRiposte,
-        skills: { ATT: 5, PAR: 3, DEF: 18, INI: 3, RIP: 0, DEC: 10 },
-        plan,
-        activePlan: plan,
-      });
+      const fA = makeStrikerA();
+      const fD = makeDodgerD(0);
       const events = resolveExchange(ctx, fA, fD);
       ripostes += events.filter(
         (e) => e.type === 'DEFENSE' && e.actor === 'D' && e.result === 'RIPOSTE'

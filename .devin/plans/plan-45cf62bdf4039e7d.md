@@ -532,8 +532,41 @@ All three adjudication items approved by the user and landed test-first:
 All four adjudications registered in BACKLOG §3. Counter magnitudes are v1
 calibration — measurement-gated for future tuning, not tuned blind.
 
+### 3.3-VERIFY findings (2026-12-01) — the probes caught a live production break
+
+**The 3b/3c counters were dead in production from the moment they landed.**
+strategicLayer keys warrior intel by warrior id, but every production seam
+dropped the warrior identity: `rivalFightPlan`'s `opponentId` opt carried
+the owner-namespace grudge fallback into the warrior-intel slot (two
+namespaces, one slot), `getNPCPlan`'s call sites passed `undefined`,
+`getAIPlan` passed nothing, `agentPlanForWarrior` dropped the resolved
+opponent's id. Unit-level counter pins passed throughout because they
+inject at the strategicLayer seam — exactly the blind spot 3.3-VERIFY was
+designed to cover, and exactly why measurement/probe items are never
+optional in this campaign.
+
+Fix `18b4bb288` — RED-first production-seam specs (warriorIntelWiring.test.ts:
+persistNPCPlans / getNPCPlan / getAIPlan all driven behaviorally red, plus a
+namespace guard pinning that the grudge key alone must never key intel),
+then plumbing across all three seams. 1842/1842 in touched domains, tsc clean.
+Fixture lesson recorded: makeRival stamps stableId on roster COPIES — seam
+tests must drive the stamped roster entries, not the makeWarrior templates.
+
+Incidental hygiene in the same commit: contractCycle's dead `overrides` nests
+flattened (fame intent was inert since the 1.1 rewrite — type-check caught it).
+
+**Organic production proof (warriorIntelOrganic.slow.test.ts):** a live
+26-week world (seed 31337) accumulates intel with no harness injection —
+86/91 rivals carry entries, 4394 total across 1032 dossiers, tier texture
+HEAVY 891 / OVER 85 / MEDIUM 320 / LIGHT 1169 / NONE 1929, ST-dominant 1131.
+The counter-firing surface is real: ~22% of intel'd warriors trigger the
+outlast counter, ~26% the respect-power counter. Floors calibrated in-spec.
+The verification chain is complete: intel accumulates organically (this
+probe) + seams carry the warrior id (wiring specs) + counters apply it
+correctly (unit pins).
+
 ### Remaining in Phase 3/4
-- 3.3-VERIFY: plan-behavior probes + full suite (in progress at this writing)
+- ~~3.3-VERIFY~~ DONE (2026-12-01): caught + fixed the production wiring break; organic proof ratcheted in slow tier
 - Phase 4 continuous-threat migration + vendetta-provenance + the tournament
   seeding adjudication (not yet presented)
 

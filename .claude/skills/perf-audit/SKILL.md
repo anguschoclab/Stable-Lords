@@ -111,6 +111,17 @@ node/electron. UI cost: React DevTools Profiler or a render counter, not
 wall-clock guesses. Bundle weight: `bun run build` chunk table (no `analyze`
 script exists).
 
+**A/B comparisons outside the harnesses** — comparing two script variants,
+branches, or dependency versions: use `hyperfine` (installed) instead of
+hand-rolled `time` loops — warmup, repeated runs, statistical significance:
+
+```bash
+hyperfine --warmup 2 'bun scripts/soak.mjs --weeks 5' 'bun scripts/soak.mjs --weeks 5 --variant'
+```
+
+A bare `time` run is one noisy sample under JIT warmup — and this repo already
+has a documented false-gate incident from a single contaminated run.
+
 ## Phase 4 — Fix recipes
 
 | Smell                                                            | Fix                                                                                                                                                                                                                                                             |

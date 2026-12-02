@@ -130,6 +130,13 @@ bun run test:slow                                # when sim/pipeline/economy/bal
 grep -rn "Math.random\|Date.now\|crypto\." src/engine   # must stay free of new hits
 ```
 
+Conditional checks based on what the change touched (tools installed):
+
+```bash
+actionlint                                       # if .github/workflows/** changed — catches workflow bugs locally
+typos src/data/narrative/                        # if narrative content/player-facing copy changed — typecheck can't see prose
+```
+
 ### 5. If the suite regressed, bisect to root cause — don't guess
 
 A regression that reproduces on clean `HEAD` is real. Find the true cause by

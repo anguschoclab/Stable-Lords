@@ -118,7 +118,8 @@ function mintStable(state: GameState, rng: IRNGService, ctx: MintCtx): RivalStab
     const candidate = generateRivalStables(
       1,
       Math.floor(rng.next() * 10001),
-      state.week,
+      // Catch-up keyed on world age (2.0), not the seasonal calendar week.
+      state.absoluteWeek,
       ctx.usedNames
     )[0];
     if (!candidate) break;

@@ -159,7 +159,7 @@ export function runStarvationAndFreeAgents(
 export function mintFloorRefill(
   state: GameState,
   currentRivals: RivalStableData[],
-  nextWeek: number
+  _nextWeek: number
 ): RivalStableData[] {
   const deficit = WORLD_RIVAL_FLOOR - currentRivals.length;
   if (deficit <= 0) return [];
@@ -179,7 +179,9 @@ export function mintFloorRefill(
   for (let i = 0; i < deficit; i++) {
     for (let attempt = 0; attempt < EXPANSION_MINT_ATTEMPTS; attempt++) {
       const seed = state.absoluteWeek * 6151 + i * 100003 + attempt * 7919;
-      const stable = generateRivalStables(1, seed, nextWeek, usedWarriorNames)[0];
+      // Catch-up keyed on world age (2.0) — ends the seasonal lottery
+      // (week-50 mints strong, week-3 mints weak regardless of world age).
+      const stable = generateRivalStables(1, seed, state.absoluteWeek, usedWarriorNames)[0];
       if (!stable) break;
       if (usedStableIds.has(stable.id) || stable.roster.some((w) => usedWarriorIds.has(w.id))) {
         continue;

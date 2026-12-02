@@ -821,13 +821,17 @@ describe('Score-window matching', () => {
     return fixtureGameState({ week: 5, roster: [], rivals, realmRankings });
   }
 
-  it('warrior with score 30 and gap 0.25 should not match score 20 or 40', () => {
+  it('warrior outside every in-window candidate match is left unmatched (additive window, 1.2)', () => {
+    // Deliberately rewritten for the additive window: the proportional pin
+    // (score 30 ± 25% excludes 20/40) is meaningless when width is absolute.
+    // Corporate width 80 around w30 spans [-50, 110] — the high cluster
+    // (200/210/220) is outside it, so w30 has no legitimate match; the
+    // cluster pairs among itself.
     const state = makeStateWithWarriors([
-      { id: 'w10', score: 10 },
-      { id: 'w20', score: 20 },
       { id: 'w30', score: 30 },
-      { id: 'w40', score: 40 },
-      { id: 'w50', score: 50 },
+      { id: 'w200', score: 200 },
+      { id: 'w210', score: 210 },
+      { id: 'w220', score: 220 },
     ]);
 
     (state as any).promoters = {
@@ -843,9 +847,6 @@ describe('Score-window matching', () => {
     const result = runPromoterPass(state);
     const offers = Object.values(result.boutOffers || {}) as BoutOffer[];
 
-    // Warrior w30 (score 30, maxScoreA=30, gap 0.2 for Corporate):
-    // window = [30 - 0.2*30, 30 + 0.2*30] = [24, 36]
-    // Only score 30 is in range, but self is excluded → no match for w30
     const w30Offers = offers.filter((o) => o.warriorIds.includes('w30' as WarriorId));
     expect(w30Offers.length).toBe(0);
   });
@@ -1242,11 +1243,15 @@ describe('sortedScores index alignment', () => {
     // binary-search windowing. If alignment breaks, warriors with close
     // scores would fail to match.
     const state = makeStateWithWarriors([
-      { id: 'w50', score: 50 },
+      // Two tight mutual-closest pairs (1-gap inside, ≥19-gap across) — under
+      // the additive window every candidate is in-window for everyone, so the
+      // pairing guarantee comes from gap-preference ordering: any scan order
+      // yields (w10,w11) + (w30,w31). If sortedScores index alignment breaks,
+      // gap math reads the wrong scores and the pairs break.
+      { id: 'w11', score: 11 },
       { id: 'w10', score: 10 },
       { id: 'w30', score: 30 },
       { id: 'w31', score: 31 },
-      { id: 'w20', score: 20 },
     ]);
 
     (state as any).promoters = {

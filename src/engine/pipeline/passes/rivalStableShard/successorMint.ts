@@ -20,7 +20,9 @@ export function mintSuccessorStable(state: GameState, index: number): RivalStabl
   }
   const retirementSeed = state.absoluteWeek + index * 1000;
   for (let attempt = 0; attempt < 8; attempt++) {
-    const newStable = generateRivalStables(1, retirementSeed + attempt * 7919, 0, usedNames)[0];
+    // Catch-up keyed on world age (2.0) — successors enter at the power
+    // the world has actually reached, not perpetual rookie baseline.
+    const newStable = generateRivalStables(1, retirementSeed + attempt * 7919, state.absoluteWeek, usedNames)[0];
     if (!newStable) return undefined;
     if (usedStableIds.has(newStable.id) || newStable.roster.some((w) => usedWarriorIds.has(w.id))) {
       continue;

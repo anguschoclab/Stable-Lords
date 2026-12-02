@@ -375,6 +375,47 @@ telemetry before trusting any power-curve output — distinguish floor-refill
 churn, bankruptcy-succession churn, and detection artifacts (e.g. roster
 identity instability). Fix the detector if artifactual.
 
+### 2.0a — RESOLVED 2026-12-01 (HEAD 391399a17)
+
+**Diagnosis — all three hypotheses adjudicated:** the mint volume is REAL, not
+artifactual, and it is **bankruptcy-succession churn exclusively**. Decisive
+deduction: 25 weeks contain no seasonal boundary, so the seasonal churn
+(ExpansionService) can never fire within the measurement window — yet 88
+mints were observed, in weekly batches of 1-6. Successor minting is the only
+weekly mint path, so every observed mint is a bankruptcy replacement:
+**~3.5 stable bankruptcies per week** out of a ~90-stable floor population.
+The revolving door pins the world at rookie power (median TOT ~71 at week
+12, unmoved from the week-2 baseline) because (a) successors minted at
+literal catch-up 0 and (b) floor-refill/expansion mints keyed catch-up to
+the seasonal calendar week — the seasonal lottery exactly as predicted. The
+mortality itself is a rival-economy symptom (starvation, STABLE_STARVATION
+_WEEKS=8) adjacent to the parallel economy campaign; the catch-up defect is
+what made it fatal to the power curve.
+
+**2.0-RED + 2.1-GREEN (world-age keying) LANDED in one cycle** `391399a17`:
+three RED specs (successors stronger in older world / floor-refill scales
+with age not season / seasonal-invariance anti-lottery) → all three mint
+paths (`successorMint`, `churn` floor-refill, `expansionService`) now pass
+`state.absoluteWeek`. Two residual proportional-window pins in
+PromoterPass.test.ts surfaced as 1.2 fallout during verification — they
+live in the pipeline-level suite the 1.2 spec rewrite didn't sweep —
+deliberately rewritten for additive semantics.
+
+**OPEN verification debt (next session, in order):**
+1. Full fast tier + type-check — seeded re-baselines expected anywhere mint
+   shapes enter the world (mint attrs shift world generation byte streams).
+2. 2.2-VERIFY: `bun run oracle:daily` (1000w) before/after power curve — the
+   25-week funnel window cannot show the fix's effect (year-1 catch-up is
+   small by design); needs a multi-year measurement. Expect median TOT to
+   climb with world age instead of pinning at ~71.
+3. Magnitude normalization (2.1 second half): the +1/week cap-40 curve is
+   the inherited shape, not yet the measured-median-targeted one — decide
+   after the 1000w measurement whether mints overshoot/undershoot the
+   living world.
+4. The churn VOLUME (~3.5 bankruptcies/wk) is untouched — a stable-economy
+   item adjacent to the parallel campaign's economy items; flagged for
+   coordination, not silently absorbed into this lane.
+
 ### 2.0-RED
 - Tests pinning the **corrected diagnosis**: minted warrior attribute totals must scale with **world age (absoluteWeek)**, not seasonal week — e.g. same calendar week different years → same catch-up; same year different calendar weeks → same catch-up (currently fails — the seasonal lottery)
 - Power-curve target tests derived from 0.1's measured world median TOT by career length

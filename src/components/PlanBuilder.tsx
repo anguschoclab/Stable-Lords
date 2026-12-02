@@ -5,6 +5,7 @@ import TacticBank from './planBuilder/TacticBank';
 import CommonControls from './planBuilder/CommonControls';
 import AgencyControls from './planBuilder/AgencyControls';
 import FallbackControls from './planBuilder/FallbackControls';
+import PhaseShiftEditor from './planBuilder/PhaseShiftEditor';
 import SpatialControls from './planBuilder/SpatialControls';
 import PhaseOverrides from './planBuilder/PhaseOverrides';
 import StylePassives from './planBuilder/StylePassives';
@@ -56,6 +57,7 @@ export default function PlanBuilder({ plan, onPlanChange, warrior, rivalStyle }:
             <CommonControls plan={plan} onPlanChange={onPlanChange} />
             <AgencyControls plan={plan} onPlanChange={onPlanChange} />
             <FallbackControls plan={plan} onPlanChange={onPlanChange} />
+            <PhaseShiftEditor plan={plan} onPlanChange={onPlanChange} />
             <SpatialControls plan={plan} warrior={warrior} onPlanChange={onPlanChange} />
             <PhaseOverrides plan={plan} onPlanChange={onPlanChange} />
             <StylePassives plan={plan} warrior={warrior} />

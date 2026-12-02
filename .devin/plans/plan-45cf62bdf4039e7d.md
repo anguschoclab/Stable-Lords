@@ -462,6 +462,56 @@ decision gate) and Phase 3/4 adjudications are the open frontier.
 
 ---
 
+## Phase 1.4 — multi-seed verification + pressure gate (2026-12-01)
+
+**Multi-seed evidence (elite scenario, seeds 777 / 31337 at 52wk vs 12345 at 104wk):**
+
+| Metric | s777 (52wk) | s31337 (52wk) | s12345 (104wk) |
+|---|---|---|---|
+| opponent fame delta median | −112 | −106 | **−25** |
+| unique opponents | 14 | 13 | 24 |
+| repeat rate | 0% | 0% | 0% |
+| offers/week | 9.25 | 8.85 | 7.05 |
+
+**Interpretation — the repair is real but time-shifted:** the consistency of
+−106/−112 across independent seeds rules out seed luck; the contrast with the
+104-week −25 means the divergence is the measurement WINDOW, not the seed.
+Year 1 remains a quality famine for a forced-elite player — the catch-up cap
+only saturates around week 40 and the world median doesn't reach ~110 until
+week 52. Steady state (year 2+) is healthy. Supply volume and diversity are
+up across all seeds (13–24 unique vs 5–7 pre-campaign, 0% repeats vs 13%).
+
+**NEW STRUCTURAL FINDING — the initial world is a rookie uniform blob:**
+`worldSeeder.ts` mints the entire starting world at catch-up week 0. A living
+ancient world should open with a power DISTRIBUTION — veterans of varying
+ages — not a uniform rookie field. The year-1 famine for elite players is
+largely this artifact: there is no one worth fighting at game start because
+nobody has ever developed. ADJUDICATION ITEM for the user (design-shaped):
+seed initial stables with varied effective mint ages (e.g. uniform 0–40
+catch-up distribution). Expected cost: world-generation byte-stream shift →
+broad seeded re-baselines; benefit: the game opens in a living world instead
+of a kindergarten.
+
+**Pressure-system decision gate — RESOLVED: no de-tuning.** Evidence on the
+repaired reason texture: matchup-skepticism accounts for 23/670 declines
+(3.4%) in the 104-week run; the dominant refusals are legitimate world
+friction (recovery-phase ×257 — the parallel lethality campaign's world
+interacting coherently — and already-booked ×237). The dominant-player
+pressure mechanics (Methodical coin-flip refusal, purse squeeze) function as
+designed canon behavior without measurably starving supply. The audit's
+concern is empirically answered: the pressure system is a minor channel,
+not a starvation driver. No action; registered here as the adjudicated
+disposition of the original plan item.
+
+**Slow-tier ratchet LANDED** — `dominantSupply.slow.test.ts`: 52-week elite
+harness asserting (a) power-curve climb (median TOT late ≥ 95, > early+15 —
+measured 110 vs pre-fix pin ~71), (b) diversity floors (uniqueOpponents ≥ 8,
+repeatRate ≤ 15%, cross-stable offers ≥ 100 — measured 13–14/0%/460+),
+(c) hard zero intra-stable offers. Thresholds are regression floors with
+wide margins, documented in-spec.
+
+---
+
 ## Phase 3 — Plan-pipeline adaptation (adjudication-gated)
 
 ### 3.0 — Adjudication BEFORE test authoring

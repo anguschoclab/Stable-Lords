@@ -69,6 +69,7 @@ export function runNarrativePass(
     graveyard: state.graveyard,
     allFights: state.arenaHistory,
     rng: rng,
+    meta: state.cachedMetaDrift,
   });
   const gazettes = [...(state.gazettes || []), { ...story, week: state.absoluteWeek }];
 

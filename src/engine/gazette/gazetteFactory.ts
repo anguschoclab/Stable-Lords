@@ -21,6 +21,8 @@ import {
   type GazetteDetections,
 } from './gazetteDetections';
 import { generateGazetteHeadline, generateGazetteBody } from './gazetteNarrative';
+import type { StyleMeta } from '@/engine/analytics/metaDrift';
+import { STYLE_DISPLAY_NAMES, FightingStyle } from '@/types/shared.types';
 
 interface GenerateWeeklyGazetteArgs {
   fights: FightSummary[];
@@ -29,13 +31,43 @@ interface GenerateWeeklyGazetteArgs {
   graveyard: Warrior[];
   allFights?: FightSummary[];
   rng?: IRNGService;
+  /** Style meta-drift snapshot — surfaces rising/declining styles (item 6c). */
+  meta?: StyleMeta;
+}
+
+/** First drift band the AI adaptation coefficients react to meaningfully. */
+const META_COMMENT_THRESHOLD = 2;
+
+/**
+ * Crowd-talk meta commentary — names what the arena is learning. Purely
+ * deterministic in the meta input (fixed enum order, no rng draws) so the
+ * bout/narration streams are untouched.
+ */
+function metaTrendLine(meta: StyleMeta): string {
+  const rising: string[] = [];
+  const declining: string[] = [];
+  for (const style of Object.values(FightingStyle)) {
+    const drift = meta[style] ?? 0;
+    const name = STYLE_DISPLAY_NAMES[style] ?? style;
+    if (drift >= META_COMMENT_THRESHOLD) rising.push(name);
+    else if (drift <= -META_COMMENT_THRESHOLD) declining.push(name);
+  }
+  if (rising.length === 0 && declining.length === 0) return '';
+  const parts: string[] = [];
+  if (rising.length > 0) {
+    parts.push(`${rising.join(' and ')} ${rising.length > 1 ? 'are' : 'is'} on the rise`);
+  }
+  if (declining.length > 0) {
+    parts.push(`${declining.join(' and ')} ${declining.length > 1 ? 'have' : 'has'} fallen out of favor`);
+  }
+  return ` The talk of the arena: ${parts.join(', while ')}.`;
 }
 
 /**
  * Generates a weekly gazette from fight data.
  */
 export function generateWeeklyGazette(args: GenerateWeeklyGazetteArgs): GazetteStory {
-  const { fights, mood, week, graveyard, allFights } = args;
+  const { fights, mood, week, graveyard, allFights, meta } = args;
   const { rng } = args;
   const rngService = resolveRng(rng, week * 7919 + 55);
   const storyId = rngService.uuid();
@@ -81,10 +113,12 @@ export function generateWeeklyGazette(args: GenerateWeeklyGazetteArgs): GazetteS
     tone: tone,
   });
 
+  const bodyWithMeta = meta ? body + metaTrendLine(meta) : body;
+
   return {
     id: storyId as import('@/types/shared.types').NewsId,
     headline,
-    body,
+    body: bodyWithMeta,
     mood: resolvedMood,
     tags: detections.tags,
     week,

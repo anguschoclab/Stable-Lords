@@ -27,6 +27,8 @@ const Slider = React.forwardRef<
     </SliderPrimitive.Track>
     <SliderPrimitive.Thumb
       id={id ? `${id}-thumb` : undefined}
+      aria-label={(props as Record<string, unknown>)['aria-label'] as string | undefined}
+      aria-labelledby={(props as Record<string, unknown>)['aria-labelledby'] as string | undefined}
       className="block h-5 w-5 rounded-none border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 motion-reduce:transition-none"
     />
   </SliderPrimitive.Root>

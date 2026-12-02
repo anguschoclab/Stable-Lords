@@ -3,6 +3,7 @@ import type { FightPlan, Warrior } from '@/types/game';
 import type { FightingStyle } from '@/types/game';
 import TacticBank from './planBuilder/TacticBank';
 import CommonControls from './planBuilder/CommonControls';
+import AgencyControls from './planBuilder/AgencyControls';
 import SpatialControls from './planBuilder/SpatialControls';
 import PhaseOverrides from './planBuilder/PhaseOverrides';
 import StylePassives from './planBuilder/StylePassives';
@@ -52,6 +53,7 @@ export default function PlanBuilder({ plan, onPlanChange, warrior, rivalStyle }:
 
           <div className="lg:col-span-3 space-y-8">
             <CommonControls plan={plan} onPlanChange={onPlanChange} />
+            <AgencyControls plan={plan} onPlanChange={onPlanChange} />
             <SpatialControls plan={plan} warrior={warrior} onPlanChange={onPlanChange} />
             <PhaseOverrides plan={plan} onPlanChange={onPlanChange} />
             <StylePassives plan={plan} warrior={warrior} />

@@ -100,7 +100,15 @@ export function generateRivalStables(
   seed: number,
   week: number = 0,
   seedNames?: ReadonlySet<string>,
-  opts?: { difficulty?: WorldDifficulty }
+  opts?: {
+    difficulty?: WorldDifficulty;
+    /**
+     * Per-stable effective mint ages overriding the shared `week` catch-up —
+     * the initial world seeds a living power gradient (rookies-to-veterans)
+     * instead of a uniform blob. Length must match count when present.
+     */
+    mintAges?: number[];
+  }
 ): RivalStableData[] {
   const rng = new SeededRNG(seed);
   // Pre-seeded with the world's used names when a mid-game caller passes them —
@@ -121,12 +129,13 @@ export function generateRivalStables(
     });
   }
 
-  for (const item of picked) {
+  for (let i = 0; i < picked.length; i++) {
+    const item = picked[i]!;
     rivals.push(
       buildRivalStable({
         tmpl: item.tmpl,
         iteration: item.iteration,
-        week,
+        week: opts?.mintAges?.[i] ?? week,
         rng,
         usedWarriorNames,
         difficulty: opts?.difficulty,

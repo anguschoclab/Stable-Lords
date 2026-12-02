@@ -25,8 +25,17 @@ export function populateInitialWorld(state: GameState, seed: number, rng?: IRNGS
   // 1. Generate Rivals — the living-world floor (every arena needs a schedule).
   // Worldgen difficulty skews the minted stablemaster field once — mid-game
   // refills keep the standard distribution.
+  // Living-world opening gradient (adjudicated 2026-12-01): effective mint
+  // ages spread uniformly across the 0-40 catch-up range, so the world opens
+  // with rookies AND veterans instead of a uniform rookie blob. Dedicated
+  // rng stream (seed+4) — no existing stream's consumption order changes.
+  const ageRng = new SeededRNG(seed + 4);
+  const mintAges = Array.from({ length: WORLD_RIVAL_FLOOR }, () =>
+    Math.floor(ageRng.next() * 41)
+  );
   const rivals = generateRivalStables(WORLD_RIVAL_FLOOR, seed + 1, 0, undefined, {
     difficulty: state.worldOptions?.difficulty,
+    mintAges,
   });
   rivals.forEach((r) => r.roster.forEach((w) => usedNames.add(w.name)));
 

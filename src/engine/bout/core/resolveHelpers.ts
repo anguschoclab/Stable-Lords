@@ -72,7 +72,7 @@ interface BuildPurseImpactsArgs {
  * Player-side purse/show-fee impacts.
  *
  * Player payouts go via treasuryDelta. Rival payouts are handled in
- * stableManager.weeklyIncome (which iterates arenaHistory and adds
+ * the AI-stable economy pass (processAIStable → applyWeeklyEconomy, which iterates arenaHistory and adds
  * FIGHT_PURSE / WIN_BONUS per bout) — paying them twice causes treasuries
  * to balloon into the millions, so impacts only emit when a combatant fights
  * for the player. The player can sit on EITHER side: rival-proposed bouts,

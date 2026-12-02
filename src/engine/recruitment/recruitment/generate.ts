@@ -25,7 +25,9 @@ import { genderFromAvatarSeed } from '@/utils/avatarGender';
 
 /**
  * Randomly rolls a recruitment tier based on predefined probabilities.
- * 5% chance for Prodigy, 15% for Exceptional, 30% for Promising, 50% for Common.
+ * Sequential rolls (see rollPotentialTier): 5% Prodigy, then 20%/50%
+ * conditional — marginal odds are 5% Prodigy, 19% Exceptional,
+ * 38% Promising, 38% Common.
  *
  * @param rng - RNG service for random generation
  * @returns The rolled RecruitTier

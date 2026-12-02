@@ -55,7 +55,7 @@ export function handleReporting(args: HandleReportingArgs) {
     warriorIdD: wD.id,
     arenaId,
     weather,
-    // Stable identity fields — needed by stableManager.weeklyIncome (which keys
+    // Stable identity fields — needed by the AI-stable economy pass (which keys
     // by stableIdA/B) and by ownerNarrative/schedulingAssistant rivalry lookups.
     // Prior code omitted these on regular bouts (only tournament summaries via
     // createFightSummary set them), so rival income from arenaHistory was always

@@ -27,7 +27,16 @@ import { getStyleWeatherModifier } from '@/constants/arena';
 import { FightingStyle } from '@/types/shared.types';
 import { styleRiposteBonus } from '../styleRiposteBonus';
 import { addCapped } from '@/utils/math';
+import { PR_CHAIN_CAP, PR_CHAIN_STEP } from '@/constants/combat';
 import type { OffenseDefenseCtx } from './types';
+
+/**
+ * riposteStreak saturates the PR chain-damage effect at
+ * ceil(PR_CHAIN_CAP / PR_CHAIN_STEP); counting past that is pure state
+ * bloat. Bounding at saturation is behavior-identical for the current
+ * constants and stays correct if they move.
+ */
+const RIPOSTE_STREAK_MAX = Math.ceil(PR_CHAIN_CAP / PR_CHAIN_STEP);
 
 /**
  * Stamp pending arena-event riposte-mod sources onto the riposte DEFENSE
@@ -103,7 +112,7 @@ export function resolveWhiffRiposte(s: OffenseDefenseCtx): void {
     curAntiSynDef: curAntiSynDef,
   });
   if (def.style === FightingStyle.ParryRiposte) {
-    def.riposteStreak = ripCheck ? (def.riposteStreak ?? 0) + 1 : 0;
+    def.riposteStreak = ripCheck ? addCapped(def.riposteStreak ?? 0, 1, RIPOSTE_STREAK_MAX) : 0;
   }
   if (ripCheck) {
     executeRiposte({
@@ -224,7 +233,7 @@ function handleSuccessfulDefense(s: OffenseDefenseCtx): void {
     ? (ctx.trainerModsD.riposteDamageMult ?? 1.0)
     : (ctx.trainerModsA.riposteDamageMult ?? 1.0);
   if (def.style === FightingStyle.ParryRiposte) {
-    def.riposteStreak = ripPostParry ? (def.riposteStreak ?? 0) + 1 : 0;
+    def.riposteStreak = ripPostParry ? addCapped(def.riposteStreak ?? 0, 1, RIPOSTE_STREAK_MAX) : 0;
   }
   if (ripPostParry) {
     executeRiposte({

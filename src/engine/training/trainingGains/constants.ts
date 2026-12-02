@@ -2,7 +2,6 @@ import { type BaseSkills } from '@/types/shared.types';
 import { type TrainerFocus } from '@/types/shared.types';
 
 export const TOTAL_CAP = 120;
-export const BASE_GAIN_CHANCE = 0.55;
 /** Canon: stat-train base odds ≈ 5% × WL (WL 15 → 75%). */
 export const WL_GAIN_BASE_FACTOR = 0.05;
 /** Canon: repeat raise of the same stat in a season is halved. */

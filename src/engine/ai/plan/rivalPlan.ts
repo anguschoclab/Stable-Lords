@@ -80,6 +80,7 @@ export function rivalFightPlan(
     personality: rival.owner.personality || 'Pragmatic',
     philosophy: rival.philosophy || 'Opportunist',
     opponentStyle: opponentStyle,
+    opponentId: opponentId,
     intent: rival.strategy?.intent,
     grudgeIntensity: grudgeIntensity,
     dossier:

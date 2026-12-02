@@ -18,6 +18,11 @@ import { hashStr } from '@/utils/random';
 import { getFightsForWeek } from '@/engine/core/historyUtils';
 import { findWarriorById } from '@/engine/core/warriorLookup';
 import { clamp } from '@/utils/math';
+import { getEncumbranceTier, getEncumbranceRatio } from '@/data/equipment/encumbrance';
+import { computeEncumbranceCapacity } from '@/data/terrabloodCharts';
+import { ATTRIBUTE_KEYS } from '@/types/shared/attributes';
+import type { Attributes } from '@/types/shared/attributes';
+import type { Warrior } from '@/types/warrior.types';
 
 /** Max dossiers retained per stable — keeps memory bounded over long sims. */
 export const DOSSIER_CAP = 12;
@@ -119,12 +124,57 @@ function pruneDossiers(dossiers: Record<string, OpponentDossier>): Record<string
   return Object.fromEntries(entries.slice(0, DOSSIER_CAP));
 }
 
+/** Memory bound per dossier — oldest observations evicted first (3b). */
+export const WARRIOR_INTEL_CAP = 8;
+
+/**
+ * The visible read a watching stable takes on an individual warrior: style,
+ * the two dominant attributes in value order (the physical impression —
+ * hulking strength, obvious quickness), and how heavily they're armored.
+ * Deterministic tie-break by attribute declaration order.
+ */
+export function deriveWarriorIntel(w: Warrior, week: number) {
+  const attrs = w.attributes ?? ({} as Attributes);
+  const topAttrs = [...ATTRIBUTE_KEYS]
+    .sort((a, b) => {
+      const d = (attrs[b] ?? 0) - (attrs[a] ?? 0);
+      return d !== 0 ? d : ATTRIBUTE_KEYS.indexOf(a) - ATTRIBUTE_KEYS.indexOf(b);
+    })
+    .slice(0, 2);
+  let encumbranceTier: ReturnType<typeof getEncumbranceTier> = 'NONE';
+  if (w.equipment) {
+    const cap = computeEncumbranceCapacity(attrs.ST ?? 10, attrs.CN ?? 10);
+    encumbranceTier = getEncumbranceTier(getEncumbranceRatio(w.equipment, cap));
+  }
+  return { style: w.style, topAttrs, encumbranceTier, lastSeenWeek: week };
+}
+
+/** Write one warrior-intel entry into a dossier, evicting stalest past cap. */
+function writeWarriorIntel(
+  d: OpponentDossier,
+  warriorId: string,
+  intel: ReturnType<typeof deriveWarriorIntel>
+): void {
+  const map = (d.warriorIntel ??= {});
+  map[warriorId] = intel;
+  const keys = Object.keys(map);
+  if (keys.length <= WARRIOR_INTEL_CAP) return;
+  // Evict the stalest observation; ties break on key for determinism.
+  const sorted = keys.sort((a, b) => {
+    const wa = map[a]!.lastSeenWeek;
+    const wb = map[b]!.lastSeenWeek;
+    return wa !== wb ? wa - wb : a < b ? -1 : 1;
+  });
+  delete map[sorted[0]!];
+}
+
 interface FoldFightArgs {
   dossiers: Record<string, OpponentDossier>;
   fight: FightSummary;
   rival: RivalStableData;
   selfIds: Set<string>;
   stableOf: (wid: FightSummary['warriorIdA']) => string | undefined;
+  warriorOf?: (wid: FightSummary['warriorIdA']) => Warrior | undefined;
   observeTells: (wid: FightSummary['warriorIdA'], stableId: string | undefined) => void;
   week: number;
 }
@@ -150,6 +200,21 @@ function foldFight(args: FoldFightArgs): void {
   }
   observeTells(fight.warriorIdA, stableA);
   observeTells(fight.warriorIdD, stableD);
+
+  // Per-warrior intel (3b): the watching stable takes the visible read on
+  // each participant — filed under the warrior's own stable's dossier.
+  if (args.warriorOf) {
+    for (const [wid, sid] of [
+      [fight.warriorIdA, stableA],
+      [fight.warriorIdD, stableD],
+    ] as const) {
+      if (!sid || sid === rival.id) continue;
+      const w = args.warriorOf(wid);
+      if (!w) continue;
+      const d = dossiers[sid] ?? (dossiers[sid] = blankDossier(week));
+      writeWarriorIntel(d, wid as string, deriveWarriorIntel(w, week));
+    }
+  }
 
   // recordVs only moves when THIS stable fought.
   const selfSide = selfIds.has(fight.warriorIdA) ? 'A' : selfIds.has(fight.warriorIdD) ? 'D' : null;
@@ -244,6 +309,7 @@ export function updateDossiers(
       rival: rival,
       selfIds: selfIds,
       stableOf: stableOf,
+      warriorOf: (wid) => findWarriorById(state, wid) ?? undefined,
       observeTells: observeTells,
       week: week,
     });

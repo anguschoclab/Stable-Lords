@@ -70,6 +70,8 @@ interface AiPlanForWarriorArgs {
   personality: OwnerPersonality;
   philosophy: string;
   opponentStyle?: FightingStyle;
+  /** Opponent warrior id — keys per-warrior dossier intel lookups (3c). */
+  opponentId?: string;
   intent?: AIIntent;
   grudgeIntensity?: number;
   dossier?: OpponentDossier;
@@ -198,6 +200,7 @@ export function aiPlanForWarrior(args: AiPlanForWarriorArgs): FightPlan {
     intent: intent,
     dossier: dossier,
     opponentStyle: args.opponentStyle,
+    opponentId: args.opponentId,
     mods: mods,
     competence: args.competence,
   });

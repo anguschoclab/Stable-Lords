@@ -212,6 +212,20 @@ export interface OpponentDossier {
     samples: number;
     lastSeenWeek: number;
   };
+  /** Per-warrior intel (3b, adjudicated 2026-12-01): the visible read on
+   *  individual enemy warriors witnessed in bouts — style, dominant
+   *  attributes in value order, encumbrance tier. Memory-bounded per
+   *  dossier (WARRIOR_INTEL_CAP); consumed by the plan layer's
+   *  attribute/encumbrance counters (3c). */
+  warriorIntel?: Record<
+    string,
+    {
+      style: import('../shared.types').FightingStyle;
+      topAttrs: (keyof import('../shared/attributes').Attributes)[];
+      encumbranceTier: import('@/data/equipment/encumbrance').EncumbranceTier;
+      lastSeenWeek: number;
+    }
+  >;
 }
 
 /**

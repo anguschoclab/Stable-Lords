@@ -76,6 +76,8 @@ interface ApplyStrategicLayerArgs {
   dossier: OpponentDossier | undefined;
   /** Known opponent style this bout — powers the counter-tactic lever. */
   opponentStyle?: FightingStyle;
+  /** Opponent warrior id — keys per-warrior dossier intel lookups (3c). */
+  opponentId?: string;
   mods: PlanModifiers;
   competence?: OwnerCompetence;
 }
@@ -244,6 +246,21 @@ export function applyStrategicLayer(args: ApplyStrategicLayerArgs): void {
   // a scouted fragile defense invites the kill shot.
   if (mods.intelHotOpener) plan.protect = 'Head';
   if (mods.intelFragile) plan.target = 'Head';
+
+  // Per-warrior intel counters (3c, adjudicated 2026-12-01): the visible
+  // read on THIS opponent drives adaptation. Heavy armor bleeds endurance
+  // at 1.6-2x — the counter is outlast posture; visible ST dominance
+  // commands defensive respect. Keys on the correct warrior only — intel
+  // about anyone else never applies (pinned in warriorIntelCounters.test).
+  const intel = args.opponentId ? dossier?.warriorIntel?.[args.opponentId] : undefined;
+  if (intel) {
+    if (intel.encumbranceTier === 'HEAVY' || intel.encumbranceTier === 'OVER') {
+      plan.AL = clamp(plan.AL + 1, 1, 10);
+    }
+    if (intel.topAttrs[0] === 'ST') {
+      plan.AL = clamp(plan.AL + 1, 1, 10);
+    }
+  }
   plan.aggressionBias = getAIAggressionBias(personality, intent);
   plan.openingMove = getAIOpeningMove(personality);
   const rangePref = getAIRangePreference(w.style);

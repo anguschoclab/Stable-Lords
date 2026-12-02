@@ -199,6 +199,18 @@ const OpponentDossierSchema = z.object({
       lastSeenWeek: z.number(),
     })
     .optional(),
+  // Per-warrior intel (3b) — the visible read on witnessed enemy warriors.
+  warriorIntel: z
+    .record(
+      z.string(),
+      z.object({
+        style: FightingStyleSchema,
+        topAttrs: z.array(z.enum(['ST', 'CN', 'SZ', 'WT', 'WL', 'SP', 'DF'])),
+        encumbranceTier: z.enum(['NONE', 'LIGHT', 'MEDIUM', 'HEAVY', 'OVER']),
+        lastSeenWeek: z.number(),
+      })
+    )
+    .optional(),
 });
 
 /**

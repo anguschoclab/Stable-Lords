@@ -10,9 +10,16 @@
  *  - undiscovered → no steering at all: strict information parity — the AI
  *    reads only what discovery has revealed, never the hidden fields
  *
- * The hook slots after the strategic layer / before challenge-plan emission
- * in `aiPlanForWarrior`, the shared path every stable (and any future
- * player-authored equivalent) flows through.
+ * Ordering contract — REVISED 2026-12-01 (adjudicated, plan-45cf62bdf4039e7d
+ * item 3a): the hook now slots BEFORE the strategic layer. The V26 ordering
+ * (favorites after counters) made counter-intel pointless exactly where it
+ * matters most: vs veterans, whose favorites are discovered, the absolute
+ * overwrite erased every counter the strategic layer authored — and worse,
+ * counter-condition overrides anchored to pre-favorite validation-era
+ * OE/AL, yanking fighters off their rhythm identity when triggered.
+ * Favorites are now the baseline the strategic layer counters adjust:
+ * rhythm identity first, adaptation on top. Strict information parity
+ * (only `discovered.*` fields read) is unchanged.
  *
  * Live since Phase 4 — guards `applyDiscoveredFavorites` + lab probing.
  */
@@ -81,6 +88,32 @@ describe('discovered rhythm steers the plan', () => {
       Math.abs(pBlind.OE - 9) > Math.abs(pDiscovered.OE - 9) ||
         Math.abs(pBlind.AL - 9) > Math.abs(pDiscovered.AL - 9)
     ).toBe(true);
+  });
+});
+
+describe('favorites-first ordering — counters adjust the rhythm identity (3a)', () => {
+  it('dossier counter-condition overrides anchor to the favorite OE/AL band', () => {
+    // Discovered rhythm 9/9 + a dossier recording a kill vs the stable → the
+    // 'shell up vs the killer' counter-condition authors an override READING
+    // the plan's rhythm. Favorites-first: the anchor is the favorite band
+    // (OE 9-1=8, AL 9+2 clamped 10). Pre-reorder the anchor was the
+    // validation-era rhythm — anything but the favorite values.
+    const w = makeComputedWarrior({}, FightingStyle.StrikingAttack, {
+      favorites: favFor({ discovered: { rhythm: true } as never }),
+    });
+    const plan = aiPlanForWarrior({
+      w,
+      personality: 'Pragmatic',
+      philosophy: 'Balanced',
+      now: 10,
+      dossier: { recordVs: { w: 0, l: 1, k: 1 } } as never,
+    });
+    const shell = (plan.conditions ?? []).find((c) =>
+      c.label?.includes('shell up vs the killer')
+    );
+    expect(shell, 'dossier counter-condition present').toBeDefined();
+    expect(shell!.override!.OE).toBe(8); // favorite 9 − 1
+    expect(shell!.override!.AL).toBe(10); // favorite 9 + 2 clamped
   });
 });
 

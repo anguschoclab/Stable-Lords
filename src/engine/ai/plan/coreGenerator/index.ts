@@ -183,6 +183,14 @@ export function aiPlanForWarrior(args: AiPlanForWarriorArgs): FightPlan {
 
   applyPlanValidation(plan, w);
 
+  // Favorites-first ordering (adjudicated 2026-12-01, item 3a): the warrior's
+  // discovered rhythm/tactic identity is the BASELINE the strategic layer's
+  // counters adjust. The V26 ordering (favorites last) erased counter-intel
+  // exactly where it mattered — veterans with discovered favorites — and
+  // anchored counter-condition overrides to pre-favorite validation-era
+  // OE/AL, yanking fighters off their rhythm identity when triggered.
+  applyDiscoveredFavorites(plan, w);
+
   applyStrategicLayer({
     plan: plan,
     w: w,
@@ -193,8 +201,6 @@ export function aiPlanForWarrior(args: AiPlanForWarriorArgs): FightPlan {
     mods: mods,
     competence: args.competence,
   });
-
-  applyDiscoveredFavorites(plan, w);
 
   applyMetaResponse(plan, w, args.meta, args.metaAdaptation);
 

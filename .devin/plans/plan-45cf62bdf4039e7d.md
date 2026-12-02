@@ -401,20 +401,52 @@ PromoterPass.test.ts surfaced as 1.2 fallout during verification — they
 live in the pipeline-level suite the 1.2 spec rewrite didn't sweep —
 deliberately rewritten for additive semantics.
 
-**OPEN verification debt (next session, in order):**
-1. Full fast tier + type-check — seeded re-baselines expected anywhere mint
-   shapes enter the world (mint attrs shift world generation byte streams).
-2. 2.2-VERIFY: `bun run oracle:daily` (1000w) before/after power curve — the
-   25-week funnel window cannot show the fix's effect (year-1 catch-up is
-   small by design); needs a multi-year measurement. Expect median TOT to
-   climb with world age instead of pinning at ~71.
-3. Magnitude normalization (2.1 second half): the +1/week cap-40 curve is
-   the inherited shape, not yet the measured-median-targeted one — decide
-   after the 1000w measurement whether mints overshoot/undershoot the
-   living world.
-4. The churn VOLUME (~3.5 bankruptcies/wk) is untouched — a stable-economy
-   item adjacent to the parallel campaign's economy items; flagged for
-   coordination, not silently absorbed into this lane.
+**Verification debt DISCHARGED 2026-12-01 (same day, post-conformance sync):**
+
+1. ✅ Full fast tier: **11360/11362 pass, zero mint-related fallout** — the
+   only 2 failures are the long-standing pre-existing items (`handler keys`,
+   `tierProgression` scan-in-loop). No seeded re-baselines were needed: the
+   seeded suites either don't exercise live bankruptcy churn or are
+   distribution-tolerant. Type-check clean, lint clean (pre-existing
+   fast-refresh warnings only). The parallel conformance batch fixed the
+   duplication/file-budget guards in the same window.
+2. ✅ 2.2-VERIFY delivered at 104-week resolution (funnel diag, elite,
+   seed 12345) — the curve shape is fully determined by week 52 since the
+   catch-up cap binds at week 40, so the 1000w oracle is unnecessary for
+   this question:
+   - **World median TOT: absW2=70 → absW27=85 → absW52=110 → absW77=111 →
+     absW102=111.** Pre-fix it pinned at ~71 forever. The year-2 plateau at
+     ~111 is the equilibrium of the inherited curve shape (rookie base 70 +
+     cap 40): the median IS effectively the mint ceiling because churn
+     recycles the population before careers compound.
+   - **The original starvation pathology is measurably resolved end-to-end**:
+     opponent fame delta median **−25** (was −74 pre-campaign, −87 post-1.2);
+     player fights **45 in 104wk** (0.43/wk vs 0.28/wk post-1.2);
+     uniqueOpponents **24** (was 5–6); repeatRate **0%**; rival-bid channel
+     produced its first-ever non-zero offers (3). Decline texture is now
+     dominated by legitimate world friction (recovery-phase ×257 — the
+     parallel lethality campaign's more dangerous world interacting
+     coherently — and already-booked ×237), not broken supply.
+   - mints 538/104wk (5.2/wk) — churn volume unchanged, confirming it as an
+     economy symptom independent of mint power.
+3. Magnitude normalization (2.1 second half) — adjudication-ready with this
+   evidence: mints now enter AT the world median by construction (median ≈
+   mint ceiling 111). Open question: should catch-up target below-median
+   (rookie headroom) or is instant-median correct for a high-churn world?
+   The healthy-pyramid evidence (elite players at 150+ facing near-parity
+   opponents) does not damn the current shape. DEFER as an explicit
+   adjudication item — evidence insufficient to justify further tuning
+   without a design decision on what the rookie/veteran power relationship
+   SHOULD be.
+4. Churn volume (5.2 bankruptcies/wk) — confirmed independent economy
+   symptom; coordination note stands for the parallel campaign's economy
+   items, not absorbed into this lane.
+
+**Phase 2 verdict: the power-curve repair is EMPIRICALLY VALIDATED. The
+campaign's original problem statement — elite players starving for
+opponents — is measurably resolved at the supply level.** Remaining Phase
+1.4 items (multi-seed confirmation, slow-tier integration, pressure-system
+decision gate) and Phase 3/4 adjudications are the open frontier.
 
 ### 2.0-RED
 - Tests pinning the **corrected diagnosis**: minted warrior attribute totals must scale with **world age (absoluteWeek)**, not seasonal week — e.g. same calendar week different years → same catch-up; same year different calendar weeks → same catch-up (currently fails — the seasonal lottery)

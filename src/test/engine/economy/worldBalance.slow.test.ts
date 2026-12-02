@@ -95,10 +95,11 @@ describe('world balance — 52 weeks at 90+ stables', () => {
     expect(filled.length / Math.max(1, solvent.length)).toBeGreaterThanOrEqual(0.95);
 
     // 4. Kill rate inside the design band (deaths per bout). Plan item 2
-    // ratchet: the floor is the 8% design floor, not the historical 4% —
-    // the world's sub-floor lethality is what permits defensive-career
-    // accumulation (the duopoly root cause). Red until BASE/INFIRMARY
-    // tuning lands; do not relax back down.
+    // ratchet — LIVE GUARD: the floor is the 8% design floor, not the
+    // historical 4%. Sub-floor lethality permits defensive-career
+    // accumulation (the duopoly root cause); the tuning that closed the
+    // gap (BASE 0.024 / DEATH_ROLL 0.32 / INFIRMARY 0.14 / CAP 0.18) is
+    // load-bearing — do not relax back down.
     const deaths = pulses[pulses.length - 1]!.cumulativeDeaths ?? 0;
     const bouts = pulses[pulses.length - 1]!.cumulativeBouts ?? 0;
     expect(bouts).toBeGreaterThan(0);

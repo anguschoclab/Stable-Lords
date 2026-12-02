@@ -1,7 +1,6 @@
 import { useId } from 'react';
 import type { FightPlan } from '@/types/game';
-import { PlanValueSlider } from './sections';
-import { cn } from '@/lib/utils';
+import { PlanValueSlider, OptionChip } from './sections';
 
 interface PhaseShiftEditorProps {
   plan: FightPlan;
@@ -16,25 +15,6 @@ const WHEN_OPTIONS: { value: Shift['when']; label: string }[] = [
   { value: 'HP_BEHIND', label: 'HP Behind' },
   { value: 'HP_AHEAD', label: 'HP Ahead' },
 ];
-
-function Chip(props: { label: string; active: boolean; onClick: () => void; name?: string }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={props.active}
-      aria-label={props.name ?? props.label}
-      onClick={props.onClick}
-      className={cn(
-        'px-2 py-1 text-[10px] font-black uppercase tracking-widest border transition-colors',
-        props.active
-          ? 'border-arena-gold text-arena-gold bg-arena-gold/10'
-          : 'border-white/10 text-muted-foreground hover:border-white/30'
-      )}
-    >
-      {props.label}
-    </button>
-  );
-}
 
 /**
  * Phase shifts — the reactive-adaptation parity field (item 5): at the
@@ -68,7 +48,7 @@ export default function PhaseShiftEditor({ plan, onPlanChange }: PhaseShiftEdito
         <button
           type="button"
           onClick={addShift}
-          className="px-2 py-1 text-[10px] font-black uppercase tracking-widest border border-white/10 text-muted-foreground hover:border-arena-gold hover:text-arena-gold transition-colors"
+          className="px-2 py-1 text-[10px] font-black uppercase tracking-widest border border-white/10 text-muted-foreground hover:border-arena-gold hover:text-arena-gold transition-colors motion-reduce:transition-none"
         >
           Add Shift
         </button>
@@ -81,12 +61,12 @@ export default function PhaseShiftEditor({ plan, onPlanChange }: PhaseShiftEdito
               <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mr-1">
                 At
               </span>
-              <Chip
+              <OptionChip
                 label="mid"
                 active={shift.at === 'mid'}
                 onClick={() => updateShift(idx, { at: 'mid' })}
               />
-              <Chip
+              <OptionChip
                 label="late"
                 active={shift.at === 'late'}
                 onClick={() => updateShift(idx, { at: 'late' })}
@@ -96,7 +76,7 @@ export default function PhaseShiftEditor({ plan, onPlanChange }: PhaseShiftEdito
               type="button"
               aria-label={`Remove shift ${idx + 1}`}
               onClick={() => removeShift(idx)}
-              className="px-2 py-1 text-[10px] font-black uppercase tracking-widest border border-white/10 text-muted-foreground hover:border-destructive hover:text-destructive transition-colors"
+              className="px-2 py-1 text-[10px] font-black uppercase tracking-widest border border-white/10 text-muted-foreground hover:border-destructive hover:text-destructive transition-colors motion-reduce:transition-none"
             >
               Remove shift
             </button>
@@ -106,7 +86,7 @@ export default function PhaseShiftEditor({ plan, onPlanChange }: PhaseShiftEdito
               When
             </span>
             {WHEN_OPTIONS.map((w) => (
-              <Chip
+              <OptionChip
                 key={w.value}
                 label={w.label}
                 active={shift.when === w.value}

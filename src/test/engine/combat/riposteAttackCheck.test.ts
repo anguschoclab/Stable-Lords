@@ -16,23 +16,9 @@ import { describe, it, expect } from 'vitest';
 import { executeRiposte } from '@/engine/combat/resolution/exchangeHelpers';
 import { resolveEffectiveTactics } from '@/engine/combat/resolution/tactics';
 import { getStylePassive } from '@/engine/stylePassives';
-import { makeDodgerD, makeStrikerA } from './_helpers';
+import { makeDodgerD, makeStrikerA, makePassiveCtx } from './_helpers';
 import { SeededRNG } from '@/utils/random';
-import { FightingStyle } from '@/types/shared.types';
 import type { CombatEvent } from '@/types/combat.types';
-
-const passiveCtx = (opponentStyle: FightingStyle) => ({
-  phase: 'OPENING' as const,
-  exchange: 0,
-  hitsLanded: 0,
-  hitsTaken: 0,
-  ripostes: 0,
-  consecutiveHits: 0,
-  hpRatio: 1,
-  endRatio: 1,
-  opponentStyle,
-  totalFights: 0,
-});
 
 /** Run 200 seeded riposte executions; return the fraction that land a HIT. */
 function hitRate(rip: number): number {
@@ -49,7 +35,7 @@ function hitRate(rip: number): number {
       attacker: fA,
       defender: fD,
       defTactics: resolveEffectiveTactics(fD.activePlan, 'opening'),
-      defPassive: getStylePassive(fD.style, passiveCtx(fA.style)),
+      defPassive: getStylePassive(fD.style, makePassiveCtx(fA.style)),
       attLabel: 'A',
       defLabel: 'D',
       weather: 'Clear',
@@ -90,7 +76,7 @@ describe('riposte attack check', () => {
         attacker: fA,
         defender: fD,
         defTactics: resolveEffectiveTactics(fD.activePlan, 'opening'),
-        defPassive: getStylePassive(fD.style, passiveCtx(fA.style)),
+        defPassive: getStylePassive(fD.style, makePassiveCtx(fA.style)),
         attLabel: 'A',
         defLabel: 'D',
         weather: 'Clear',

@@ -304,3 +304,24 @@ export function TacticBadgeStrip({ plan }: { plan: FightPlan }) {
     </div>
   );
 }
+
+/** Small aria-pressed option chip shared by the planBuilder agency/fallback/
+ * shift editors — single implementation so the editors don't fork it. */
+export function OptionChip(props: { label: string; active: boolean; onClick: () => void; name?: string }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={props.active}
+      aria-label={props.name ?? props.label}
+      onClick={props.onClick}
+      className={cn(
+        'px-2 py-1 text-[10px] font-black uppercase tracking-widest border transition-colors motion-reduce:transition-none',
+        props.active
+          ? 'border-arena-gold text-arena-gold bg-arena-gold/10'
+          : 'border-white/10 text-muted-foreground hover:border-white/30'
+      )}
+    >
+      {props.label}
+    </button>
+  );
+}

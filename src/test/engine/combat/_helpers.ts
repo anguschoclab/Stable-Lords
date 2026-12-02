@@ -57,3 +57,21 @@ export function makeStrikerA() {
     activePlan: plan,
   });
 }
+
+/** Canonical passive-evaluation context factory — was copy-pasted across
+ * mechanic specs (riposte/bypass/guard-break families); hoisted here so the
+ * specs share one implementation. */
+export function makePassiveCtx(opponentStyle: FightingStyle) {
+  return {
+    phase: 'OPENING' as const,
+    exchange: 0,
+    hitsLanded: 0,
+    hitsTaken: 0,
+    ripostes: 0,
+    consecutiveHits: 0,
+    hpRatio: 1,
+    endRatio: 1,
+    opponentStyle,
+    totalFights: 0,
+  };
+}

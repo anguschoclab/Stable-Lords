@@ -58,3 +58,30 @@ export function computeMetaDrift(history: FightSummary[], window = 20): StyleMet
 
   return meta;
 }
+
+/**
+ * Lagged meta snapshots in a single pass over history (item 6b): lag N is
+ * the meta as of N weeks before `weekNow`. Hoisted here so neither the bout
+ * pipeline stage nor the pool sync path scans arenaHistory inside a loop —
+ * one pass buckets the prefix fights, then each lag computes over its prefix.
+ */
+export function computeLaggedMetas(
+  history: FightSummary[],
+  weekNow: number,
+  lags: readonly number[] = [1, 2]
+): Record<number, StyleMeta> {
+  const sorted = [...lags].sort((a, b) => b - a);
+  const cutoffs = sorted.map((lag) => weekNow - lag);
+  const buckets = cutoffs.map(() => [] as FightSummary[]);
+  for (const f of history) {
+    const fw = (f as { absoluteWeek?: number }).absoluteWeek ?? f.week;
+    for (let i = 0; i < cutoffs.length; i++) {
+      if (fw <= cutoffs[i]!) buckets[i]!.push(f);
+    }
+  }
+  const out: Record<number, StyleMeta> = {};
+  for (let i = 0; i < sorted.length; i++) {
+    out[sorted[i]!] = computeMetaDrift(buckets[i]!);
+  }
+  return out;
+}

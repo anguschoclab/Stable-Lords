@@ -2,34 +2,11 @@ import { useId } from 'react';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import type { FightPlan } from '@/types/game';
-import { PlanValueSlider } from './sections';
-import { cn } from '@/lib/utils';
+import { PlanValueSlider, OptionChip } from './sections';
 
 interface FallbackControlsProps {
   plan: FightPlan;
   onPlanChange: (plan: FightPlan) => void;
-}
-
-function PhaseButton(props: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={props.active}
-      onClick={props.onClick}
-      className={cn(
-        'px-2 py-1 text-[10px] font-black uppercase tracking-widest border transition-colors',
-        props.active
-          ? 'border-arena-gold text-arena-gold bg-arena-gold/10'
-          : 'border-white/10 text-muted-foreground hover:border-white/30'
-      )}
-    >
-      {props.label}
-    </button>
-  );
 }
 
 /**
@@ -125,12 +102,12 @@ export default function FallbackControls({ plan, onPlanChange }: FallbackControl
               <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                 Reveal at
               </span>
-              <PhaseButton
+              <OptionChip
                 label="mid"
                 active={dc.untilPhase === 'mid'}
                 onClick={() => onPlanChange({ ...plan, decoyAxes: { ...dc, untilPhase: 'mid' } })}
               />
-              <PhaseButton
+              <OptionChip
                 label="late"
                 active={dc.untilPhase === 'late'}
                 onClick={() => onPlanChange({ ...plan, decoyAxes: { ...dc, untilPhase: 'late' } })}

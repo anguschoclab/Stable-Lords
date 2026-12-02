@@ -151,6 +151,20 @@ function pricePenalty(cost: number, weights: DraftWeights, urgent: boolean): num
   return (cost * sensitivity) / 100;
 }
 
+/**
+ * Meta-drift draft scoring (item 6a) — scaled by the owner's adaptation:
+ * MetaChasers ride fashion hard, Traditionalists ignore it entirely,
+ * Innovators seek the counter-meta. Previously a uniform *5 for every
+ * owner, which left the adaptation layer dormant on the primary draft path.
+ */
+function metaDriftScore(
+  drift: number,
+  adaptation: RivalStableData['owner']['metaAdaptation'] | undefined
+): number {
+  const coeff = ADAPTATION_META_DRIFT_COEFF[adaptation ?? 'Opportunist'] ?? 5;
+  return drift * coeff;
+}
+
 /** Scores one pool candidate against the personality weights table. */
 function scoreCandidate(
   w: PoolWarrior,
@@ -175,13 +189,7 @@ function scoreCandidate(
 
   // ⚡ TSA: Meta-Fit Scoring
   const drift = meta?.[w.style] || 0;
-  // Reward styles that are trending up — scaled by the owner's meta
-  // adaptation (item 6a): MetaChasers ride fashion hard, Traditionalists
-  // ignore it entirely, Innovators seek the counter-meta. Previously a
-  // uniform *5 for every owner, which left the adaptation layer dormant
-  // on the primary draft path.
-  const driftCoeff = ADAPTATION_META_DRIFT_COEFF[owner?.metaAdaptation ?? 'Opportunist'] ?? 5;
-  score += drift * driftCoeff;
+  score += metaDriftScore(drift, owner?.metaAdaptation);
 
   // ⚡ TSA: Style Diversity Guard
   const styleCount = activeStyleCounts.get(w.style) ?? 0;

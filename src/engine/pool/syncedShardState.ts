@@ -9,7 +9,7 @@ import {
 } from '@/engine/pipeline/services/weekPipeline/caches';
 import { finalizeState } from '@/engine/pipeline/services/weekPipeline/finalize';
 import { flushGazette } from '@/engine/narrative/gazette';
-import { computeMetaDrift } from '@/engine/analytics/metaDrift';
+import { computeMetaDrift, computeLaggedMetas } from '@/engine/analytics/metaDrift';
 import { SeededRNG } from '@/utils/random';
 import {
   narrowRivalShardState,
@@ -148,14 +148,7 @@ export function advanceShardTo(
     const metaDrift = computeMetaDrift(work.arenaHistory || []);
     // Mirrors runBoutPhase exactly — including the lagged-meta cache (item
     // 6b) — so pooled and unpooled execution stay bit-identical.
-    const weekNow = work.absoluteWeek ?? work.week;
-    const laggedMeta: Record<number, ReturnType<typeof computeMetaDrift>> = {};
-    for (const lag of [1, 2]) {
-      const cutoff = weekNow - lag;
-      laggedMeta[lag] = computeMetaDrift(
-        (work.arenaHistory || []).filter((f) => (f.absoluteWeek ?? f.week) <= cutoff)
-      );
-    }
+    const laggedMeta = computeLaggedMetas(work.arenaHistory || [], work.absoluteWeek ?? work.week);
     resolveImpacts(work, [p.boutImpact]);
     work.cachedMetaDrift = metaDrift;
     work.cachedLaggedMeta = laggedMeta;

@@ -17,7 +17,7 @@ import { executeRiposte } from '@/engine/combat/resolution/exchangeHelpers';
 import { resolveEffectiveTactics } from '@/engine/combat/resolution/tactics';
 import { getStylePassive } from '@/engine/stylePassives';
 import { makeFighterState, makeResolutionContext } from '@/test/_fixtures/factories';
-import { makeDodgerD, makeStrikerA } from './_helpers';
+import { makeDodgerD, makeStrikerA, makePassiveCtx } from './_helpers';
 import { SeededRNG } from '@/utils/random';
 import { FightingStyle } from '@/types/shared.types';
 import { RIPOSTE_DAMAGE_MULT, RIPOSTE_ENDURANCE_COST } from '@/constants/combat';
@@ -29,19 +29,6 @@ interface ExchangeOutcome {
 }
 
 /** Minimal passive context — contents irrelevant to the endurance assertion. */
-const passiveCtx = (opponentStyle: FightingStyle) => ({
-  phase: 'OPENING' as const,
-  exchange: 0,
-  hitsLanded: 0,
-  hitsTaken: 0,
-  ripostes: 0,
-  consecutiveHits: 0,
-  hpRatio: 1,
-  endRatio: 1,
-  opponentStyle,
-  totalFights: 0,
-});
-
 /** Run one seeded exchange; report whether D riposted and D's endurance delta. */
 const runExchange = (seed: number): ExchangeOutcome => {
   const rng = new SeededRNG(seed);
@@ -69,7 +56,7 @@ describe('riposte endurance economy', () => {
       attacker: att,
       defender: def,
       defTactics: resolveEffectiveTactics(def.activePlan, 'opening'),
-      defPassive: getStylePassive(def.style, passiveCtx(att.style)),
+      defPassive: getStylePassive(def.style, makePassiveCtx(att.style)),
       attLabel: 'A',
       defLabel: 'D',
       weather: 'Clear',
@@ -87,7 +74,7 @@ describe('riposte endurance economy', () => {
       attacker: att,
       defender: def,
       defTactics: resolveEffectiveTactics(def.activePlan, 'opening'),
-      defPassive: getStylePassive(def.style, passiveCtx(att.style)),
+      defPassive: getStylePassive(def.style, makePassiveCtx(att.style)),
       attLabel: 'A',
       defLabel: 'D',
       weather: 'Crimson Snow', // staminaMult 1.4
@@ -168,7 +155,7 @@ describe('riposte damage scaling', () => {
         attacker: fA,
         defender: fD,
         defTactics: resolveEffectiveTactics(fD.activePlan, 'opening'),
-        defPassive: getStylePassive(fD.style, passiveCtx(fA.style)),
+        defPassive: getStylePassive(fD.style, makePassiveCtx(fA.style)),
         attLabel: 'A',
         defLabel: 'D',
         weather: 'Clear',

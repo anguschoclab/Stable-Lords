@@ -1,7 +1,6 @@
 import { useId } from 'react';
 import type { FightPlan } from '@/types/game';
-import { PlanValueSlider } from './sections';
-import { cn } from '@/lib/utils';
+import { PlanValueSlider, OptionChip } from './sections';
 
 interface AgencyControlsProps {
   plan: FightPlan;
@@ -19,20 +18,7 @@ function OptionRow<T extends string>(props: {
 }) {
   const { options, value, noneLabel, onSelect } = props;
   const btn = (label: string, active: boolean, onClick: () => void) => (
-    <button
-      key={label}
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        'px-2 py-1 text-[10px] font-black uppercase tracking-widest border transition-colors',
-        active
-          ? 'border-arena-gold text-arena-gold bg-arena-gold/10'
-          : 'border-white/10 text-muted-foreground hover:border-white/30'
-      )}
-    >
-      {label}
-    </button>
+    <OptionChip key={label} label={label} active={active} onClick={onClick} />
   );
   return (
     <div className="flex flex-wrap gap-1">

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T09:57:44.391Z",
+  "generatedAt": "2026-12-02T11:10:48.002Z",
   "isolated": [
     "src/test/_setup/bunViCompat.test.ts",
     "src/test/_setup/setup.regression.test.ts",
@@ -100,8 +100,11 @@
     "src/test/components/modals/Modals.test.tsx",
     "src/test/components/orphanage/PlanStep.test.tsx",
     "src/test/components/orphanage/WarriorCard.test.tsx",
+    "src/test/components/planBuilder/AgencyControls.test.tsx",
     "src/test/components/planBuilder/DuplicateSwitch.test.tsx",
+    "src/test/components/planBuilder/FallbackControls.test.tsx",
     "src/test/components/planBuilder/PhaseOverrides.test.tsx",
+    "src/test/components/planBuilder/PhaseShiftEditor.test.tsx",
     "src/test/components/planBuilder/SwitchLabelA11y.test.tsx",
     "src/test/components/planBuilder/TacticBank.test.tsx",
     "src/test/components/planBuilder/advisorTactics.test.tsx",
@@ -172,6 +175,7 @@
     "src/test/engine/advisor/boutOfferAdvisor.test.ts",
     "src/test/engine/advisor/campaignFocusEvaluator.test.ts",
     "src/test/engine/aging/retirementHazard.canon.test.ts",
+    "src/test/engine/aging/twilightWarning.test.ts",
     "src/test/engine/ai/archetypeDoctrine.test.ts",
     "src/test/engine/ai/canonTargeting.test.ts",
     "src/test/engine/ai/intentEngine.tournament.test.ts",

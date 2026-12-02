@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * Item 10 (b) — twilight warning: exit UX for the retirement window.
  *

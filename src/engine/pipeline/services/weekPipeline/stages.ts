@@ -1,7 +1,7 @@
 import type { GameState } from '@/types/state.types';
 import { resolveImpacts, StateImpact } from '@/engine/impacts';
 import type { WeekPassSpec } from '@/engine/pipeline/pipelineStages';
-import { computeMetaDrift } from '@/engine/analytics/metaDrift';
+import { computeMetaDrift, computeLaggedMetas } from '@/engine/analytics/metaDrift';
 import { loadCombatNarrative } from '@/data/narrative';
 import { runBoutSimulationPass } from '../../passes/BoutSimulationPass';
 import { WEEK_PIPELINE_PASSES } from './passes';
@@ -22,14 +22,7 @@ export async function runBoutPhase(state: GameState, ctx: WeekContext): Promise<
   // Lagged metas for belief-correct AI planning (item 6b): computed once per
   // week here so per-bout plan regeneration never rescans arenaHistory.
   // Lag N = meta as of N weeks ago, mirroring perceivedMeta in agentCore.
-  const weekNow = state.absoluteWeek ?? state.week;
-  const laggedMeta: Record<number, ReturnType<typeof computeMetaDrift>> = {};
-  for (const lag of [1, 2]) {
-    const cutoff = weekNow - lag;
-    laggedMeta[lag] = computeMetaDrift(
-      (state.arenaHistory || []).filter((f) => (f.absoluteWeek ?? f.week) <= cutoff)
-    );
-  }
+  const laggedMeta = computeLaggedMetas(state.arenaHistory || [], state.absoluteWeek ?? state.week);
   const {
     impact: boutImpact,
     results,

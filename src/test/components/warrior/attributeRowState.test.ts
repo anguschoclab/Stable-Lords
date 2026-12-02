@@ -11,6 +11,7 @@ vi.mock('@/engine/warrior/potential', () => ({
 }));
 
 import { computeGainChance } from '@/engine/training';
+import { ATTRIBUTE_TOTAL_CAP } from '@/constants/training/training';
 import { canGrow } from '@/engine/warrior/potential';
 import { getAttributeRowState } from '@/components/warrior/attributeRowState';
 
@@ -72,7 +73,7 @@ describe('getAttributeRowState', () => {
   it('locks when the total stat cap is reached', () => {
     const s = getAttributeRowState(baseInput({ atCap: true }));
     expect(s.disabled).toBe(true);
-    expect(s.lockReason).toBe('Total stat cap (80) reached');
+    expect(s.lockReason).toBe(`Total stat cap (${ATTRIBUTE_TOTAL_CAP}) reached`);
     expect(s.chance).toBe(0);
   });
 

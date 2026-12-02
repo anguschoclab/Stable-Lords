@@ -1,7 +1,10 @@
 import { type BaseSkills } from '@/types/shared.types';
+import { ATTRIBUTE_TOTAL_CAP } from '@/constants/training/training';
 import { type TrainerFocus } from '@/types/shared.types';
 
-export const TOTAL_CAP = 120;
+// Single source lives in @/constants/training/training (ATTRIBUTE_TOTAL_CAP)
+// — the UI reads the same value the engine enforces here.
+export const TOTAL_CAP = ATTRIBUTE_TOTAL_CAP;
 /** Canon: stat-train base odds ≈ 5% × WL (WL 15 → 75%). */
 export const WL_GAIN_BASE_FACTOR = 0.05;
 /** Canon: repeat raise of the same stat in a season is halved. */

@@ -35,8 +35,12 @@ export const ATTRIBUTE_UI_THRESHOLDS = {
 } as const;
 
 // ─── Attribute Total Cap ──────────────────────────────────────────────────
-
-export const ATTRIBUTE_TOTAL_CAP = 80;
+// SINGLE SOURCE for the attribute-total hard cap — the engine's
+// trainingGains TOTAL_CAP re-exports this value. Was 80 (UI-only
+// understatement): the engine trained to 120 and measured world warriors
+// reach 82–94, so the card lied 40 points early and throttled player
+// development below AI parity. Aligned to engine truth (item hygiene).
+export const ATTRIBUTE_TOTAL_CAP = 120;
 
 // ─── Near-Ceiling Buffer ──────────────────────────────────────────────────
 

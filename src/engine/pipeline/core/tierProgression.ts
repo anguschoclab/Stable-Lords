@@ -61,6 +61,7 @@ const tierRules: Record<StableTier, TierRule[]> = {
 };
 
 const TIER_ORDER: StableTier[] = ['Minor', 'Established', 'Major', 'Legendary'];
+const TIER_RANK = new Map(TIER_ORDER.map((t, i) => [t, i] as const));
 
 /**
  * Aggregate the roster career stats the tier rules read.
@@ -89,7 +90,7 @@ export function deriveStableTier(stats: TierStats): StableTier {
     for (const rule of rules) {
       const result = rule(stats);
       if (!result) continue;
-      if (TIER_ORDER.indexOf(result.newTier) > TIER_ORDER.indexOf(tier)) {
+      if ((TIER_RANK.get(result.newTier) ?? 0) > (TIER_RANK.get(tier) ?? 0)) {
         tier = result.newTier;
         promoted = true;
       }

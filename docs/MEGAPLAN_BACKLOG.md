@@ -220,6 +220,30 @@ AvatarForEntity`: `ensureAvatar` ran inside `useMemo` during render and
 Deliberate divergences from Duel2/Noblish canon — documented so future
 findings don't re-litigate them.
 
+- **Same-stable matchmaking exclusion** (2026-12-01, rival-AI campaign 1.1)
+  — promoters never pair warriors sharing a stable. The matchmaking spec's
+  "never same-stable" line technically governs the world-matchmaking
+  algorithm, not promoters (the spec predates the promoter system) — this
+  is an adjudicated design decision, not a canon citation: the cross-stable
+  principle is canon in every specified lane, stablemate bouts are
+  zero-sum within a stable, and the measured spam (79% of player-involving
+  offers) cannibalized real supply.
+- **Favorites-first plan ordering** (2026-12-01, item 3a) — discovered
+  favorites are the baseline the strategic layer's counters adjust,
+  revising the V26 contract (favorites overwrote counters absolutely,
+  making counter-intel pointless exactly vs veterans). Strict information
+  parity (only `discovered.*` fields read) unchanged; parity contract
+  rewritten deliberately in `discoveredFavorites.parity.test.ts`.
+- **Living-world opening gradient** (2026-12-01) — initial stables mint
+  with effective ages spread uniformly across the 0-40 catch-up range, so
+  the world opens with a rookie-to-veteran power distribution instead of
+  a uniform rookie blob. Canon silent on worldgen ages; adjudicated as
+  the only coherent reading of an ancient living world.
+- **Per-warrior dossier intel counters** (2026-12-01, items 3b/3c) —
+  witnessed warriors yield visible reads (style, dominant attributes,
+  encumbrance) filed per-warrior; heavy armor invites outlast posture,
+  visible ST dominance commands defensive respect. v1 calibration — the
+  counter magnitudes (+1 AL each) are first-pass, measurement-gated.
 - **Rolled-base+14 creation** — flat 70-pt allocation + editable SZ stays
   (documented house rule, not the canon rolled-84 model).
 - **`ENC_TABLE` over the article formula** — the Terrablood class chart

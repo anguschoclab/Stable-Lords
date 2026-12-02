@@ -127,6 +127,9 @@ function pruneDossiers(dossiers: Record<string, OpponentDossier>): Record<string
 /** Memory bound per dossier — oldest observations evicted first (3b). */
 export const WARRIOR_INTEL_CAP = 8;
 
+/** Declaration-order rank for deterministic attribute tie-breaks (hoisted — never scan-in-sort). */
+const ATTR_RANK = new Map(ATTRIBUTE_KEYS.map((k, i) => [k, i] as const));
+
 /**
  * The visible read a watching stable takes on an individual warrior: style,
  * the two dominant attributes in value order (the physical impression —
@@ -138,7 +141,7 @@ export function deriveWarriorIntel(w: Warrior, week: number) {
   const topAttrs = [...ATTRIBUTE_KEYS]
     .sort((a, b) => {
       const d = (attrs[b] ?? 0) - (attrs[a] ?? 0);
-      return d !== 0 ? d : ATTRIBUTE_KEYS.indexOf(a) - ATTRIBUTE_KEYS.indexOf(b);
+      return d !== 0 ? d : (ATTR_RANK.get(a) ?? 0) - (ATTR_RANK.get(b) ?? 0);
     })
     .slice(0, 2);
   let encumbranceTier: ReturnType<typeof getEncumbranceTier> = 'NONE';

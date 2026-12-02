@@ -512,6 +512,31 @@ wide margins, documented in-spec.
 
 ---
 
+## Phase 3 — adjudications GRANTED + implemented (2026-12-01)
+
+All three adjudication items approved by the user and landed test-first:
+
+- **World-seed variance** `f886d45a0`~1: initial stables mint with effective
+  ages uniform across 0-40 on a dedicated rng stream. Measured (elite s777
+  52wk): opening median TOT 70 → **88**; year-1 fame delta −112 → **−95**.
+  RED-first: spread/median/tail specs proved the uniform blob (spread
+  literally 0) before implementation.
+- **3a favorites reorder** `f886d45a0`~2: favorites-first ordering — counter
+  overrides now anchor to the favorite rhythm identity (RED pin: favorite
+  9/9 → shell-up override OE 8/AL 10). All 7 existing parity pins green
+  throughout; 243/243 plan suite.
+- **3b/3c per-warrior dossiers + counters** `0cf2267e9`: schema + write fold
+  + derivation + counter consumption + serialization round-trip ratchet as
+  one vertical slice; 19/19 green incl. correct-keying and cap eviction.
+
+All four adjudications registered in BACKLOG §3. Counter magnitudes are v1
+calibration — measurement-gated for future tuning, not tuned blind.
+
+### Remaining in Phase 3/4
+- 3.3-VERIFY: plan-behavior probes + full suite (in progress at this writing)
+- Phase 4 continuous-threat migration + vendetta-provenance + the tournament
+  seeding adjudication (not yet presented)
+
 ## Phase 3 — Plan-pipeline adaptation (adjudication-gated)
 
 ### 3.0 — Adjudication BEFORE test authoring

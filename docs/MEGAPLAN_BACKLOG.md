@@ -252,6 +252,17 @@ findings don't re-litigate them.
   lineage files keep their original (non-kebab) names as frozen audit
   records; `ARCHIVED_DOCS` in `megaplanDocLayout.guard.test.ts` pins them
   literally. Exempt from the kebab ratchet by design.
+- **canonTargeting severity softened where measurement contradicts it**
+  (item 8, 2026-12-01): LU→TP −3 → −1 and AB→LU −3.5 → −2.5. The −3 line in
+  boutAcceptance is a hard refuse, and both cells hard-refused in
+  contradiction of the measured fixture matrix (post-opposed-checks 20k
+  lab): LU actually WINS the generic TP cell 54–45 (the archive's
+  "avoid like the plague" is conditioned on PLATE armor the generic table
+  can't express), and AB's 42% vs LU is a mild loss, not a nemesis. Canon
+  caution is retained in direction; refusal-severity is not. Pinned by
+  `canonTargetingReconciliation.test.ts`; TP→AB's true-nemesis hard-avoid
+  (measured AB 67%) is deliberately untouched.
+
 - **TP>AB via global dominance, not a pair edge** (adjudicated 2026-11-22):
   the isolated matchup keeps AB's +1 edge (probe-rejected: 35.8% V31,
   47.3% re-probe TP), while the world surface reproduces the archive's

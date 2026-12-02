@@ -35,8 +35,11 @@ describe('canonTargetingBias — AB doctrine', () => {
     expect(canonTargetingBias(AB, TP)).toBeGreaterThanOrEqual(3);
   });
 
-  it('avoids lungers "like the plague"', () => {
-    expect(canonTargetingBias(AB, LU)).toBeLessThanOrEqual(-3);
+  it('avoids lungers — strong caution, no longer a hard refuse (item 8)', () => {
+    // Reconciled: measured parity is 42% — a mild loss, not a nemesis.
+    // The plague-severity of the canon quote was unreproduced; caution remains.
+    expect(canonTargetingBias(AB, LU)).toBeLessThanOrEqual(-2);
+    expect(canonTargetingBias(AB, LU)).toBeGreaterThan(-3);
   });
 
   it('prefers defensive styles over offensives', () => {
@@ -197,8 +200,12 @@ describe('canonTargetingBias — WS doctrine (Arena 93 wall articles)', () => {
 });
 
 describe('canonTargetingBias — LU doctrine (Arena 93)', () => {
-  it('hard-avoids plate scum — "pure scum in Plate Armor!!! Avoid like the plague!"', () => {
-    expect(canonTargetingBias(LU, TP)).toBeLessThanOrEqual(-3);
+  it('cautions against scum without hard-refusing (item 8 — plate-conditioning inexpressible)', () => {
+    // Reconciled: the canon quote is conditioned on PLATE armor; the measured
+    // generic cell is LU-favored (54–45), so hard-refusing made the AI decline
+    // fights it wins. Directional caution survives at −1.
+    expect(canonTargetingBias(LU, TP)).toBeLessThan(0);
+    expect(canonTargetingBias(LU, TP)).toBeGreaterThan(-3);
   });
 
   it("feeds on strikers and bashers — Assur's best matchups", () => {

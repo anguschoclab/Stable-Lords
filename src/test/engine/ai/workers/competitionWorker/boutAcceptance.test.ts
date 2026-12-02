@@ -133,13 +133,15 @@ describe('canon doctrine refusal — PL rookies (Arena 93)', () => {
   });
 });
 
-describe('canon doctrine refusal — LU vs plate scum (Arena 93)', () => {
-  it('a lunger refuses a total parry — "pure scum in Plate Armor!!! Avoid like the plague!"', () => {
+describe('canon doctrine — LU vs scum after item-8 reconciliation', () => {
+  it('a lunger no longer refuses a total parry — the measured generic cell is LU-favored', () => {
+    // Item 8: the plate-scum canon quote is armor-conditioned in a way the
+    // generic table cannot express; at hard-avoid severity the AI refused
+    // fights the post-opposed-checks matrix says it wins (54–45 fixture).
     const lu = makeWarrior({ style: FightingStyle.LungingAttack, fame: 100 });
     const tp = makeWarrior({ style: FightingStyle.TotalParry, fame: 100 });
     const r = verifyBoutAcceptance(rivalWith('CONSOLIDATION'), lu, tp);
-    expect(r.accepted).toBe(false);
-    expect(r.reason).toMatch(/style beats ours/i);
+    expect(r.accepted).toBe(true);
   });
 
   it('a lunger still takes the striker — canon best matchup', () => {

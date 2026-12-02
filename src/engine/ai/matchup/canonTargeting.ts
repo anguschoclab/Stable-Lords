@@ -60,7 +60,10 @@ const AB: StyleBias = {
   [FightingStyle.WallOfSteel]: 1.5,
   [FightingStyle.ParryStrike]: 1.5,
   [FightingStyle.AimedBlow]: 1, // mirror fights are even; slight aim preference
-  [FightingStyle.LungingAttack]: -3.5, // "avoid like the plague"
+  // Reconciled −3.5 → −2.5 (item 8): measured parity is 42% — a mild losing
+  // matchup, not a nemesis; at −3.5 the AI hard-refused fights the static
+  // matrix rates +2. Strong caution survives, refusal does not.
+  [FightingStyle.LungingAttack]: -2.5, // "avoid like the plague" (severity unreproduced; see BACKLOG §3)
   [FightingStyle.BashingAttack]: -2.5,
   [FightingStyle.SlashingAttack]: -2,
   [FightingStyle.StrikingAttack]: -1.5,
@@ -116,7 +119,10 @@ const LU: StyleBias = {
   [FightingStyle.SlashingAttack]: -1.5, // very-high-attack offensives "cause problems"
   [FightingStyle.WallOfSteel]: -1, // "hard to beat good defensives"
   [FightingStyle.ParryRiposte]: -1, // good defensive — the burn-out risk is real
-  [FightingStyle.TotalParry]: -3, // "pure scum in Plate Armor!!! Avoid like the plague!"
+  // Reconciled −3 → −1 (item 8): the canon quote is conditioned on PLATE
+  // armor, but the measured generic fixture cell is LU-favored (54–45) —
+  // at −3 the AI hard-refused fights it wins. Caution without refusal.
+  [FightingStyle.TotalParry]: -1, // "pure scum in Plate Armor!!! Avoid like the plague!" (plate-conditioned; see BACKLOG §3)
 };
 
 const ST: StyleBias = {

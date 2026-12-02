@@ -80,7 +80,7 @@ export function repoFileIndex() {
       }
     }
   };
-  for (const top of ['src', 'scripts', 'docs', 'e2e', 'test', 'public', '.claude']) {
+  for (const top of ['src', 'scripts', 'docs', 'e2e', 'test', 'public', '.claude', '.github']) {
     const abs = path.join(ROOT, top);
     if (fs.existsSync(abs)) walk(abs);
   }

@@ -100,3 +100,36 @@ describe('resolvePath .claude coverage', () => {
     expect(resolvePath('.claude/definitely-missing-xyz.ts', cleanIndex)).toBeNull();
   });
 });
+
+/**
+ * .github/ coverage — same miss-class as .claude/.
+ *
+ * Skill docs cite `.github/workflows/**` when wiring CI-adjacent checks
+ * (actionlint). PATH_RE already admits `.github` refs, but without `.github`
+ * in the file-index roots the glob refs could never resolve — every workflow
+ * citation was a guaranteed false positive.
+ */
+describe('extractPaths .github coverage', () => {
+  it('emits .github/ path refs from doc text', () => {
+    const refs = extractPaths('Run actionlint when .github/workflows/ci.yml changes.');
+    expect(refs).toContain('.github/workflows/ci.yml');
+  });
+});
+
+describe('repoFileIndex .github coverage', () => {
+  it('indexes files under .github/workflows/', () => {
+    const index = repoFileIndex();
+    expect([...index].some((f) => f.startsWith('.github/workflows/'))).toBe(true);
+  });
+});
+
+describe('resolvePath .github coverage', () => {
+  it('resolves .github/workflows/** via the file index', () => {
+    expect(resolvePath('.github/workflows/**', repoFileIndex())).toBeTruthy();
+    expect(resolvePath('.github/workflows/*.yml', repoFileIndex())).toBeTruthy();
+  });
+
+  it('still flags a missing .github/ path', () => {
+    expect(resolvePath('.github/definitely-missing-xyz.ts', cleanIndex)).toBeNull();
+  });
+});

@@ -162,10 +162,19 @@ function processWarriorAging(args: ProcessWarriorAgingArgs): AgingResult {
     return { retired: true, retiredObj, ageEvent: retireEvent ?? penaltyEvent };
   }
 
+  // Twilight warning (item 10): the exact age-tick that carries a warrior
+  // across FORCED_RETIREMENT_MIN fires once per lifetime — the exit stays
+  // probabilistic, but it never again arrives unannounced. The hazard at
+  // MIN itself is zero, so the warning always precedes any possible exit.
+  const twilightEvent =
+    isAgeTick && currentAge === FORCED_RETIRE_MIN && isPlayer
+      ? `${warriorDisplayName(w)} (age ${currentAge}) enters the twilight of a career — retirement could come any week now.`
+      : undefined;
+
   return {
     retired: false,
     update: Object.keys(update).length > 0 ? update : undefined,
-    ageEvent: penaltyEvent,
+    ageEvent: penaltyEvent ?? twilightEvent,
   };
 }
 

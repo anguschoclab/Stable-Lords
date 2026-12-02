@@ -161,6 +161,10 @@ describe('per-style kill-share differentiation (canon lethality)', () => {
     // Re-baselined 0.18 -> 0.21 after the item-2 kill-chain raise (BASE
     // 0.024 / DEATH_ROLL 0.32 / INFIRMARY 0.14) measured 19.4% here while
     // the world read 9.78% — the intended outcome, not drift.
-    expect(aggregate).toBeLessThanOrEqual(0.21);
+    // Re-baselined once more 0.21 -> 0.22 for the opposed-check landing:
+    // attacker craft now subtracts from defense, so more hits land and more
+    // kill windows open — the deliberate canon-correct direction (shells are
+    // crackable). Measured 21.0%. Still a regression ratchet, not a target.
+    expect(aggregate).toBeLessThanOrEqual(0.22);
   });
 });

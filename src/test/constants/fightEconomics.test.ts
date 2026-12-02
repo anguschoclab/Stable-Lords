@@ -27,7 +27,9 @@ describe('computeFightEconomics', () => {
   });
 
   it('caps the fame multiplier so purses do not run away', () => {
-    const atCap = computeFightEconomics({ fame: 60, arenaTier: 1, won: false });
+    // Cap raised 60 → 100 (plan item 3): the pin's intent is unchanged —
+    // fame past the cap adds nothing — only the cap value moved.
+    const atCap = computeFightEconomics({ fame: 100, arenaTier: 1, won: false });
     const wayOver = computeFightEconomics({ fame: 600, arenaTier: 1, won: false });
     expect(wayOver.purse).toBe(atCap.purse);
   });

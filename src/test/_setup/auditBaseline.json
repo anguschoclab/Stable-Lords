@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T14:12:49.582Z",
+  "generatedAt": "2026-12-02T09:57:44.387Z",
   "strayTestFiles": [],
   "misplacedCategoryFiles": [
     "src/test/engine/grudgeMap.test.ts",
@@ -15,6 +15,7 @@
     "src/test/engine/combat/equipmentIntegration.test.ts"
   ],
   "missingJsdomPragma": [
+    "src/test/engine/aging/retirementHazard.canon.test.ts",
     "src/test/engine/analytics/almanac.test.ts",
     "src/test/engine/analytics/offerFunnel.test.ts",
     "src/test/engine/bout/offerCleanup.test.ts",

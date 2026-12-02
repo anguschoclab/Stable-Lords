@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T14:12:49.587Z",
+  "generatedAt": "2026-12-02T09:57:44.391Z",
   "isolated": [
     "src/test/_setup/bunViCompat.test.ts",
     "src/test/_setup/setup.regression.test.ts",
@@ -171,6 +171,7 @@
     "src/test/config/environmentSplitCanary.test.ts",
     "src/test/engine/advisor/boutOfferAdvisor.test.ts",
     "src/test/engine/advisor/campaignFocusEvaluator.test.ts",
+    "src/test/engine/aging/retirementHazard.canon.test.ts",
     "src/test/engine/ai/archetypeDoctrine.test.ts",
     "src/test/engine/ai/canonTargeting.test.ts",
     "src/test/engine/ai/intentEngine.tournament.test.ts",

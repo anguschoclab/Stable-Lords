@@ -307,20 +307,20 @@ export const STYLE_PENALTIES: Record<
   //                                           ATT  PAR  DEF  INI  RIP  DEC
   // ── Cunning archetype (WT/DF/WL → high raw skills, needs steep penalty) ──
   [FightingStyle.AimedBlow]: /*AB*/ [-21, -8, -11, -9, -6, +1], // V22: canon AB doubles DF→ATT (+7 at DF15); global +DEF/+PAR buff left AB at 60.1% despite ATT -19 — deepened ATT -19→-23 to pull AB→WS under 80
-  [FightingStyle.ParryRiposte]: /*PR*/ [-12, -5, -13, -6, -1, -1], // re-ratchet: PAR -6→-5 (-39→-38) to offset low-KD riposte gate + SL edge (39.6% → 44.0% flat); V23: a -6 test nudge blew the SL→PR/WS→PR cells past 80% — reverted
-  [FightingStyle.ParryStrike]: /*PS*/ [-9, -7, -12, -5, -5, 0], // V22: PAR -5→-7, DEF -10→-12, RIP -3→-7 — canon DF tables pushed fixture defense past SL's attrition window; PS keeps parry identity over riposte; ATT -10→-9 for TP→PS cell; V24: RIP -7→-5 for the TP→PS cell (81→80) — riposte counters back through the wall's attacks is the signature-consistent lever; TP's own row is untouchable (any deepen blows the razor-edge WS→TP cell)
+  [FightingStyle.ParryRiposte]: /*PR*/ [-10, -4, -13, -6, -1, -1], // re-ratchet: PAR -6→-5 (-39→-38) to offset low-KD riposte gate + SL edge (39.6% → 44.0% flat); V23: a -6 test nudge blew the SL→PR/WS→PR cells past 80% — reverted
+  [FightingStyle.ParryStrike]: /*PS*/ [-11, -7, -12, -5, -5, 0], // V22: PAR -5→-7, DEF -10→-12, RIP -3→-7 — canon DF tables pushed fixture defense past SL's attrition window; PS keeps parry identity over riposte; ATT -10→-9 for TP→PS cell; V24: RIP -7→-5 for the TP→PS cell (81→80) — riposte counters back through the wall's attacks is the signature-consistent lever; TP's own row is untouchable (any deepen blows the razor-edge WS→TP cell)
   [FightingStyle.ParryLunge]: /*PL*/ [-8, -3, -10, -5, -4, 0], // lightened: -45 → -35 to lift 40.4% toward 50%; V24: +1ATT/+2PAR/+1DEF/+1RIP (35.8→42.1 flat) after the V24 mechanics (U-drain, clash jitter, 2H surcharge) taxed the style's parry-lunge economy
 
   // ── Agile archetype (SP/DF/WT → massive breakpoint yields, heaviest penalty) ──
   [FightingStyle.LungingAttack]: /*LU*/ [-6, -8, -11, -3, -3, 0], // V22: global +DEF buff inflated LU's wall-vs-ram cell (aged LU beat prime BA 60%); deepened DEF -9→-11
-  [FightingStyle.SlashingAttack]: /*SL*/ [-7, -10, -11, -2, -7, -2], // V22: ATT -10→-7, PAR -14→-10, DEF -15→-11, INI -4→-2 — canon-chart DEF/PAR inflation left SL at 17.5% vs PS (bleed needs swings → tempo); prior lighten -12→-10 for bottom-of-surface
+  [FightingStyle.SlashingAttack]: /*SL*/ [-10, -10, -11, -3, -7, -2], // V22: ATT -10→-7, PAR -14→-10, DEF -15→-11, INI -4→-2 — canon-chart DEF/PAR inflation left SL at 17.5% vs PS (bleed needs swings → tempo); prior lighten -12→-10 for bottom-of-surface
 
   // ── Brutal archetype (ST/CN/SZ → low breakpoint yields, lightest penalty) ──
   [FightingStyle.BashingAttack]: /*BA*/ [-8, -11, -14, -2, -5, 0], // re-ratchet: deepened ATT -8→-9, PAR -10→-11, DEF -14→-15→-14 for ST→BA cell; BA was 64.8% pre-existing
-  [FightingStyle.StrikingAttack]: /*ST*/ [-10, -9, -12, -7, -4, +1], // V22: canon DEF/PAR yields + DEC_INI lean (strikers carry high DEC) — ATT -12→-10 back after dodge-riposte gave high-AL defenders a counter channel (ST sank to 46.8)
+  [FightingStyle.StrikingAttack]: /*ST*/ [-11, -9, -12, -7, -4, +1], // V22: canon DEF/PAR yields + DEC_INI lean (strikers carry high DEC) — ATT -12→-10 back after dodge-riposte gave high-AL defenders a counter channel (ST sank to 46.8)
 
   // ── Tank archetype (CN/WL/SZ → endurance/HP, needs skill floor to compete) ──
-  [FightingStyle.TotalParry]: /*TP*/ [-15, -2, -15, -6, -4, -2], // V22: global +5 DEF/+2 PAR canon tables buffed the wall most (59.1%); deepened PAR -1→-2, DEF -12→-15 for the TP→PS cell; V23: a -3/-16 test deepen blew the WS→TP cell to 88% — reverted; snap dominance is emergent (drill flywheel), not fixture-mechanical.
+  [FightingStyle.TotalParry]: /*TP*/ [-13, 0, -15, -6, -4, -2], // V22: global +5 DEF/+2 PAR canon tables buffed the wall most (59.1%); deepened PAR -1→-2, DEF -12→-15 for the TP→PS cell; V23: a -3/-16 test deepen blew the WS→TP cell to 88% — reverted; snap dominance is emergent (drill flywheel), not fixture-mechanical.
   [FightingStyle.WallOfSteel]: /*WS*/ [-6, -5, -10, 0, -3, -2], // re-ratchet: DEF -13→-10, INI -2→+1; ATT -8→-7 + PAR -6→-5 + RIP -4→-3 for the AB→WS cell after ATT_CRIT_COEFF buffed aimed blows
 };
 

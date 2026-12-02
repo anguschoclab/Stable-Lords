@@ -47,7 +47,7 @@ export function performDefenseCheck(args: PerformDefenseCheckArgs) {
   // attacker finds gaps a novice cannot against the same shield. This is the
   // structural counter to shell saturation (plan: the double-gate had no
   // opposition term anywhere; deep PAR development was untouchable).
-  const opposition = (attacker?.skills.ATT ?? 0) * OPPOSE_SKILL_COEFF;
+  const opposition = (attacker?.skills?.ATT ?? 0) * OPPOSE_SKILL_COEFF;
   if (isDodge) {
     const success = skillCheck(
       rng,

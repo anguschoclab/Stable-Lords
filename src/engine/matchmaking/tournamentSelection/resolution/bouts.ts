@@ -73,8 +73,8 @@ function simulateTournamentBout(args: SimulateTournamentBoutArgs): {
 } {
   const { updatedState, resolvedTournament, wA, wD, rng } = args;
   const { headless } = args;
-  const planA = wA.plan || getAIPlan(updatedState, wA, wD.style, wD.stableId);
-  const planD = wD.plan || getAIPlan(updatedState, wD, wA.style, wA.stableId);
+  const planA = wA.plan || getAIPlan(updatedState, wA, wD.style, wD.stableId, wD.id as string);
+  const planD = wD.plan || getAIPlan(updatedState, wD, wA.style, wA.stableId, wA.id as string);
 
   // The Grand Championship is always fought at its designated venue — the
   // realm's climactic champions-only stage; seasonals keep the weighted draw.

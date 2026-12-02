@@ -28,7 +28,7 @@ describe('Contract System Cycle', () => {
         id: `pw${i}` as WarriorId,
         name: `Player ${i}`,
         style: FightingStyle.StrikingAttack,
-        overrides: { fame: 80 + i * 10 },
+        fame: 80 + i * 10,
       })
     );
     const rw = [0, 1, 2, 3].map((i) =>
@@ -36,7 +36,7 @@ describe('Contract System Cycle', () => {
         id: `rw${i}` as WarriorId,
         name: `Rival ${i}`,
         style: FightingStyle.BashingAttack,
-        overrides: { fame: 80 + i * 10 },
+        fame: 80 + i * 10,
       })
     );
     state.roster = pw;

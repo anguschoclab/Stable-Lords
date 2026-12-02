@@ -23,6 +23,14 @@ interface RivalFightPlanOpts {
    * doubles as the player-side key.)
    */
   opponentId?: string;
+  /**
+   * Opponent WARRIOR id — keys per-warrior dossier intel (3c). Deliberately
+   * distinct from `opponentId` above: that one is the owner-namespace grudge
+   * fallback, this one identifies the individual fighter. 3.3-VERIFY found
+   * the collision — forwarding the grudge key into the intel slot meant
+   * counters never fired in production.
+   */
+  opponentWarriorId?: string;
   /** Opponent's stable id — used for `agentMemory.opponentDossiers` lookup. */
   opponentStableId?: string;
   /** Explicit dossier — takes precedence over the stableId lookup. */
@@ -58,7 +66,7 @@ export function rivalFightPlan(
   rival: RivalStableData,
   opts: RivalFightPlanOpts = {}
 ): FightPlan {
-  const { opponentStyle, opponentId, opponentStableId, dossier, now } = opts;
+  const { opponentStyle, opponentId, opponentWarriorId, opponentStableId, dossier, now } = opts;
 
   // Grudge keys live in the OWNER-id namespace. The stable id identifies the
   // actual opponent and wins over a caller-supplied opponentId: a rival
@@ -80,7 +88,7 @@ export function rivalFightPlan(
     personality: rival.owner.personality || 'Pragmatic',
     philosophy: rival.philosophy || 'Opportunist',
     opponentStyle: opponentStyle,
-    opponentId: opponentId,
+    opponentId: opponentWarriorId,
     intent: rival.strategy?.intent,
     grudgeIntensity: grudgeIntensity,
     dossier:

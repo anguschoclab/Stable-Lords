@@ -14,7 +14,6 @@ import { AIAgentMemorySchema } from '@/schemas/economySchemas';
 import { selfVsOppState } from '@/test/_fixtures/intelDossier';
 import { makeWarrior, makeFightSummary, makeRival } from '@/test/_fixtures/factories';
 import { makeGameState } from '@/test/_fixtures/factories';
-import { ATTRIBUTE_KEYS } from '@/types/shared.types';
 import type { WarriorId, StableId } from '@/types/shared.types';
 
 describe('deriveWarriorIntel — the visible read', () => {
@@ -70,7 +69,7 @@ describe('updateDossiers — per-warrior intel folding', () => {
     });
     const self = makeRival({ id: 'self-1' as StableId, roster: [makeWarrior({ id: 'rw1' as WarriorId })] });
     // One fight per opposing warrior — all observed this week.
-    const fights = manyOpp.roster.map((w, i) =>
+    const fights = manyOpp.roster.map((w) =>
       makeFightSummary({
         warriorIdA: 'rw1' as WarriorId,
         warriorIdD: w.id,

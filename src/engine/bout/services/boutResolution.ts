@@ -73,7 +73,8 @@ export function getNPCPlan(
   w: Warrior,
   opponentStyle: FightingStyle,
   opponentOwnerId?: string,
-  opponentStableId?: string
+  opponentStableId?: string,
+  opponentWarriorId?: string
 ): FightPlan {
   const rival = state.rivalMap?.get(w.stableId as string);
   if (!rival) return defaultPlanForWarrior(w);
@@ -93,6 +94,7 @@ export function getNPCPlan(
   return rivalFightPlan(state, w, rival, {
     opponentStyle: opponentStyle,
     opponentId: opponentOwnerId,
+    opponentWarriorId: opponentWarriorId,
     opponentStableId: opponentStableId,
   });
 }
@@ -130,14 +132,14 @@ function runBoutSimulation(
   const planA = applyChallengeContext(
     validCW,
     isNPCWarrior(state, validCW)
-      ? getNPCPlan(state, validCW, validCO.style, undefined, validCO.stableId as string)
+      ? getNPCPlan(state, validCW, validCO.style, undefined, validCO.stableId as string, validCO.id as string)
       : getDefaultPlan(validCW, defaultPlanForWarrior),
     _ctx.contract
   );
   const planD = applyChallengeContext(
     validCO,
     isNPCWarrior(state, validCO)
-      ? getNPCPlan(state, validCO, validCW.style, undefined, validCW.stableId as string)
+      ? getNPCPlan(state, validCO, validCW.style, undefined, validCW.stableId as string, validCW.id as string)
       : getDefaultPlan(validCO, defaultPlanForWarrior),
     _ctx.contract
   );

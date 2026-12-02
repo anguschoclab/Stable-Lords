@@ -18,7 +18,8 @@ export function getAIPlan(
   state: GameState,
   w: Warrior,
   opponentStyle?: FightingStyle,
-  opponentStableId?: string
+  opponentStableId?: string,
+  opponentWarriorId?: string
 ) {
   // warrior.stableId is rival.id (StableId), not owner.id
   const rival = w.stableId ? state.rivalMap?.get(w.stableId) : undefined;
@@ -26,6 +27,7 @@ export function getAIPlan(
 
   return rivalFightPlan(state, w, rival, {
     opponentStyle: opponentStyle,
+    opponentWarriorId: opponentWarriorId,
     opponentStableId: opponentStableId,
   });
 }

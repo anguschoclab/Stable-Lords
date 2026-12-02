@@ -32,6 +32,7 @@ export function agentPlanForWarrior(
     resolveWarriorOwner(state, opponent.id)?.stableId;
   return rivalFightPlan(state, w, rival, {
     opponentStyle: opponent.style,
+    opponentWarriorId: opponent.id as string,
     // Stable id identifies the actual opponent — rivalFightPlan resolves it
     // to the owner-namespace grudge key (player stables fall through, since
     // state.player.id doubles as the owner key).

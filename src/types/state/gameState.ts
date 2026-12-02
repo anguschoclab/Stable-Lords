@@ -173,6 +173,9 @@ export interface GameState {
   awards: AnnualAward[];
   stewardReport?: StewardReport;
   cachedMetaDrift?: import('@/engine/analytics/metaDrift').StyleMeta;
+  /** Lag-1/lag-2 meta snapshots, cached once per week beside cachedMetaDrift
+   *  so belief-lagged AI planning never rescans arenaHistory per bout. */
+  cachedLaggedMeta?: Record<number, import('@/engine/analytics/metaDrift').StyleMeta>;
   warriorMap?: Map<WarriorId, import('@/types/warrior.types').Warrior>;
   warriorToStableMap?: Map<string, { stableId: string; isPlayer: boolean }>;
   rivalMap?: Map<string, import('@/types/state.types').RivalStableData>;

@@ -62,6 +62,9 @@ function applyChallengePlanEmission(
  * Generate a personality-, philosophy-, meta-, and matchup-aware fight plan for an AI warrior.
  * Now includes per-style matchup heuristics, global strategic intent, and strategy score validation.
  */
+import type { StyleMeta } from '@/engine/analytics/metaDrift';
+import type { MetaAdaptation } from '@/types/state/owner';
+
 interface AiPlanForWarriorArgs {
   w: Warrior;
   personality: OwnerPersonality;
@@ -73,6 +76,10 @@ interface AiPlanForWarriorArgs {
   now?: number;
   /** Owner competence tier — scales adaptive-condition density. */
   competence?: OwnerCompetence;
+  /** Arena meta-drift snapshot (item 6b) — absent means meta-blind planning. */
+  meta?: StyleMeta;
+  /** Owner meta adaptation — types the response; absent defaults to Opportunist. */
+  metaAdaptation?: MetaAdaptation;
 }
 
 /** Aggregates every dial source into the initial clamped plan. */
@@ -143,6 +150,31 @@ function applyPlanValidation(plan: FightPlan, w: Warrior): void {
   applyStyleDoctrine(plan, w);
 }
 
+/**
+ * Meta-responsive tempering (item 6b, v1 semantics — adjudicable design).
+ * When the arena is solving the warrior's style (drift ≤ −3): MetaChaser
+ * and Opportunist owners temper OE by 1 (caution); Innovators sharpen by 1
+ * (contrarian — zag when the style is counted out); Traditionalists never
+ * respond to fashion. Positive drift never inflates — the meta signal is
+ * a warning channel, not a hype amplifier. Noise band (|drift| < 3) and
+ * absent meta are inert, so meta-blind callers are byte-identical.
+ */
+function applyMetaResponse(
+  plan: FightPlan,
+  w: Warrior,
+  meta: StyleMeta | undefined,
+  adaptation: MetaAdaptation | undefined
+): void {
+  if (!meta) return;
+  const drift = meta[w.style] ?? 0;
+  if (drift <= -3) {
+    const kind = adaptation ?? 'Opportunist';
+    if (kind === 'Traditionalist') return;
+    const delta = kind === 'Innovator' ? 1 : -1;
+    plan.OE = Math.min(10, Math.max(1, plan.OE + delta));
+  }
+}
+
 /** Generates a full weekly plan for one AI warrior given owner personality. */
 export function aiPlanForWarrior(args: AiPlanForWarriorArgs): FightPlan {
   const { w, personality, intent } = args;
@@ -163,6 +195,8 @@ export function aiPlanForWarrior(args: AiPlanForWarriorArgs): FightPlan {
   });
 
   applyDiscoveredFavorites(plan, w);
+
+  applyMetaResponse(plan, w, args.meta, args.metaAdaptation);
 
   applyChallengePlanEmission(plan, personality, intent);
 

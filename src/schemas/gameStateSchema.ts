@@ -213,6 +213,7 @@ export const GameStateSchema = z
     awards: z.array(AnnualAwardSchema),
     stewardReport: StewardReportSchema.optional(),
     cachedMetaDrift: z.any().optional(), // Passthrough for computed field
+    cachedLaggedMeta: z.any().optional(), // Passthrough for computed field
     warriorMap: z.any().optional(), // Passthrough for Map field
     warriorToStableMap: z.any().optional(), // Passthrough for Map field
     rivalMap: z.any().optional(), // Passthrough for Map field

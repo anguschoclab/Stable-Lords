@@ -146,8 +146,19 @@ export function advanceShardTo(
     // Replicates runBoutPhase's tail: metaDrift reads pre-impact
     // arenaHistory, then the bout impact settles, then caches resync.
     const metaDrift = computeMetaDrift(work.arenaHistory || []);
+    // Mirrors runBoutPhase exactly — including the lagged-meta cache (item
+    // 6b) — so pooled and unpooled execution stay bit-identical.
+    const weekNow = work.absoluteWeek ?? work.week;
+    const laggedMeta: Record<number, ReturnType<typeof computeMetaDrift>> = {};
+    for (const lag of [1, 2]) {
+      const cutoff = weekNow - lag;
+      laggedMeta[lag] = computeMetaDrift(
+        (work.arenaHistory || []).filter((f) => (f.absoluteWeek ?? f.week) <= cutoff)
+      );
+    }
     resolveImpacts(work, [p.boutImpact]);
     work.cachedMetaDrift = metaDrift;
+    work.cachedLaggedMeta = laggedMeta;
     work.lastWeekBoutDisplay = p.lastWeekBoutDisplay;
     if (impactsAffectWeekCaches([p.boutImpact])) buildWeekCaches(work);
     // Replicates resolveImpacts(settledState, coreImpacts) + cache gate.

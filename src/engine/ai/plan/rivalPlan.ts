@@ -10,6 +10,7 @@ import type { Warrior } from '@/types/warrior.types';
 import type { FightingStyle } from '@/types/shared.types';
 import type { FightPlan } from '@/types/combat.types';
 import { aiPlanForWarrior } from './coreGenerator';
+import { hashStr } from '@/utils/random';
 import { getPairKey } from '@/utils/keyUtils';
 
 /** Options for {@link rivalFightPlan}. */
@@ -28,6 +29,22 @@ interface RivalFightPlanOpts {
   dossier?: OpponentDossier;
   /** Current absolute week for intel freshness (defaults to state). */
   now?: number;
+}
+
+/**
+ * The meta this stable *perceives* for plan generation (item 6b) — lagged
+ * for non-Methodical owners so meta-awareness stays a belief, not
+ * omniscience. Mirrors `metaLagWeeks`/`perceivedMeta` in agentCore but
+ * reads the once-per-week cached lagged snapshots instead of rescanning
+ * arenaHistory (bout-resolution calls this per bout).
+ */
+function perceivedMetaForPlanning(rival: RivalStableData, state: GameState) {
+  const lag =
+    rival.owner.personality === 'Methodical'
+      ? 0
+      : 1 + (hashStr(`${rival.owner.id}|meta-lag`) % 2);
+  if (lag === 0) return state.cachedMetaDrift;
+  return state.cachedLaggedMeta?.[lag] ?? state.cachedMetaDrift;
 }
 
 /**
@@ -70,5 +87,11 @@ export function rivalFightPlan(
       (opponentStableId ? rival.agentMemory?.opponentDossiers?.[opponentStableId] : undefined),
     now: now ?? state.absoluteWeek ?? state.week,
     competence: rival.owner.competence,
+    // Item 6b — belief-correct meta context: Methodical owners read the
+    // current meta; everyone else reacts to the cached 1–2-week-old snapshot
+    // (mirrors perceivedMeta in agentCore). Reads are O(1) — the lagged
+    // snapshots are cached once per week in the bout pipeline stage.
+    meta: perceivedMetaForPlanning(rival, state),
+    metaAdaptation: rival.owner.metaAdaptation,
   });
 }

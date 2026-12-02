@@ -19,6 +19,17 @@ export async function runBoutPhase(state: GameState, ctx: WeekContext): Promise<
   // (memoized promise — a resolved-promise no-op after first load).
   await loadCombatNarrative();
   const metaDrift = computeMetaDrift(state.arenaHistory || []);
+  // Lagged metas for belief-correct AI planning (item 6b): computed once per
+  // week here so per-bout plan regeneration never rescans arenaHistory.
+  // Lag N = meta as of N weeks ago, mirroring perceivedMeta in agentCore.
+  const weekNow = state.absoluteWeek ?? state.week;
+  const laggedMeta: Record<number, ReturnType<typeof computeMetaDrift>> = {};
+  for (const lag of [1, 2]) {
+    const cutoff = weekNow - lag;
+    laggedMeta[lag] = computeMetaDrift(
+      (state.arenaHistory || []).filter((f) => (f.absoluteWeek ?? f.week) <= cutoff)
+    );
+  }
   const {
     impact: boutImpact,
     results,
@@ -26,6 +37,7 @@ export async function runBoutPhase(state: GameState, ctx: WeekContext): Promise<
   } = await runBoutSimulationPass(state, ctx.rootRng, ctx.headless, ctx.pool);
   const settledState = resolveImpacts(state, [boutImpact]);
   settledState.cachedMetaDrift = metaDrift;
+  settledState.cachedLaggedMeta = laggedMeta;
 
   // Stash bout display data for the main thread to build pendingResolutionData
   settledState.lastWeekBoutDisplay = {

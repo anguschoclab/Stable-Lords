@@ -3,7 +3,7 @@
  */
 import { skillCheck } from '../../../mechanics/combatMath';
 import { oeDefMod } from '../../../mechanics/tacticResolution';
-import { GLOBAL_PAR_PENALTY, KILL_DESIRE_WILD } from '@/constants/combat';
+import { OPPOSE_SKILL_COEFF, GLOBAL_PAR_PENALTY, KILL_DESIRE_WILD } from '@/constants/combat';
 import type { FighterState } from '../../types';
 import { getDefensiveTacticMods } from '../../../mechanics/tacticResolution';
 import { getOffensiveTacticMods } from '../../../mechanics/tacticResolution';
@@ -43,6 +43,11 @@ export function performDefenseCheck(args: PerformDefenseCheckArgs) {
   // Wild swings (KD ≥ threshold) are easier to read — defender bonus.
   const wildBonus =
     Math.max(0, (args.attKD ?? 0) - KILL_DESIRE_WILD.THRESHOLD + 1) * KILL_DESIRE_WILD.DEF_COEFF;
+  // Opposed check: the attacker's craft opposes the defender's — a master
+  // attacker finds gaps a novice cannot against the same shield. This is the
+  // structural counter to shell saturation (plan: the double-gate had no
+  // opposition term anywhere; deep PAR development was untouchable).
+  const opposition = (attacker?.skills.ATT ?? 0) * OPPOSE_SKILL_COEFF;
   if (isDodge) {
     const success = skillCheck(
       rng,
@@ -57,7 +62,8 @@ export function performDefenseCheck(args: PerformDefenseCheckArgs) {
         def.legHits +
         commitPenalty +
         wildBonus -
-        extraDefPenalty
+        extraDefPenalty -
+        opposition
     );
     return { success, type: 'DODGE' as const };
   } else {
@@ -80,7 +86,8 @@ export function performDefenseCheck(args: PerformDefenseCheckArgs) {
         commitPenalty +
         wildBonus +
         riposteMod -
-        extraDefPenalty
+        extraDefPenalty -
+        opposition
     );
     return { success, type: 'PARRY' as const };
   }

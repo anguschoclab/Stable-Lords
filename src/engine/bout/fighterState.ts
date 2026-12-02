@@ -1,4 +1,6 @@
 import { FightingStyle, type BaseSkills } from '@/types/shared.types';
+import { SKILL_DR_KNEE, SKILL_DR_RATE } from '@/constants/combat';
+export { SKILL_DR_KNEE, SKILL_DR_RATE };
 import { type Warrior } from '@/types/warrior.types';
 import { type FightPlan } from '@/types/combat.types';
 import { type Trainer } from '@/types/state.types';
@@ -106,6 +108,19 @@ function gatherSkillModifiers(ctx: ModifierContext) {
   };
 }
 
+/**
+ * Piecewise diminishing returns on effective combat skills — full rate to
+ * SKILL_DR_KNEE, SKILL_DR_RATE slope beyond. Applies to the final assembled
+ * skill (base + drills + learns + traits + equipment), so deep specialization
+ * compresses toward the d20-check saturation zone instead of blowing past it
+ * (measured world TP ePAR 26.3 — untouchable by any debuff). Monotonic by
+ * construction: development is never wasted, only diminished.
+ */
+export function applySkillDiminishingReturns(raw: number): number {
+  if (raw <= SKILL_DR_KNEE) return raw;
+  return SKILL_DR_KNEE + (raw - SKILL_DR_KNEE) * SKILL_DR_RATE;
+}
+
 type SkillMods = ReturnType<typeof gatherSkillModifiers>;
 
 /** Per-skill addend table — every flat modifier's contribution by skill. */
@@ -175,12 +190,12 @@ function computeEffectiveSkills(ctx: ModifierContext): {
   const m = gatherSkillModifiers(ctx);
   const a = skillAddends(m);
   const effSkills: BaseSkills = {
-    ATT: ctx.skills.ATT + a.ATT,
-    PAR: ctx.skills.PAR + a.PAR,
-    DEF: ctx.skills.DEF + a.DEF,
-    INI: ctx.skills.INI + a.INI,
-    RIP: ctx.skills.RIP + a.RIP,
-    DEC: ctx.skills.DEC + a.DEC,
+    ATT: applySkillDiminishingReturns(ctx.skills.ATT + a.ATT),
+    PAR: applySkillDiminishingReturns(ctx.skills.PAR + a.PAR),
+    DEF: applySkillDiminishingReturns(ctx.skills.DEF + a.DEF),
+    INI: applySkillDiminishingReturns(ctx.skills.INI + a.INI),
+    RIP: applySkillDiminishingReturns(ctx.skills.RIP + a.RIP),
+    DEC: applySkillDiminishingReturns(ctx.skills.DEC + a.DEC),
   };
   return {
     effSkills,

@@ -167,6 +167,26 @@ export const INFIRMARY = {
   WL_COEFF: -0.004,
 };
 
+// ─── Skill Diminishing Returns ──────────────────────────────────────────
+/** Effective-combat-skill compression: full rate to the knee, diminished
+ *  beyond. The knee sits above the fixture ceiling (17 = WS INI max) so the
+ *  certification surface stays byte-identical. Motivation (measured): world
+ *  TP fields ePAR 26.3 — seven points above the d20 clamp ceiling — so the
+ *  parry check saturates at 95% and every counter-mechanic (guard break,
+ *  parry bypass) is mathematically inert against the deep shell. Compression
+ *  pulls developed skills back into the range debuffs can reach. */
+export const SKILL_DR_KNEE = 17;
+/** Effective-value slope beyond the knee (0.15 = 15% of each further point). */
+export const SKILL_DR_RATE = 0.15;
+
+/** Opposed-check coefficient: fraction of the attacker's ATT subtracted from
+ *  the defender's effective defense target. The root structural fix for shell
+ *  impenetrability — attack and defense are a contest of craft, not two
+ *  independent dice. Without it, attacker skill never opposes defender skill
+ *  and deep shells saturate regardless of attacker investment (measured:
+ *  master-vs-novice penetration gap 1.5pp pre-fix). */
+export const OPPOSE_SKILL_COEFF = 0.25;
+
 // ─── Kill Desire = Patience ──────────────────────────────────────────────
 /** Canon (Jest/Boyd): high KD means wild swinging — easier to dodge, parry,
  *  and feint — not more damage or better aim. KD≥8 is the "drunken wildman"

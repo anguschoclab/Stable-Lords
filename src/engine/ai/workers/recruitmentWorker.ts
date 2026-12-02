@@ -13,6 +13,7 @@ import {
   DEFAULT_DRAFT_WEIGHTS,
 } from '@/constants/ai';
 import { AI_RECRUITS_PER_WEEK_MAX } from '@/constants/world';
+import { ADAPTATION_META_DRIFT_COEFF } from '@/constants/ai';
 import { generateAIRecruit } from '@/engine/owner/roster/recruitGenerator';
 import { signWarrior } from '@/engine/recruitment/recruitment';
 import { competenceJitter } from '../competence';
@@ -111,7 +112,7 @@ interface ScoreCandidatesArgs {
   week: number;
   meta: StyleMeta | undefined;
   favoredStyles?: FightingStyle[];
-  owner?: Pick<RivalStableData['owner'], 'id' | 'competence'>;
+  owner?: Pick<RivalStableData['owner'], 'id' | 'competence' | 'metaAdaptation'>;
   intent?: string;
   /** Roster-vacancy pressure (needsRecruit or below the roster floor) —
    *  relaxes the price penalty so an urgent stable stops haggling. */
@@ -158,7 +159,7 @@ function scoreCandidate(
     prefsSet: Set<FightingStyle>;
     activeStyleCounts: Map<string, number>;
     meta: StyleMeta | undefined;
-    owner: Pick<RivalStableData['owner'], 'id' | 'competence'> | undefined;
+    owner: Pick<RivalStableData['owner'], 'id' | 'competence' | 'metaAdaptation'> | undefined;
     week: number;
     intent?: string;
     urgent: boolean;
@@ -174,7 +175,13 @@ function scoreCandidate(
 
   // ⚡ TSA: Meta-Fit Scoring
   const drift = meta?.[w.style] || 0;
-  score += drift * 5; // Reward styles that are trending up
+  // Reward styles that are trending up — scaled by the owner's meta
+  // adaptation (item 6a): MetaChasers ride fashion hard, Traditionalists
+  // ignore it entirely, Innovators seek the counter-meta. Previously a
+  // uniform *5 for every owner, which left the adaptation layer dormant
+  // on the primary draft path.
+  const driftCoeff = ADAPTATION_META_DRIFT_COEFF[owner?.metaAdaptation ?? 'Opportunist'] ?? 5;
+  score += drift * driftCoeff;
 
   // ⚡ TSA: Style Diversity Guard
   const styleCount = activeStyleCounts.get(w.style) ?? 0;

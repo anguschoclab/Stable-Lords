@@ -169,6 +169,24 @@ export const PERSONALITY_DRAFT_WEIGHTS: Record<OwnerPersonality, PersonalityDraf
 /** Fallback weights when the owner's personality is unset. */
 export const DEFAULT_DRAFT_WEIGHTS: PersonalityDraftWeights = PERSONALITY_DRAFT_WEIGHTS.Pragmatic;
 
+/**
+ * Meta-adaptation coefficients — how strongly each owner archetype's draft
+ * scorer responds to style meta-drift on the PRIMARY draft path
+ * (recruitmentWorker scoreCandidate). Mirrors the ADAPTATION_STYLE_PICKERS
+ * philosophy table that governs the pool-empty fallback generator:
+ *   MetaChaser     — rides rising styles hard
+ *   Opportunist    — mild chase (the historical uniform behavior)
+ *   Traditionalist — ignores fashion entirely; favored styles decide
+ *   Innovator      — negative: seeks the counter-meta the crowd abandons
+ * Keyed by MetaAdaptation so a missing/unknown value falls to Opportunist.
+ */
+export const ADAPTATION_META_DRIFT_COEFF: Record<string, number> = {
+  MetaChaser: 10,
+  Opportunist: 5,
+  Traditionalist: 0,
+  Innovator: -5,
+};
+
 /** Fraction of normal price sensitivity applied while a stable is at
  *  roster-vacancy pressure (needsRecruit or below its roster floor): the
  *  haggling instinct is quartered, not erased — solvency stays checkBudget's

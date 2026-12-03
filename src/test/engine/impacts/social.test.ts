@@ -219,12 +219,13 @@ describe('social impact handlers', () => {
   // ─── socialHandlers map ───────────────────────────────────────────────
 
   describe('socialHandlers', () => {
-    it('has all 6 handler keys', () => {
+    it('has all 7 handler keys', () => {
       expect(Object.keys(socialHandlers).sort()).toEqual([
         'ownerGrudges',
         'playerAvoids',
         'playerChallenges',
         'playerStableAvoids',
+        'playerUpdate',
         'rivalries',
         'unacknowledgedDeaths',
       ]);
@@ -235,6 +236,8 @@ describe('social impact handlers', () => {
       expect(typeof socialHandlers.rivalries).toBe('function');
       expect(typeof socialHandlers.playerChallenges).toBe('function');
       expect(typeof socialHandlers.playerAvoids).toBe('function');
+      expect(typeof socialHandlers.playerStableAvoids).toBe('function');
+      expect(typeof socialHandlers.playerUpdate).toBe('function');
       expect(typeof socialHandlers.unacknowledgedDeaths).toBe('function');
     });
   });

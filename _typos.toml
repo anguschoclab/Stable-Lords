@@ -1,0 +1,43 @@
+# typos-cli configuration — stable-lords
+# Triaged 2026-12-03: corpus dominated by combat-style abbreviations,
+# hex id fragments in generated artifacts, and frozen archive docs.
+
+[files]
+extend-exclude = [
+  "snap.json",                    # 13MB generated world snapshot artifact
+  "docs/archive/**",              # frozen history — verbatim artifacts
+  "docs/design/stable-lords-master-design-bible-v1.0-nonlossy-stable-lords-naming.md",  # imported legacy design doc, verbatim
+  "src/data/names/commonCorpus.ts",   # homogeneous name corpus — entries are arbitrary strings by design (mirrors fileBudget exemption)
+]
+
+[default.extend-words]
+# --- Combat-style abbreviations (domain vocabulary) ---
+ba = "ba"            # BA = Bashing Attack style
+BA = "BA"
+# --- Deliberate abbreviations ---
+strat = "strat"      # strategy/strategist in tests and ids
+Strat = "Strat"
+opps = "opps"        # opponents arrays in tests
+Opps = "Opps"
+nd = "nd"            # ordinal suffix (2nd) in label logic
+convertable = "convertable"   # accepted variant spelling, used consistently in identifiers
+# --- Round 2 triage ---
+defensives = "defensives"  # combat-archetype plural noun (tanks and defensives)
+criticals = "criticals"    # combat plural noun (head/chest criticals)
+Grap = "Grap"              # Grapple abbrev. in range-ladder docs
+hander = "hander"          # two-hander weapon noun
+fot = "fot"                # fotw = fight-of-the-week local
+Thar = "Thar"              # warrior proper noun (Tharzor)
+ENDUR = "ENDUR"            # endurance abbrev. in docs
+WIL = "WIL"                # willpower attribute abbrev.
+SIZ = "SIZ"                # size attribute abbrev.
+mis = "mis"                # hyphenated prefix usage
+unchallengable = "unchallengable"  # accepted variant spelling
+unparseable = "unparseable"  # standard tech usage
+aways = "aways"            # noun coinage "walk-aways"
+IIF = "IIF"                # IIFE acronym fragment
+PN = "PN"                  # PNG refs in asset scripts
+collaps = "collaps"        # width-constrained ASCII-table abbreviation in docs
+HASK = "HASK"              # warrior proper noun in narrative data
+ALISE = "ALISE"            # warrior/name-corpus proper noun
+BLOK = "BLOK"              # warrior/name-corpus proper noun

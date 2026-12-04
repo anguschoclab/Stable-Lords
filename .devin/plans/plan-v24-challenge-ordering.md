@@ -112,6 +112,21 @@ only for random-fallback pairing.
 - C1/C2 partial LANDED (2026-12-04): ChallengeClaim type + CHALLENGE_CLASS_PRECEDENCE + deriveClaims/deriveVictorEntitlements (observability-only, pure). 8/8 spec green. VICTOR_REIGN_WEEKS 13 (one season, adjudicable). DESIGN REFINEMENT: no state persistence — measurement runs through the slow-tier probe instead of adding schema/serialization/truncation plumbing ahead of need; persistence lands with enforcement in C3.
 - TYPE-DISCIPLINE CATCH: resolveChampion's declared return type was narrower than runtime ({name,epithet} vs full warrior objects) — vitest strips types so the F4b stamp worked in tests while tsc correctly errored. Widened resolveChampion AND FinalizeRoundArgs honestly. Same trap family as the 3.3 wiring break: type-narrowing lies are invisible to tests.
 
+## C3 enforcement LANDED in-flight (2026-12-04, verifying)
+
+- C3a resolveChallengeClaims pure core: canon precedence walk (class → ordinal → week-rotated stable hash — zero rng consumed, no stable systematically favored), fulfiller = closest-score bookable stablemate, recent-pair exclusion, resource consumption across bookings. 9/9 spec green first pass.
+- C3b PromoterPass wiring: claims resolve BEFORE promoter scans against the weather-suitable pool; winners born as SIGNED offers (CHALLENGE_MATCHMAKING virtual promoter, both responses pre-Accepted — canon literal: challenges go through, no decline gauntlet; avoid-counterplay sharpening registered as follow-up). Consumed warriors filtered out of scan pools. Lapsed claims keep their ordinary matchmaking weight (canon random fallback — challengeSet/challengeCounts texture unchanged).
+- CANON STING documented: bloodfeud claims AGAINST the player bypass player decline — canon-correct (feuds are dangerous) but a real gameplay sting; registered deliberate.
+- rng note: claim offer uuid draws consume rng before promoter scans — downstream seeded outputs shift; re-baseline deliberately.
+- Type trap (fixed): selectArenaForMatchup lives in matchmaking/arenaFit.ts, NOT promoters/offerMatchmaking.
+
+## C3 verification discipline catches (2026-12-04)
+
+- fileBudget guard caught TWO of mine: (1) runPromoterPass hit 129 lines inline — extracted `assembleScanPool` (bookable→available→weather→claim-consumed, one genuine unit); (2) finalizeRound crossed 80 via the F4b stamping block — extracted `stampTournamentVictor` helper. Count restored to baseline 22. NOTE: the 86-line finalizeRound regression actually landed in F4b commit 61aaa351a but went unnoticed because budget-critical commits skipped the full fast tier — the guard is the backstop, run it even when rushed.
+- testQualityAudit caught a local mkWarrior factory in promoterPassWiring.test.ts — migrated to direct makeWarrior passthrough (attrs spread).
+- Extraction refactor hazard: an early-return `return consumed` survived the signature change (Set→pool) and broke the no-claims path — caught instantly by the Clear-weather control pin. The control pin (no-claims world unchanged) earns its keep.
+- rng-consumption shift is deliberate: claim uuid draws happen before promoter scans; no-claims worlds consume ZERO additional rng (early return before any draw) — verified by the control pin passing byte-for-byte.
+
 ## CLAIM TEXTURE measurement (26wk elite seed 12345, week-27 snapshot)
 
 - reigningVictors: 3 — the victor class has real standing population; TV precedence is worth enforcing once victors can direct challenges

@@ -93,6 +93,35 @@ interface FinalizeRoundArgs {
 }
 
 /**
+ * V24-F4b: stamp `tournamentVictorUntil` on the champion warrior wherever it
+ * lives — player roster or a rival roster. The tournament-victor challenge
+ * precedence class keys off this stamp; it is intentionally written on the
+ * general completion path (not inside the V27 classId elevation conditional)
+ * so classless tournaments stamp too.
+ */
+function stampTournamentVictor(
+  state: GameState,
+  tournamentId: string,
+  championId: unknown
+): GameState {
+  const stamp = {
+    tournamentId: String(tournamentId),
+    week: state.week ?? 0,
+    year: state.year ?? 1,
+  };
+  const stampRoster = <T extends { id: unknown }>(roster: T[] | undefined): T[] =>
+    (roster ?? []).map((w) => (w.id === championId ? { ...w, tournamentVictorUntil: stamp } : w));
+  return {
+    ...state,
+    roster: stampRoster(state.roster) as typeof state.roster,
+    rivals: (state.rivals ?? []).map((r) => ({
+      ...r,
+      roster: stampRoster(r.roster) as typeof r.roster,
+    })),
+  };
+}
+
+/**
  * Seal a resolved round: stamp the bracket/champion onto the tournament
  * entry, award placement prizes (except the 'Champions' tier, whose
  * purse/fame/accolade is awarded by ArenaChampionshipPass.recordGrandChampions
@@ -126,18 +155,7 @@ function finalizeRound(args: FinalizeRoundArgs): {
   // V24-F4b: persist victor status on the champion warrior — the
   // tournament-victor challenge precedence class keys off this stamp.
   if (isComplete && championWarrior) {
-    const stamp = {
-      tournamentId: String(tournamentId),
-      week: updatedState.week ?? 0,
-      year: updatedState.year ?? 1,
-    };
-    const stampRoster = <T extends { id: unknown }>(roster: T[] | undefined): T[] =>
-      (roster ?? []).map((w) => (w.id === championWarrior.id ? { ...w, tournamentVictorUntil: stamp } : w));
-    updatedState.roster = stampRoster(updatedState.roster) as typeof updatedState.roster;
-    updatedState.rivals = (updatedState.rivals ?? []).map((r) => ({
-      ...r,
-      roster: stampRoster(r.roster) as typeof r.roster,
-    }));
+    updatedState = stampTournamentVictor(updatedState, tournamentId, championWarrior.id);
   }
 
   // V27 TV elevation: a class champion earns a Champions-class invite in the

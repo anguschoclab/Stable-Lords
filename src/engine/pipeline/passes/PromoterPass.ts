@@ -17,6 +17,10 @@ import {
   type OpponentSearchContext,
   type OfferBuildContext,
 } from '@/engine/promoters/offerMatchmaking';
+import { deriveClaims } from '@/engine/matchmaking/challenges/deriveClaims';
+import { resolveChallengeClaims } from '@/engine/matchmaking/challenges/resolveClaims';
+import { buildClaimOffer } from '@/engine/matchmaking/challenges/claimOffers';
+import { selectArenaForMatchup } from '@/engine/matchmaking/arenaFit';
 
 /**
  * Stable Lords — Promoter Pass
@@ -127,15 +131,24 @@ function generatePromoterOffers(
   }
 }
 
-/** Promoters scan the world and dispatch bout offers for week+2. */
-export function runPromoterPass(state: GameState, rng?: IRNGService): StateImpact {
-  const rngService = resolveRng(rng, (state.absoluteWeek ?? state.week) * 881 + 17);
-  const rankings = state.realmRankings || {};
-
-  // 0. Garbage Collection: Prune expired or stale bout offers
-  const newOffers = pruneStaleBoutOffers(state);
-
-  // 1. Gather all bookable warriors (active, not resting, not too injured, not training)
+/**
+ * Assemble the weekly scan pool: bookable warriors (active, not resting, not
+ * too injured, not training) → available (no signed/proposed week+2/+3 bout,
+ * tournament lock) → weather-suitable → minus claim-consumed warriors. Canon
+ * M1 claim enforcement happens inside: claims resolve against the
+ * weather-suitable pool BEFORE any promoter scans, winners are born as Signed
+ * offers (the challenge goes through, no decline gauntlet), losers lapse to
+ * ordinary eligibility. rng consumption: one uuid per booking (deliberate,
+ * documented in the campaign plan).
+ */
+function assembleScanPool(args: {
+  state: GameState;
+  rngService: IRNGService;
+  rankings: GameState['realmRankings'];
+  weather: WeatherType;
+  newOffers: Record<string, ReturnType<typeof createBoutOffer>>;
+}): Warrior[] {
+  const { state, rngService, rankings, weather, newOffers } = args;
   const targetWeek = state.absoluteWeek + 2; // Forward booking
   const allWarriors = collectAllWarriors(state, (w) =>
     isBookable(w, {
@@ -144,18 +157,84 @@ export function runPromoterPass(state: GameState, rng?: IRNGService): StateImpac
       targetWeek,
     })
   );
-
-  // ⚡ Bolt: Pre-compute available warriors to avoid repeated availability checks
-  // Available = No SIGNED or PROPOSED bout for Week+2 or Week+3
-  // 🔒 Tournament Lock: On tournament weeks, exclude warriors in active tournaments
   const unavailableWarriorIds = collectUnavailableWarriorIds(state, newOffers, targetWeek);
   const availableWarriors = allWarriors.filter((warrior) => !unavailableWarriorIds.has(warrior.id));
-
-  // Gap 10: Filter out warriors whose style is heavily penalized by current weather
-  const weather = (state.weather ?? 'Clear') as WeatherType;
   const weatherSuitableWarriors = availableWarriors.filter(
     (w) => !isWeatherDisadvantaged(w, weather)
   );
+
+  const consumed = new Set<string>();
+  const playerStableId = state.player?.id as string | undefined;
+  const week = state.absoluteWeek ?? state.week;
+  const claims = deriveClaims({
+    week,
+    playerStableId: playerStableId ?? 'player',
+    playerChallenges: state.playerChallenges ?? [],
+    bloodfeudMarks: state.bloodfeudMarks ?? [],
+  });
+  if (claims.length === 0) return weatherSuitableWarriors;
+
+  const claimWorld = weatherSuitableWarriors.map((w) => ({
+    id: w.id,
+    stableId: (w.stableId ?? playerStableId ?? 'player') as string,
+    score: rankings?.[w.id]?.compositeScore ?? 0,
+    bookable: true,
+  }));
+  const resolution = resolveChallengeClaims({
+    claims,
+    week,
+    warriors: claimWorld,
+    recentPairs: buildRecentFightPairs(state.arenaHistory || [], state.absoluteWeek, 4),
+  });
+  const warriorById = new Map(weatherSuitableWarriors.map((w) => [w.id, w]));
+  for (const booking of resolution.bookings) {
+    const fulfiller = warriorById.get(booking.fulfillerId);
+    const target = warriorById.get(booking.targetId);
+    if (!fulfiller || !target) continue;
+    const isPlayerFulfiller = playerWarriorIdsProbe(state, booking.fulfillerId);
+    const arenaId = selectArenaForMatchup(
+      isPlayerFulfiller ? fulfiller : target,
+      isPlayerFulfiller ? target : fulfiller,
+      rngService,
+      {
+        favorWeight: 1.2,
+        planA: fulfiller.plan ?? undefined,
+        planB: target.plan ?? undefined,
+        weather,
+        arenaHistory: state.arenaHistory,
+        currentWeek: state.absoluteWeek,
+      }
+    );
+    const fameOf = (id: never) => warriorById.get(id)?.fame ?? 50;
+    const offer = buildClaimOffer({ booking, state, rng: rngService, arenaId, fameOf: fameOf as never });
+    newOffers[offer.id] = offer;
+    consumed.add(String(booking.fulfillerId));
+    consumed.add(String(booking.targetId));
+  }
+  return consumed.size > 0
+    ? weatherSuitableWarriors.filter((w) => !consumed.has(w.id))
+    : weatherSuitableWarriors;
+}
+
+/** Promoters scan the world and dispatch bout offers for week+2. */
+export function runPromoterPass(state: GameState, rng?: IRNGService): StateImpact {
+  const rngService = resolveRng(rng, (state.absoluteWeek ?? state.week) * 881 + 17);
+  const rankings = state.realmRankings || {};
+
+  // 0. Garbage Collection: Prune expired or stale bout offers
+  const newOffers = pruneStaleBoutOffers(state);
+
+  // 1. Assemble the scan pool: bookable → available → weather-suitable →
+  // claim-consumed exclusions. Canon M1 claims resolve inside this step —
+  // winners are born as Signed offers in newOffers before any promoter scans.
+  const weather = (state.weather ?? 'Clear') as WeatherType;
+  const scanWarriors = assembleScanPool({
+    state,
+    rngService,
+    rankings,
+    weather,
+    newOffers,
+  });
 
   // Pre-build a set of player warrior ids for arena-selection favour weighting
   const playerWarriorIds = new Set<string>();
@@ -166,7 +245,7 @@ export function runPromoterPass(state: GameState, rng?: IRNGService): StateImpac
     rngService,
     rankings,
     weather,
-    weatherSuitableWarriors,
+    weatherSuitableWarriors: scanWarriors,
     playerWarriorIds,
     // Player challenge/avoid sets for bout offer biasing
     challengeSet: new Set(state.playerChallenges || []),
@@ -200,4 +279,9 @@ export function runPromoterPass(state: GameState, rng?: IRNGService): StateImpac
   return {
     boutOffers: newOffers,
   };
+}
+
+/** Player-roster membership probe for claim booking arena favoring. */
+function playerWarriorIdsProbe(state: GameState, id: unknown): boolean {
+  return (state.roster || []).some((w) => w.id === id);
 }

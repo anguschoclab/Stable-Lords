@@ -50,6 +50,8 @@ report findings to stdout instead.
   (`docs/engineering/rng-policy.md`; shard seeds stay position-independent).
 - Make breaking changes, or sacrifice readability for micro-optimizations.
 - `git push`, force-push, rewrite history, or touch remotes.
+- `git add -A` / `git add .` — stage only files you changed; concurrent work
+  must never be swept into your commit.
 - Hand-edit generated files (`routeTree.gen.ts`, `runnerGroups.json`,
   `auditBaseline.json`, `docs/reports/*`) — regenerate via their scripts.
 - Widen allowlists in `src/test/megaplan/` guards — they're shrink-only:

@@ -115,4 +115,19 @@ describe('workflow-config', () => {
     const pkg = JSON.parse(readFile('package.json'));
     expect(pkg.packageManager).toBe('bun@1.4.5');
   });
+
+  it('.devin/config.json keeps project rules and Claude imports enabled', () => {
+    const config = JSON.parse(readFile('.devin/config.json'));
+    expect(config.read_config_from.agents_standard).toBe(true);
+    expect(config.read_config_from.claude).toBe(true);
+    expect(config.permissions.ask).toContain('Exec(bun run)');
+    expect(config.permissions.ask).toContain('Exec(git)');
+    expect(config.permissions.deny).toContain('Exec(sudo)');
+  });
+
+  it('local agent config files are gitignored', () => {
+    const gitignore = readFile('.gitignore');
+    expect(gitignore).toContain('.devin/*.local.json');
+    expect(gitignore).toContain('.claude/settings.local.json');
+  });
 });

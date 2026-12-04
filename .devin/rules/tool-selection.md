@@ -33,6 +33,8 @@ tool is genuinely best for the task.**
   service. Call `mcp_list_tools` before the first `mcp_call_tool`. For GitHub,
   use `gh` unless the user explicitly asks for MCP.
 - **Delegation:** use repo specialist agents through `scripts/run-agents.mjs`.
+  Specialist sweeps own the worktree — do not run them concurrently with
+  interactive edits, because their commits can sweep up unrelated changes.
   Built-in subagents are for broad independent research or parallel work;
   prefer read-only explore agents for research and never fan overlapping write
   agents across the same files.

@@ -44,6 +44,12 @@ describe('agent-contract guard', () => {
     expect(missing, `agents missing a ${CONTRACT} pointer:\n${missing.join('\n')}`).toEqual([]);
   });
 
+  it('the contract forbids blanket staging', () => {
+    const text = fileText(CONTRACT);
+    expect(text).toContain('git add -A');
+    expect(text).toContain('stage only files you changed');
+  });
+
   it('no agent file restates shared boilerplate', () => {
     const offenders: string[] = [];
     for (const f of agentFiles()) {

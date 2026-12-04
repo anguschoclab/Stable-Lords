@@ -240,8 +240,9 @@ function buildPrompt(name, injectBody) {
     `Perform your mission exactly as your agent instructions define — ` +
     `one small, verified improvement, or a review report if that is your role. ` +
     `Work only inside this repository. If your role ships a change: run the ` +
-    `checks your instructions specify, then \`git add\` and \`git commit\` to ` +
-    `the current branch with a conventional-commit title. Append durable ` +
+    `checks your instructions specify, then stage only the files you changed ` +
+    `(never \`git add -A\` or \`git add .\`) and \`git commit\` to the current ` +
+    `branch with a conventional-commit title. Append durable ` +
     `learnings to .claude/agent-journals/${name}.md (create it if needed; ` +
     `follow .claude/agent-journals/README.md). If nothing safe is worth ` +
     `doing, change nothing and say so plainly. Never push, never force-push, ` +

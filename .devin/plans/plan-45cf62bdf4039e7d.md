@@ -565,6 +565,35 @@ The verification chain is complete: intel accumulates organically (this
 probe) + seams carry the warrior id (wiring specs) + counters apply it
 correctly (unit pins).
 
+### 1.3 rival-bid pool inclusion — LANDED (2026-12-01, deferral condition met)
+
+User adjudication: "do what you think is best" — re-opened 1.3 since Phase 2's
+verified power curve satisfied the documented deferral condition.
+
+RED-first: 5 specs in playerBids.test.ts (pool inclusion, per-rival + global
+caps outcome-keyed, cap-exhausted fallback to rival opponents, avoid-veto
+outcome-keyed). The mechanism: untargeted bids' candidate pool structurally
+excluded state.roster — direction-A could never fire without a vendetta.
+Fix in conversion.ts: hoisted bookablePlayer list joins the untargeted pool;
+caps + avoid-vetoes re-keyed from bid intent to OUTCOME (pool-gated at
+collection time — cap-exhausted bids fall back to rival opponents instead
+of dying, preserving rival-vs-rival supply). The pairwise scorer already
+weights fame proximity (±20 window) — spec language was descriptive.
+
+**Funnel evidence (elite s12345 25wk, post-fix):** rival-bid channel **32 of
+172 offers (19%)** — zero in every prior measurement ever. Player fights
+**25 in 25 weeks** (was 0.43/wk post-2.0, 0 pre-campaign); signed 20;
+uniqueOpponents 21; repeatRate 0%; intra-stable 0. Decline texture dominated
+by legitimate capacity friction (already-booked ×69, tornado ×19,
+recovery ×15). The two-channel supply system the campaign envisioned is
+now measurably live.
+
+Incidental repairs while landing: import.meta.env?.DEV guards (finalize.ts +
+opfsArchive service — a recent conformance commit broke every raw-tsx
+diagnostic lane); getNPCPlan bundled to an options object (param-budget
+guard, ceiling 0); collection-time pool gating (scan-in-loop guard);
+warrior-intel slow spec gained the production cap invariant.
+
 ### Remaining in Phase 3/4
 - ~~3.3-VERIFY~~ DONE (2026-12-01): caught + fixed the production wiring break; organic proof ratcheted in slow tier
 - Phase 4 continuous-threat migration + vendetta-provenance + the tournament

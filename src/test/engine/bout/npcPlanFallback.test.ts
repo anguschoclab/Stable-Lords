@@ -19,7 +19,7 @@ describe('getNPCPlan — missing-stable fallback', () => {
       stableId: 'ghost-stable' as never,
     });
     const state = makeGameState({ rivals: [] });
-    const plan = getNPCPlan(state, w, FightingStyle.BashingAttack);
+    const plan = getNPCPlan({ state, w, opponentStyle: FightingStyle.BashingAttack });
     const expected = defaultPlanForWarrior(w);
     expect(plan.killDesire).toBe(expected.killDesire);
     expect(plan).toEqual(expected);

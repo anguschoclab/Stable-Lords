@@ -112,22 +112,20 @@ describe('warrior-intel production wiring (3.3-VERIFY)', () => {
 
     // Production NPC warriors carry stableId — use the stamped roster copies
     // (makeRival stamps copies; the makeWarrior template stays unstamped).
-    const planT = getNPCPlan(
-      treatment.state,
-      treatment.rival.roster[0]!,
-      treatment.oppW.style,
-      undefined,
-      treatment.oppRival.id as string,
-      treatment.oppW.id as string
-    );
-    const planC = getNPCPlan(
-      control.state,
-      control.rival.roster[0]!,
-      control.oppW.style,
-      undefined,
-      control.oppRival.id as string,
-      control.oppW.id as string
-    );
+    const planT = getNPCPlan({
+      state: treatment.state,
+      w: treatment.rival.roster[0]!,
+      opponentStyle: treatment.oppW.style,
+      opponentStableId: treatment.oppRival.id as string,
+      opponentWarriorId: treatment.oppW.id as string,
+    });
+    const planC = getNPCPlan({
+      state: control.state,
+      w: control.rival.roster[0]!,
+      opponentStyle: control.oppW.style,
+      opponentStableId: control.oppRival.id as string,
+      opponentWarriorId: control.oppW.id as string,
+    });
     expect(planT.AL).toBeGreaterThan(planC.AL ?? 0);
   });
 
@@ -157,22 +155,22 @@ describe('warrior-intel production wiring (3.3-VERIFY)', () => {
     // owner-id grudge fallback (the pre-fix meaning of `opponentId`), intel
     // keyed by warrior id must not fire — the namespaces stay separate.
     const treatment = seamFixture(true);
-    const plan = getNPCPlan(
-      treatment.state,
-      treatment.rival.roster[0]!,
-      treatment.oppW.style,
-      treatment.oppRival.owner.id as string, // owner id in the grudge slot — not a warrior id
-      treatment.oppRival.id as string
+    const plan = getNPCPlan({
+      state: treatment.state,
+      w: treatment.rival.roster[0]!,
+      opponentStyle: treatment.oppW.style,
+      opponentOwnerId: treatment.oppRival.owner.id as string, // grudge slot — not a warrior id
+      opponentStableId: treatment.oppRival.id as string,
       // no warrior id passed
-    );
+    });
     const control = seamFixture(false);
-    const planC = getNPCPlan(
-      control.state,
-      control.rival.roster[0]!,
-      control.oppW.style,
-      control.oppRival.owner.id as string,
-      control.oppRival.id as string
-    );
+    const planC = getNPCPlan({
+      state: control.state,
+      w: control.rival.roster[0]!,
+      opponentStyle: control.oppW.style,
+      opponentOwnerId: control.oppRival.owner.id as string,
+      opponentStableId: control.oppRival.id as string,
+    });
     expect(plan.AL).toBe(planC.AL);
   });
 });

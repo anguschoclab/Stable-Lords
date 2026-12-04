@@ -48,7 +48,12 @@ describe('NPC plan persistence', () => {
     const stateWithPersisted = makeGameState({
       rivals: [updated.find((r) => r.id === rival.id)!, oppRival],
     });
-    const plan = getNPCPlan(stateWithPersisted, persisted, oppW.style, 'player-1');
+    const plan = getNPCPlan({
+      state: stateWithPersisted,
+      w: persisted,
+      opponentStyle: oppW.style,
+      opponentOwnerId: 'player-1',
+    });
     // Same object — the persisted plan is used verbatim
     expect(plan).toBe(persisted.plan);
   });
@@ -66,7 +71,12 @@ describe('NPC plan persistence', () => {
       planWeek: (state.absoluteWeek ?? state.week) - 1,
       planForStableId: oppRival.id,
     };
-    const plan = getNPCPlan(state, stalePlanned as never, oppW.style, 'player-1');
+    const plan = getNPCPlan({
+      state,
+      w: stalePlanned as never,
+      opponentStyle: oppW.style,
+      opponentOwnerId: 'player-1',
+    });
     expect(plan).not.toEqual({ OE: 1, AL: 1, killDesire: 1 });
   });
 
@@ -83,7 +93,12 @@ describe('NPC plan persistence', () => {
       planWeek: state.absoluteWeek ?? state.week,
       planForStableId: 'some-other-stable',
     };
-    const plan = getNPCPlan(state, mismatched as never, oppW.style, 'player-1');
+    const plan = getNPCPlan({
+      state,
+      w: mismatched as never,
+      opponentStyle: oppW.style,
+      opponentOwnerId: 'player-1',
+    });
     expect(plan).not.toEqual({ OE: 1, AL: 1, killDesire: 1 });
   });
 

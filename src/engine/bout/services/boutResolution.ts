@@ -68,14 +68,19 @@ function handleInvalidBout(ctx: BoutContext): BoutImpact {
  * plan written for this opponent this week is honored verbatim; anything
  * stale or opponent-mismatched is recomputed through `aiPlanForWarrior`.
  */
-export function getNPCPlan(
-  state: GameState,
-  w: Warrior,
-  opponentStyle: FightingStyle,
-  opponentOwnerId?: string,
-  opponentStableId?: string,
-  opponentWarriorId?: string
-): FightPlan {
+/** Options-object bundle for {@link getNPCPlan} — the 5-param ceiling is a
+ *  ratcheted guard, and the opponent identity spans three namespaces. */
+export interface GetNPCPlanArgs {
+  state: GameState;
+  w: Warrior;
+  opponentStyle: FightingStyle;
+  opponentOwnerId?: string;
+  opponentStableId?: string;
+  opponentWarriorId?: string;
+}
+
+export function getNPCPlan(args: GetNPCPlanArgs): FightPlan {
+  const { state, w, opponentStyle, opponentOwnerId, opponentStableId, opponentWarriorId } = args;
   const rival = state.rivalMap?.get(w.stableId as string);
   if (!rival) return defaultPlanForWarrior(w);
 
@@ -132,14 +137,26 @@ function runBoutSimulation(
   const planA = applyChallengeContext(
     validCW,
     isNPCWarrior(state, validCW)
-      ? getNPCPlan(state, validCW, validCO.style, undefined, validCO.stableId as string, validCO.id as string)
+      ? getNPCPlan({
+          state,
+          w: validCW,
+          opponentStyle: validCO.style,
+          opponentStableId: validCO.stableId as string,
+          opponentWarriorId: validCO.id as string,
+        })
       : getDefaultPlan(validCW, defaultPlanForWarrior),
     _ctx.contract
   );
   const planD = applyChallengeContext(
     validCO,
     isNPCWarrior(state, validCO)
-      ? getNPCPlan(state, validCO, validCW.style, undefined, validCW.stableId as string, validCW.id as string)
+      ? getNPCPlan({
+          state,
+          w: validCO,
+          opponentStyle: validCW.style,
+          opponentStableId: validCW.stableId as string,
+          opponentWarriorId: validCW.id as string,
+        })
       : getDefaultPlan(validCO, defaultPlanForWarrior),
     _ctx.contract
   );

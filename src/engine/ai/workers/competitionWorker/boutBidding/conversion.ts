@@ -72,6 +72,8 @@ interface BidConversionCtx {
   /** Active, unlocked, bookable warriors per rival — precomputed once so
    *  per-bid collectCandidates only applies the proposer-dependent filters. */
   bookableByRival: Map<string, { warrior: Warrior; stableId: string }[]>;
+  /** Bookable player warriors — same proposer-independent hoist (1.3). */
+  bookablePlayer: { warrior: Warrior; stableId: string }[];
 }
 
 /** Builds the per-call conversion context: lookup maps + bookable memo. */
@@ -130,6 +132,14 @@ function buildConversionCtx(
     bookableByRival.set(rival.id as string, list);
   }
 
+  const bookablePlayer: { warrior: Warrior; stableId: string }[] = [];
+  for (const w of state.roster) {
+    if (!isActive(w)) continue;
+    if (lockedIds.has(w.id)) continue;
+    if (!isBookableMemo(w, state.trainingAssignments)) continue;
+    bookablePlayer.push({ warrior: w, stableId: state.player.id as string });
+  }
+
   return {
     state,
     rng,
@@ -145,6 +155,7 @@ function buildConversionCtx(
     lockedIds,
     isBookableMemo,
     bookableByRival,
+    bookablePlayer,
   };
 }
 
@@ -157,18 +168,14 @@ function collectCandidates(
   bid: BoutBid,
   cx: BidConversionCtx,
   proposerStable: { stableId: string; isPlayer: boolean },
-  rivals: RivalStableData[]
+  rivals: RivalStableData[],
+  includePlayer: boolean
 ): { warrior: Warrior; stableId: string }[] {
   const { state } = cx;
   let candidates: { warrior: Warrior; stableId: string }[] = [];
 
   if (bid.targetStableId === cx.playerStableId) {
-    for (const w of state.roster) {
-      if (!isActive(w)) continue;
-      if (bookingLocked(cx, w.id)) continue;
-      if (!cx.isBookableMemo(w, state.trainingAssignments)) continue;
-      candidates.push({ warrior: w, stableId: cx.playerStableId });
-    }
+    candidates = includePlayer ? [...cx.bookablePlayer] : [];
   } else if (bid.targetStableId) {
     // VENDETTA: target a specific rival stable
     const targetRival = cx.rivalMap.get(bid.targetStableId);
@@ -186,6 +193,11 @@ function collectCandidates(
       const list = cx.bookableByRival.get(rival.id as string);
       if (list) candidates.push(...list);
     }
+    // 1.3 — untargeted bids may select player warriors: the direction-A
+    // channel. The pairwise scorer already weights fame proximity, so the
+    // player pool competes on merit; caps/avoid-vetoes bind outcome-keyed
+    // downstream, never on bid intent.
+    if (includePlayer) candidates.push(...cx.bookablePlayer);
   }
   // V26: a warrior-pinned bid (bloodfeud) binds to that warrior only.
   if (bid.targetWarriorId) {
@@ -385,28 +397,21 @@ export function convertBidsToOffers(
       isPlayer: false,
     };
 
-    const bidTargetsPlayer = bid.targetStableId === cx.playerStableId;
-
-    // The player's avoid lists veto the proposer for player-bound offers —
-    // warrior-level marks and stable-level avoids alike.
-    if (
-      bidTargetsPlayer &&
-      (cx.playerAvoidSet.has(bid.proposingWarriorId) ||
-        cx.playerStableAvoidSet.has(proposerStable.stableId))
-    )
-      continue;
-
-    // Player-bound caps: ≤1 per proposing stable, ≤3 globally.
-    if (bidTargetsPlayer) {
-      if (cx.playerOfferTotal >= MAX_PLAYER_OFFERS_GLOBAL) continue;
-      if (
-        (cx.playerOffersByStable.get(proposerStable.stableId) ?? 0) >= MAX_PLAYER_OFFERS_PER_RIVAL
-      )
-        continue;
-    }
+    // Player-pool gating is OUTCOME-keyed (1.3): the caps and the player's
+    // avoid vetoes bind whenever a bid would LAND on a player warrior —
+    // intended or incidental alike. Collection-gated rather than bid-killing,
+    // so a cap-exhausted untargeted bid still books a rival opponent; a
+    // player-targeted vendetta bid finds an empty pool and dies as before.
+    const proposerAvoidedByPlayer =
+      cx.playerAvoidSet.has(bid.proposingWarriorId) ||
+      cx.playerStableAvoidSet.has(proposerStable.stableId);
+    const playerCapReached =
+      cx.playerOfferTotal >= MAX_PLAYER_OFFERS_GLOBAL ||
+      (cx.playerOffersByStable.get(proposerStable.stableId) ?? 0) >= MAX_PLAYER_OFFERS_PER_RIVAL;
+    const includePlayer = !proposerAvoidedByPlayer && !playerCapReached;
 
     // Find candidate opponents based on bid criteria
-    let candidates = collectCandidates(bid, cx, proposerStable, rivals);
+    let candidates = collectCandidates(bid, cx, proposerStable, rivals, includePlayer);
     candidates = fameFilter(candidates, bid, cx.paired);
     if (candidates.length === 0) continue;
 
@@ -428,7 +433,7 @@ export function convertBidsToOffers(
     offers.push(offer);
     cx.paired.add(bid.proposingWarriorId);
     cx.paired.add(opponent.id);
-    if (bidTargetsPlayer) {
+    if (bestCandidate.stableId === cx.playerStableId) {
       cx.playerOfferTotal++;
       cx.playerOffersByStable.set(
         proposerStable.stableId,

@@ -252,3 +252,149 @@ describe('player-directed bids', () => {
     expect(bids.some((b) => b.proposingWarriorId === available.id)).toBe(true);
   });
 });
+
+describe('untargeted-bid player pool inclusion (1.3)', () => {
+  // RED 2026-12-01 — the direction-A channel is structurally dead: untargeted
+  // bids iterate rival stables only, so state.roster is invisible unless a
+  // vendetta explicitly targets the player. Funnel evidence across every
+  // seed: zero rival-bid offers, ever. The conversion.ts item: untargeted
+  // bids may select player warriors (the pairwise scorer already weights
+  // fame proximity); caps + player avoid-vetoes re-key on the OUTCOME
+  // (opponent is a player warrior), not the bid's intent.
+  const untargetedBid = (warriorId: string, priority = 5) => ({
+    proposingWarriorId: warriorId,
+    priority,
+    description: 'red-spec',
+  });
+
+  function convertFor(
+    bids: { proposingWarriorId: string; priority: number; description?: string }[],
+    rivals: ReturnType<typeof makeRival>[],
+    state: ReturnType<typeof makeGameState>
+  ) {
+    return convertBidsToOffers(
+      bids.map((bid) => ({ bid: bid as never, rivalId: rivals[0]!.id as string })),
+      rivals,
+      state,
+      new SeededRNG(1),
+      new Set()
+    );
+  }
+
+  it('an untargeted bid may select a player warrior when only player opponents exist', () => {
+    const state = makeGameState({ roster: playerRoster() });
+    const proposer = makeWarrior({ fame: 100 });
+    const rival = makeRival({ roster: [proposer] });
+    // No other rival stables — the untargeted pool is empty of rival warriors.
+    const offers = convertFor(
+      [untargetedBid(proposer.id as string)],
+      [rival],
+      state
+    );
+    expect(offers).toHaveLength(1);
+    const playerWarriorIds = new Set(state.roster.map((w) => w.id as string));
+    expect(offers[0]!.warriorIds.some((id) => playerWarriorIds.has(id as string))).toBe(true);
+    expect(offers[0]!.promoterId).toBeDefined();
+  });
+
+  it('per-rival cap binds on outcome: two untargeted bids, only player opponents → one offer', () => {
+    const state = makeGameState({ roster: playerRoster() });
+    const w1 = makeWarrior({ fame: 100 });
+    const w2 = makeWarrior({ fame: 100 });
+    const rival = makeRival({ roster: [w1, w2] });
+    const offers = convertFor(
+      [untargetedBid(w1.id as string), untargetedBid(w2.id as string)],
+      [rival],
+      state
+    );
+    // MAX_PLAYER_OFFERS_PER_RIVAL = 1 — keyed on the opponent being a player
+    // warrior, not on the bid targeting the player.
+    expect(offers).toHaveLength(1);
+  });
+
+  it('global cap binds on outcome: five stables bid, exactly three player-bound offers', () => {
+    // Player warriors all fame-proximal (decisively outscore the fame-20
+    // rival pool); enough of them that pairing exclusivity never binds.
+    const state = makeGameState({
+      roster: [96, 100, 104, 98].map((f) => makeWarrior({ fame: f })),
+    });
+    // Rival warriors carry winning careers — the pairwise scorer's win-rate
+    // term (+20 for a winless opponent) makes the zero-career player warriors
+    // decisively attractive even against fame-equal rival candidates (who
+    // otherwise win ties by pool ordering).
+    const winningCareer = { wins: 5, losses: 0, kills: 0 } as never;
+    const proposers = [0, 1, 2, 3, 4].map(() =>
+      makeWarrior({ fame: 100, career: winningCareer })
+    );
+    const rivals = proposers.map((w) =>
+      makeRival({ roster: [w, makeWarrior({ fame: 20, career: winningCareer })] })
+    );
+    const offers = convertBidsToOffers(
+      proposers.map((w, i) => ({
+        bid: untargetedBid(w.id as string) as never,
+        rivalId: rivals[i]!.id as string,
+      })),
+      rivals,
+      state,
+      new SeededRNG(1),
+      new Set()
+    );
+    const playerWarriorIds = new Set(state.roster.map((w) => w.id as string));
+    const playerBound = offers.filter((o) =>
+      o.warriorIds.some((id) => playerWarriorIds.has(id as string))
+    );
+    // MAX_PLAYER_OFFERS_GLOBAL = 3, outcome-keyed — pre-fix this is 0
+    // because player warriors never enter the untargeted pool at all.
+    expect(playerBound).toHaveLength(3);
+  });
+
+  it('cap-exhausted bids fall back to rival opponents rather than dying', () => {
+    const state = makeGameState({ roster: [makeWarrior({ fame: 100 }), makeWarrior({ fame: 100 })] });
+    const w1 = makeWarrior({ fame: 100 });
+    const w2 = makeWarrior({ fame: 100 });
+    const rival = makeRival({ roster: [w1, w2] });
+    // Fallback pool: far-fame rival warriors — less attractive than the
+    // fame-proximal player warriors, but bookable.
+    const fallback = makeRival({ roster: [makeWarrior({ fame: 20 }), makeWarrior({ fame: 20 })] });
+    const offers = convertBidsToOffers(
+      [untargetedBid(w1.id as string), untargetedBid(w2.id as string)].map((bid) => ({
+        bid: bid as never,
+        rivalId: rival.id as string,
+      })),
+      [rival, fallback],
+      state,
+      new SeededRNG(1),
+      new Set()
+    );
+    // First bid takes a player warrior (fame-proximal); the cap then binds
+    // and the second bid falls back to a rival opponent instead of dying.
+    expect(offers).toHaveLength(2);
+    const playerWarriorIds = new Set(state.roster.map((w) => w.id as string));
+    const playerBound = offers.filter((o) =>
+      o.warriorIds.some((id) => playerWarriorIds.has(id as string))
+    );
+    expect(playerBound).toHaveLength(1);
+  });
+
+  it('player avoid-veto binds on outcome: avoided proposers never land on player warriors incidentally', () => {
+    const state = makeGameState({ roster: [makeWarrior({ fame: 100 })] });
+    const proposer = makeWarrior({ fame: 100 });
+    const rival = makeRival({ roster: [proposer] });
+    const fallback = makeRival({ roster: [makeWarrior({ fame: 20 })] });
+    state.playerAvoids = [proposer.id];
+    const offers = convertBidsToOffers(
+      [{ bid: untargetedBid(proposer.id as string) as never, rivalId: rival.id as string }],
+      [rival, fallback],
+      state,
+      new SeededRNG(1),
+      new Set()
+    );
+    const playerWarriorIds = new Set(state.roster.map((w) => w.id as string));
+    expect(
+      offers.filter((o) => o.warriorIds.some((id) => playerWarriorIds.has(id as string)))
+    ).toHaveLength(0);
+    // ...but the bid still books a rival opponent — the veto shields the
+    // player, it doesn't gag the proposer.
+    expect(offers).toHaveLength(1);
+  });
+});

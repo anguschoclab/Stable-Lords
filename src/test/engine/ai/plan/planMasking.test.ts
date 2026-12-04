@@ -73,7 +73,13 @@ describe('getNPCPlan — masked-plan recompute guard', () => {
     expect(maskedW.planMasked).toBe(true);
 
     const resState = makeGameState({ rivals: [updatedRival, oppRival] });
-    const plan = getNPCPlan(resState, maskedW, oppW.style, 'player-1', oppRival.id as string);
+    const plan = getNPCPlan({
+      state: resState,
+      w: maskedW,
+      opponentStyle: oppW.style,
+      opponentOwnerId: 'player-1',
+      opponentStableId: oppRival.id as string,
+    });
     // The decoy's inverted OE must not leak into resolution.
     expect(plan.OE).not.toBe(maskedW.plan!.OE);
     expect(plan).not.toBe(maskedW.plan);

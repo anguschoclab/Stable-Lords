@@ -16,6 +16,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { runSimulation } from '#scripts/simulation-harness';
+import { WARRIOR_INTEL_CAP } from '@/engine/ai/memory/intelDossier';
 import type { GameState } from '@/types/state.types';
 
 interface IntelTexture {
@@ -25,6 +26,7 @@ interface IntelTexture {
   totalEntries: number;
   tierTexture: Record<string, number>;
   stDominant: number;
+  maxEntriesInOneDossier: number;
 }
 
 function measureWorld(state: GameState): IntelTexture {
@@ -32,6 +34,7 @@ function measureWorld(state: GameState): IntelTexture {
   let totalEntries = 0;
   let dossierCount = 0;
   let stDominant = 0;
+  let maxEntriesInOneDossier = 0;
   const tierTexture: Record<string, number> = {};
   for (const rival of state.rivals ?? []) {
     const dossiers = rival.agentMemory?.opponentDossiers ?? {};
@@ -41,6 +44,7 @@ function measureWorld(state: GameState): IntelTexture {
       const entries = Object.entries(d.warriorIntel ?? {});
       if (entries.length > 0) {
         mine += entries.length;
+        if (entries.length > maxEntriesInOneDossier) maxEntriesInOneDossier = entries.length;
         for (const [, e] of entries) {
           tierTexture[e.encumbranceTier] = (tierTexture[e.encumbranceTier] ?? 0) + 1;
           if (e.topAttrs[0] === 'ST') stDominant++;
@@ -57,6 +61,7 @@ function measureWorld(state: GameState): IntelTexture {
     totalEntries,
     tierTexture,
     stDominant,
+    maxEntriesInOneDossier,
   };
 }
 
@@ -91,6 +96,9 @@ describe('organic warrior intel — slow-tier production proof (3.3-VERIFY)', ()
       const heavySurface = (m.tierTexture['HEAVY'] ?? 0) + (m.tierTexture['OVER'] ?? 0);
       expect(heavySurface).toBeGreaterThanOrEqual(100);
       expect(m.stDominant).toBeGreaterThanOrEqual(200);
+      // Memory bound holds in production — stalest-first eviction never
+      // lets a dossier exceed the cap, no matter how many warriors are seen.
+      expect(m.maxEntriesInOneDossier).toBeLessThanOrEqual(WARRIOR_INTEL_CAP);
     }
   );
 });

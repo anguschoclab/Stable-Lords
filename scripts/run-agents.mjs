@@ -15,7 +15,9 @@
  * Two CLI backends are supported (--cli, default agy):
  *   agy     Devin CLI — `agy --agent <name> -p <prompt>`. Discovers the
  *           agents via the `.agents/agents -> ../.claude/agents` symlink
- *           (project-scoped subagent profiles).
+ *           (project-scoped subagent profiles). If discovery fails — common
+ *           on Windows checkouts where core.symlinks=false materializes the
+ *           symlink as a text file — the runner falls back to --inject mode.
  *   claude  Claude Code — `claude -p --agent <name> <prompt>`. Discovers
  *           `.claude/agents/` natively. Requires `claude auth login` or
  *           ANTHROPIC_API_KEY.
@@ -138,7 +140,12 @@ function parseArgs(argv) {
         break;
       case '-h':
       case '--help':
-        execSync(`sed -n '3,40p' ${join(REPO, 'scripts', 'run-agents.mjs')}`, { stdio: 'inherit' });
+        console.log(
+          readFileSync(join(REPO, 'scripts', 'run-agents.mjs'), 'utf8')
+            .split(/\r?\n/)
+            .slice(2, 40)
+            .join('\n')
+        );
         process.exit(0);
       default:
         fail(`unknown option ${a}`);
@@ -162,6 +169,8 @@ const shOk = (cmd) => {
     return null;
   }
 };
+const commandExists = (cmd) =>
+  shOk(process.platform === 'win32' ? `where ${cmd}` : `command -v ${cmd}`) !== null;
 
 // ------------------------------------------------------------ discovery
 function discoverAgents() {
@@ -180,7 +189,7 @@ function discoverAgents() {
 
 // ------------------------------------------------------------ preflight
 function preflight(opts) {
-  if (!shOk(`command -v ${opts.cli}`)) fail(`\`${opts.cli}\` CLI not on PATH`);
+  if (!commandExists(opts.cli)) fail(`\`${opts.cli}\` CLI not on PATH`);
   if (!opts.ignoreAuth) {
     if (opts.cli === 'claude') {
       const raw = shOk('claude auth status') ?? '';
@@ -197,11 +206,15 @@ function preflight(opts) {
     } else if (!opts.inject) {
       // agy: verify it can discover the project agents (the .agents/agents
       // symlink) — a silent discovery failure would run generic sessions.
+      // Windows checkouts often materialize that symlink as a text file when
+      // core.symlinks=false, so fall back to prompt injection instead of
+      // making the default runner unusable on the host platform.
       const listed = shOk('agy agents') ?? '';
       if (!listed.includes('scout') && !listed.includes('mason')) {
-        fail(
-          'agy does not see the project agents — expected the .agents/agents -> ../.claude/agents symlink. --inject bypasses this check'
+        console.warn(
+          'run-agents: agy does not see the project agents; falling back to --inject mode'
         );
+        opts.inject = true;
       }
     }
   }

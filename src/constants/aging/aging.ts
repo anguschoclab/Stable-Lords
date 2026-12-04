@@ -16,10 +16,13 @@ export const WARRIOR_AGING = {
   FORCED_RETIREMENT_MAX: 32,
   /** Weekly hazard at the top of the retirement ramp (age MAX−1), before
    *  the guaranteed hard cap. Scales linearly from zero at MIN. Halved
-   *  0.15 → 0.075 (plan item 10): weekly compounding made the window a
-   *  cliff — 7.5%/wk at 29 is ~98%/yr. At 0.075 the ramp descends over
-   *  years: ~27% annual survival at 28, ~7% at 30, spread exit ages. */
-  WEEKLY_HAZARD_MAX: 0.075,
+   *  0.15 → 0.075 (plan item 10), then flattened 0.075 → 0.045 (item 10c
+   *  adjudication): at 0.075 the window was degenerate — 48% of entrants
+   *  exited during their age-27 year and P(reach 30) was 1.9%, so canon
+   *  veterans in their 30s did not exist. At 0.045: P(reach 30) ≈ 9%,
+   *  P(reach 31) ≈ 2% — veterans exist but stay rare. Turnover cost is
+   *  minimal because arena death, not retirement, is the majority exit. */
+  WEEKLY_HAZARD_MAX: 0.045,
 } as const;
 
 // ─── Trainer Aging ─────────────────────────────────────────────────────────

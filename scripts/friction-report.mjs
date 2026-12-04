@@ -115,10 +115,10 @@ function printReport(commits, days) {
 
 function main() {
   const days = parseDays(process.argv);
-  const raw = execSync(
-    `git log --since="${days} days ago" --format="%x1e%ct%x1f%s" --numstat`,
-    { encoding: 'utf8', maxBuffer: 128 * 1024 * 1024 }
-  );
+  const raw = execSync(`git log --since="${days} days ago" --format="%x1e%ct%x1f%s" --numstat`, {
+    encoding: 'utf8',
+    maxBuffer: 128 * 1024 * 1024,
+  });
   printReport(parseGitLog(raw), days);
 }
 

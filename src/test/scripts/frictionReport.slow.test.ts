@@ -38,8 +38,14 @@ describe('friction-report.mjs', () => {
   });
 
   it('counts every commit in the window, not only the first record', () => {
+    const before = expectedCommitCount(30);
     const out = runReport(30);
-    expect(out).toContain(`last 30 days (${expectedCommitCount(30)} commits)`);
+    const after = expectedCommitCount(30);
+    const reported = Number(out.match(/last 30 days \((\d+) commits\)/)?.[1]);
+
+    expect(Number.isFinite(reported)).toBe(true);
+    expect(reported).toBeGreaterThanOrEqual(Math.min(before, after));
+    expect(reported).toBeLessThanOrEqual(Math.max(before, after));
   });
 
   it('honours a custom --days window', () => {

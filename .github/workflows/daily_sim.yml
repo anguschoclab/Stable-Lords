@@ -17,7 +17,7 @@ jobs:
           token: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.0
+          bun-version-file: package.json
       - run: bun install
       - run: bun run scripts/daily_oracle.ts
       - name: Commit report to bot branch and open PR

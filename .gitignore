@@ -38,6 +38,8 @@ fix_*.cjs
 .jules/
 .Jules/
 .claude/backups/
+.claude/settings.local.json
+.devin/*.local.json
 .playwright-mcp/
 
 # Debug scripts at repo root

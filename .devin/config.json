@@ -1,0 +1,37 @@
+{
+  "read_config_from": {
+    "agents_standard": true,
+    "claude": true
+  },
+  "permissions": {
+    "allow": [
+      "Exec(bun run test)",
+      "Exec(bun run lint)",
+      "Exec(bun run type-check)",
+      "Exec(bun run build)",
+      "Exec(bun run e2e)",
+      "Exec(bun run friction-report)",
+      "Exec(bun run dead-code)",
+      "Exec(bun run dupes)",
+      "Exec(bunx vitest)",
+      "Exec(git status)",
+      "Exec(git diff)",
+      "Exec(git log)",
+      "Exec(git show)"
+    ],
+    "ask": [
+      "Exec(bun run agents)",
+      "Exec(bun run avatar:generate)",
+      "Exec(bun run bard:daily)",
+      "Exec(rm)",
+      "Exec(git push)",
+      "Exec(git reset)",
+      "Exec(git rebase)",
+      "Exec(npm)",
+      "Exec(yarn)",
+      "Exec(pnpm)",
+      "Write(.env*)"
+    ],
+    "deny": ["Exec(sudo)"]
+  }
+}

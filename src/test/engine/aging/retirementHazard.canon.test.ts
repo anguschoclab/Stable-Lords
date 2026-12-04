@@ -59,4 +59,14 @@ describe('retirement hazard shape (item 10)', () => {
     const r = checkForcedRetirement(WARRIOR_AGING.FORCED_RETIREMENT_MAX, false, rng as never, 'probe', false);
     expect(r.retired).toBe(true);
   });
+
+  it('unconditional veteran presence: a meaningful share of window-entrants fight into their 30s', () => {
+    // Item 10c blind-spot closure. The conditional floors above can pass
+    // while the window is degenerate: at WEEKLY_HAZARD_MAX 0.075 only 1.9%
+    // of warriors entering at 27 ever reach 30 — canon veterans in their
+    // 30s effectively do not exist. Compound the exact weekly hazards:
+    // P(reach 30) = annualSurvival(27) × annualSurvival(28) × annualSurvival(29).
+    const reach30 = annualSurvival(27) * annualSurvival(28) * annualSurvival(29);
+    expect(reach30).toBeGreaterThanOrEqual(0.05);
+  });
 });

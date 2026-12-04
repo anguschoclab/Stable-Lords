@@ -106,6 +106,8 @@ only for random-fallback pairing.
 - **C4-VERIFY**: determinism regression + multi-seed funnel comparison;
   slow-tier organic ratchet that TV challenges actually precede normal ones.
 
+## PROGRESS: F4b victor stamping LANDED (2026-12-04) — champion carries tournamentVictorUntil; the initial failure was placement inside the V27 classId conditional instead of the general completion path. NEXT: C1-RED remainder — claim-type + migration specs.
+
 ## Constraints
 
 - Test-first throughout; narrow commits (parallel combat campaign active).

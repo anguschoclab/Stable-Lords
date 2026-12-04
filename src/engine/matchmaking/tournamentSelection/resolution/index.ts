@@ -123,6 +123,23 @@ function finalizeRound(args: FinalizeRoundArgs): {
     updatedState = awardTournamentPrizes(updatedTournament ?? resolvedTournament, updatedState);
   }
 
+  // V24-F4b: persist victor status on the champion warrior — the
+  // tournament-victor challenge precedence class keys off this stamp.
+  if (isComplete && championWarrior) {
+    const stamp = {
+      tournamentId: String(tournamentId),
+      week: updatedState.week ?? 0,
+      year: updatedState.year ?? 1,
+    };
+    const stampRoster = <T extends { id: unknown }>(roster: T[] | undefined): T[] =>
+      (roster ?? []).map((w) => (w.id === championWarrior.id ? { ...w, tournamentVictorUntil: stamp } : w));
+    updatedState.roster = stampRoster(updatedState.roster) as typeof updatedState.roster;
+    updatedState.rivals = (updatedState.rivals ?? []).map((r) => ({
+      ...r,
+      roster: stampRoster(r.roster) as typeof r.roster,
+    }));
+  }
+
   // V27 TV elevation: a class champion earns a Champions-class invite in the
   // next cycle — winning a lower class promotes you regardless of frozen FE.
   if (isComplete && resolvedTournament.classId && resolvedTournament.classId !== 'champions') {

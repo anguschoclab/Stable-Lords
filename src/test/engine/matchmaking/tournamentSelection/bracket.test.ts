@@ -222,3 +222,29 @@ describe('resolveRound — full bracket completes in 6 rounds', () => {
     expect(Object.values(champ.attributes).some((v) => v > 10)).toBe(true);
   });
 });
+
+describe('tournament-victor persistence (V24-F4b)', () => {
+  it('stamps the champion warrior with tournamentVictorUntil when the bracket completes', () => {
+    // Canon M1 prerequisite: victor status must persist per-warrior for the
+    // tournament-victor challenge class to exist. simulateFight resolves A,
+    // so w0 champions the 6-man bracket — the stamp carries the tournament
+    // identity; non-champions stay unstamped.
+    const warriors = makeAlternatingField(6);
+    const state = makeSplitTournamentState(warriors);
+    const tourneyId = state.tournaments[0]!.id;
+
+    const updated = resolveCompleteTournament(state, tourneyId, 99);
+
+    const allWarriors = [
+      ...(updated.roster ?? []),
+      ...(updated.rivals ?? []).flatMap((r) => r.roster ?? []),
+    ];
+    const champion = allWarriors.find((w) => w.id === 'w0');
+    expect((champion as never as Record<string, unknown>)?.tournamentVictorUntil).toMatchObject({
+      tournamentId: tourneyId,
+    });
+    for (const w of allWarriors.filter((x) => x.id !== 'w0')) {
+      expect((w as never as Record<string, unknown>).tournamentVictorUntil).toBeUndefined();
+    }
+  });
+});

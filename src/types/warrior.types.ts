@@ -182,6 +182,11 @@ export interface StrategyMemory {
 
 /** A warrior: attributes, career, hidden factors, and tournament state. */
 export interface Warrior {
+  /** V24-F4b: reigning tournament-victor status — stamped when the warrior
+   *  wins a tier final, entitling their challenges to the tournament-victor
+   *  precedence class (canon M1). Lapses silently on retirement/death. */
+  tournamentVictorUntil?: { tournamentId: string; week: number; year: number };
+
   id: WarriorId;
   name: string;
   style: FightingStyle;

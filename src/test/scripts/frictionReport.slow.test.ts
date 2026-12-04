@@ -21,12 +21,25 @@ function runReport(days = 30): string {
   });
 }
 
+function expectedCommitCount(days: number): number {
+  const out = execFileSync('git', ['rev-list', '--count', `--since=${days} days ago`, 'HEAD'], {
+    cwd: REPO,
+    encoding: 'utf8',
+  });
+  return Number(out.trim());
+}
+
 describe('friction-report.mjs', () => {
   it('runs against repo history and prints the three documented sections', () => {
     const out = runReport(30);
     expect(out).toMatch(/commit-type mix/i);
     expect(out).toMatch(/rework rate/i);
     expect(out).toMatch(/re-fixed within 7 days/i);
+  });
+
+  it('counts every commit in the window, not only the first record', () => {
+    const out = runReport(30);
+    expect(out).toContain(`last 30 days (${expectedCommitCount(30)} commits)`);
   });
 
   it('honours a custom --days window', () => {

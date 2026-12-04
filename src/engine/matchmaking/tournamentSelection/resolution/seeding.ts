@@ -79,7 +79,7 @@ export function resolveChampion(
   winners: BracketWarrior[],
   state: GameState,
   tournament: TournamentEntry
-): { name: string; epithet?: string } | undefined {
+): (BracketWarrior & { epithet?: string }) | undefined {
   const finalsBout = [...bracket]
     .filter((b) => !b.isBronzeMatch)
     .sort((a, b) => b.round - a.round || a.matchIndex - b.matchIndex)[0];

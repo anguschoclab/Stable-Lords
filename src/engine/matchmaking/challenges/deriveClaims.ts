@@ -1,0 +1,96 @@
+/**
+ * deriveClaims — observability-first claim derivation (V24-F1 phase C2).
+ *
+ * Pure: reads the existing challenge/feud/victor state shapes and produces
+ * the canon M1 claim records. Nothing consumes these for enforcement yet —
+ * C3 designs the ordering resolution against the texture this records.
+ */
+import type { BloodfeudMark } from '@/types/state/gameState';
+import type { WarriorId } from '@/types/shared.types';
+import type { ChallengeClaim } from './types';
+import { deriveAbsoluteWeek } from '@/engine/core/absoluteWeek';
+
+/** One season in weeks — the v1 victor-reign window (adjudicable, see plan). */
+export const VICTOR_REIGN_WEEKS = 13;
+
+export interface DeriveClaimsArgs {
+  week: number;
+  playerStableId: string;
+  playerChallenges: string[];
+  bloodfeudMarks?: BloodfeudMark[];
+}
+
+/**
+ * Derive this week's challenge claims.
+ * - playerChallenges occurrences → normal claims, ordinal by occurrence
+ *   order (first 1, second 2, third+ dropped — canon double-challenge cap)
+ * - live bloodfeud marks → bloodfeud claims owed-stable → killer
+ * No TV claims in v1: victor-directed targeting doesn't exist yet — the
+ * entitlement texture is reported separately by deriveVictorEntitlements.
+ */
+export function deriveClaims(args: DeriveClaimsArgs): ChallengeClaim[] {
+  const claims: ChallengeClaim[] = [];
+
+  for (const mark of args.bloodfeudMarks ?? []) {
+    if (mark.expiresWeek > args.week) {
+      claims.push({
+        challengerStableId: mark.owedStableId,
+        targetId: mark.killerWarriorId as WarriorId,
+        class: 'bloodfeud',
+        ordinal: 1,
+        weekIssued: args.week,
+      });
+    }
+  }
+
+  const occurrences = new Map<string, number>();
+  for (const targetId of args.playerChallenges) {
+    const n = (occurrences.get(targetId) ?? 0) + 1;
+    occurrences.set(targetId, n);
+    if (n > 2) continue; // canon double-challenge ceiling
+    claims.push({
+      challengerStableId: args.playerStableId,
+      targetId: targetId as WarriorId,
+      class: 'normal',
+      ordinal: n as 1 | 2,
+      weekIssued: args.week,
+    });
+  }
+
+  return claims;
+}
+
+export interface VictorEntitlement {
+  warriorId: string;
+  stableId: string | undefined;
+  tournamentId: string;
+}
+
+/**
+ * Reigning tournament victors — a victor reigns for VICTOR_REIGN_WEEKS from
+ * their win (v1 recording window, adjudicable). Reported separately from
+ * claims because victor-DIRECTED targeting doesn't exist yet; C3 needs the
+ * texture of how often victors even exist before deciding what their
+ * precedence is worth.
+ */
+export function deriveVictorEntitlements(args: {
+  warriors: {
+    id: string;
+    stableId?: string;
+    tournamentVictorUntil?: { tournamentId: string; week: number; year: number };
+  }[];
+  week: number;
+  year: number;
+}): VictorEntitlement[] {
+  const out: VictorEntitlement[] = [];
+  const nowAbsolute = deriveAbsoluteWeek(args.year, args.week);
+  for (const w of args.warriors) {
+    const stamp = w.tournamentVictorUntil;
+    if (!stamp) continue;
+    const stampAbsolute = deriveAbsoluteWeek(stamp.year, stamp.week);
+    if (nowAbsolute - stampAbsolute < VICTOR_REIGN_WEEKS) {
+      out.push({ warriorId: w.id, stableId: w.stableId, tournamentId: stamp.tournamentId });
+    }
+  }
+  return out;
+}

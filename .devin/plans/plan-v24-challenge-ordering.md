@@ -106,7 +106,18 @@ only for random-fallback pairing.
 - **C4-VERIFY**: determinism regression + multi-seed funnel comparison;
   slow-tier organic ratchet that TV challenges actually precede normal ones.
 
-## PROGRESS: F4b victor stamping LANDED (2026-12-04) — champion carries tournamentVictorUntil; the initial failure was placement inside the V27 classId conditional instead of the general completion path. NEXT: C1-RED remainder — claim-type + migration specs.
+## PROGRESS log
+
+- F4b victor stamping LANDED (2026-12-04) — champion carries tournamentVictorUntil; the initial failure was placement inside the V27 classId conditional instead of the general completion path.
+- C1/C2 partial LANDED (2026-12-04): ChallengeClaim type + CHALLENGE_CLASS_PRECEDENCE + deriveClaims/deriveVictorEntitlements (observability-only, pure). 8/8 spec green. VICTOR_REIGN_WEEKS 13 (one season, adjudicable). DESIGN REFINEMENT: no state persistence — measurement runs through the slow-tier probe instead of adding schema/serialization/truncation plumbing ahead of need; persistence lands with enforcement in C3.
+- TYPE-DISCIPLINE CATCH: resolveChampion's declared return type was narrower than runtime ({name,epithet} vs full warrior objects) — vitest strips types so the F4b stamp worked in tests while tsc correctly errored. Widened resolveChampion AND FinalizeRoundArgs honestly. Same trap family as the 3.3 wiring break: type-narrowing lies are invisible to tests.
+
+## CLAIM TEXTURE measurement (26wk elite seed 12345, week-27 snapshot)
+
+- reigningVictors: 3 — the victor class has real standing population; TV precedence is worth enforcing once victors can direct challenges
+- playerChallengeMarks: 0 — autonomous sims never issue player challenges (interactive-only UX); organic player-claim texture is UNMEASURABLE through sim harnesses. C3 design must not depend on it.
+- liveBloodfeudMarks: 0 at snapshot — thin at any single week (4-week expiry), but the only ORGANIC claim source in v1.
+- C3 DESIGN IMPLICATION: enforcement value concentrates on bloodfeud claims vs ordinary matchmaking + rival bids. Multiple simultaneous feuds on one killer are the organic competition the canon ordering resolves. TV claims need a victor-targeting decision surface that doesn't exist yet — v1 enforcement should cover bloodfeud→normal ordering and leave TV recording-only.
 
 ## Constraints
 

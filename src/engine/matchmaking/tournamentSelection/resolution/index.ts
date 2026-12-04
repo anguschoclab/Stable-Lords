@@ -89,7 +89,7 @@ interface FinalizeRoundArgs {
   tournamentId: string;
   bracket: TournamentBout[];
   isComplete: boolean;
-  championWarrior: { name: string; epithet?: string } | undefined;
+  championWarrior: (BracketWarrior & { epithet?: string }) | undefined;
 }
 
 /**

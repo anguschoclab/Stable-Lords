@@ -674,6 +674,31 @@ warrior-intel slow spec gained the production cap invariant.
   inverted-percentile 0, and fame ratio needs a rival field — thin fixtures
   silently produce sub-floor scores.
 - **4.0b negotiation+crown DONE** (`4be239800`) — see above entries.
+- **Param-budget refactor** (`741b6f85c`): pickWeeklyIntent is now an options
+  object (seed/rng/perception/probe) — the probe addition had pushed it to
+  6 plain params against the ratcheted-zero ceiling. ALL positional call
+  sites migrated; 83/83 intent surface green.
+- **CRITICAL VERIFICATION-LANE TRAP** (documented for every future session):
+  `bun x tsc --noEmit` against the root tsconfig is a SILENT NO-OP — the
+  root is a references-only shell with `files: []`, so it type-checks
+  NOTHING while exiting 0. The real lane is `bun run type-check`
+  (tsr generate + typescript7 --build). Session-long reliance on the no-op
+  lane meant type hygiene was only verified at the end; the behavioral
+  suites are runtime-true regardless, but several unused-var/type errors
+  surfaced only when the real lane ran. Never substitute the shortcut.
+- **4.2 funnel evidence** (elite s12345 25wk, post-Phase-4): rival-bid
+  channel stable at 32 offers (the pressure systems modulate negotiation,
+  not bid volume — as designed); negotiation texture shows the continuous
+  migration biting: purse-fit declines x4 (squeeze), tournament-hunger x3.
+  Player fights 18 vs post-1.3's 25, signed 16 vs 20 — single-run noise vs
+  pressure-system signal NOT adjudicated; the multi-seed pass is the
+  instrument for exactly this. Decline texture remains legitimate world
+  friction (already-booked x57, tornado x20, recovery x10).
+- **4.2-VERIFY partial**: e2e dominance-provenance pin landed + green (G.2,
+  4/4 slow). REMAINING for next session: funnel pressure metrics run
+  (offer-funnel-diag with vendetta/pressure texture), plus the multi-seed
+  confirmation pass over the Phase-4 world behavior. Tournament bracket
+  seeding adjudication STILL open for the user.
 - **File-budget ratchet upheld**: my own campaign growth pushed
   buildConversionCtx (81), populateInitialWorld (84), applyStrategicLayer
   (91) over the 80-line band — count went 22→24. Decomposed the first two

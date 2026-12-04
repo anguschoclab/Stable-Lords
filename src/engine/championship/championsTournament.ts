@@ -77,6 +77,7 @@ export function buildChampionsTournament(
     season: state.season,
     rng: new SeededRNG(((state.absoluteWeek ?? week - 1) + 1) * 733),
     year: state.year ?? 1,
+    rankings: state.realmRankings,
   });
 
   return mergeImpacts([

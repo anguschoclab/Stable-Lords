@@ -76,6 +76,7 @@ function emitClassBracket(args: {
     season: cycle.season ?? state.season,
     rng: seedRng,
     year: state.year ?? 1,
+    rankings: state.realmRankings,
   });
   tournament.classId = spec.id;
   return tournament;

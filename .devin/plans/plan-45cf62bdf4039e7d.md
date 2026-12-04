@@ -714,6 +714,22 @@ warrior-intel slow spec gained the production cap invariant.
   dominance-provenance pin landed + green (G.2, 4/4 slow); multi-seed
   verdict above. Tournament bracket seeding adjudication STILL open for
   the user — the last Phase-4 item.
+- **4.1 tournament bracket seeding — APPROVED + IMPLEMENTED** (2026-12-04):
+  user adjudicated "seed the brackets" over open-draw tradition.
+  buildTournament now arranges canonical seed positions instead of wholesale
+  shuffle: ranked entrants sort by overallRank, unranked tail seeds after
+  (rng-shuffled among themselves — bracket variety preserved where seeding
+  is meaningless). Canonical positions via recursive 1,2 nesting
+  (`canonicalSeedOrder`): 1v2 final-only, top-4 semis-only, top-8
+  quarters-only. Non-pow2 fields pad to the next power of two — byes fall
+  to the WORST seeds (size+1 pairing argument proves both-empty pairs
+  impossible and empties always land in the D position, matching the
+  existing bye mechanism exactly). Rankings threaded through all three call
+  sites (core/emission/championsTournament). RED-first: 5 seeding pins
+  (opposite-halves, top-8 separation, quarter distribution, input-order
+  independence, bye placement). Zero fallout: 518/518 matchmaking +
+  702/702 championship+pipeline — pre-built bracket fixtures unaffected,
+  unranked fields preserve legacy shuffle texture.
 - **File-budget ratchet upheld**: my own campaign growth pushed
   buildConversionCtx (81), populateInitialWorld (84), applyStrategicLayer
   (91) over the 80-line band — count went 22→24. Decomposed the first two

@@ -129,6 +129,28 @@ interface BuildTournamentArgs {
   season: Season;
   rng: SeededRNG;
   year?: number;
+  /** Realm rankings driving canonical bracket seeding — entrants absent here
+   *  seed after every ranked warrior (rng-shuffled among themselves). */
+  rankings?: Record<string, { overallRank: number }>;
+}
+
+/**
+ * Canonical bracket seed positions — the recursive 1,2 nesting of standard
+ * bracket topology: slot order for a power-of-two bracket size, so seed 1
+ * meets seed 2 only in the final, seeds 1-4 not before the semis, seeds 1-8
+ * not before the quarters. Adjacent slot pairs always sum to size+1 with the
+ * smaller seed in the even slot — which is why bye slots (the high seed
+ * numbers of a padded field) always land in the D position.
+ */
+function canonicalSeedOrder(size: number): number[] {
+  let order = [1, 2];
+  while (order.length < size) {
+    const nextSize = order.length * 2;
+    const next: number[] = [];
+    for (const p of order) next.push(p, nextSize + 1 - p);
+    order = next;
+  }
+  return order;
 }
 
 /**
@@ -141,16 +163,49 @@ export function buildTournament(args: BuildTournamentArgs): TournamentEntry {
   // year-2 tournament sharing an id with a completed year-1 entry makes every
   // find-by-id resolution target the stale one.
   const id = `t-${tierId.toLowerCase()}-${season.toLowerCase()}-y${year}-w${week}` as TournamentId;
-  const shuffled = rng.shuffle([...warriors]);
   const bracket: TournamentBout[] = [];
 
-  for (let i = 0; i < shuffled.length && i < 64; i += 2) {
-    const wA = shuffled[i];
-    if (!wA) break;
-    const wD = shuffled[i + 1];
-    // An odd tail entrant takes a bye — previously they were dropped from the
-    // bracket entirely while still listed in `participants`. The bout stays
-    // unresolved so round resolution advances them like any other winner.
+  // Canon-adjudicated bracket seeding (2026-12-04): ranked entrants seed by
+  // overallRank into canonical positions; the unranked tail seeds after them,
+  // rng-shuffled among themselves so open slots still vary. Non-power-of-two
+  // fields pad with empty slots — byes fall to the worst seeds and the top
+  // seeds earn the easier path, exactly like real seeded tournaments.
+  const rankings = args.rankings ?? {};
+  const ranked: Warrior[] = [];
+  const unranked: Warrior[] = [];
+  for (const w of warriors.slice(0, 64)) {
+    if (rankings[w.id as string]) ranked.push(w);
+    else unranked.push(w);
+  }
+  ranked.sort(
+    (a, b) =>
+      rankings[a.id as string]!.overallRank - rankings[b.id as string]!.overallRank
+  );
+  const seeded = [...ranked, ...rng.shuffle(unranked)];
+
+  const n = seeded.length;
+  let size = 2;
+  while (size < n) size *= 2;
+  const order = canonicalSeedOrder(size);
+  const slots: (Warrior | undefined)[] = new Array(size);
+  for (let i = 0; i < size; i++) {
+    const seedNum = order[i]!;
+    if (seedNum <= n) slots[i] = seeded[seedNum - 1];
+  }
+
+  for (let i = 0; i < size; i += 2) {
+    let wA = slots[i];
+    let wD = slots[i + 1];
+    if (!wA && !wD) continue; // unreachable by the size+1 pairing argument — defensive
+    // Empty slots are always high seeds in odd positions, so a real entrant
+    // never sits in D while A is empty; normalize defensively regardless.
+    if (!wA) {
+      wA = wD;
+      wD = undefined;
+    }
+    if (!wA) continue;
+    // An unmatched entrant takes a bye — the bout stays unresolved so round
+    // resolution advances them like any other winner.
     bracket.push({
       round: 1,
       matchIndex: i / 2,

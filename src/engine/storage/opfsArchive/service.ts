@@ -131,7 +131,7 @@ export class OPFSArchiveService implements ArchiveService {
           );
           return null;
         }
-        if (import.meta.env.DEV) {
+        if (import.meta.env?.DEV) {
           const { GameStateSchema } = await import('@/schemas/gameStateSchema');
           const r = GameStateSchema.safeParse(parsed);
           if (!r.success) {

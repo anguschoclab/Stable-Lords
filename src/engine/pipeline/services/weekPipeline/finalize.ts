@@ -181,7 +181,7 @@ function rebuildWarriorOfferIndex(state: GameState): void {
 function finalizePersistence(state: GameState, ctx: WeekContext): GameState {
   // Handle OPFS archiving — always defer to off-thread flush for consistency
   deferBoutArchives(state, ctx.currentWeek);
-  if (import.meta.env.DEV) {
+  if (import.meta.env?.DEV) {
     const violations = validateStateInvariants(state);
     if (violations.length > 0) {
       logger.error(`finalizeState invariant violations (week ${ctx.nextWeek}):`, violations);

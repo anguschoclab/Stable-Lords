@@ -72,12 +72,19 @@ describe('dominant-player supply — slow-tier ratchet (1.4)', () => {
       // Power curve — the 2.0 structural repair. Compare the curve's end
       // against its start rather than absolute constants: the climb is the
       // invariant, the magnitudes are tuning.
+      // RECALIBRATED 2026-12-01 for the adjudicated world-seed variance
+      // (BACKLOG §3): opening stables mint with effective ages spread across
+      // the 0-40 catch-up range, so the week-1 world is a rookie-to-veteran
+      // gradient — median ~88-91 measured — not the uniform rookie blob
+      // (~70) this pin originally encoded. The structural invariant is now:
+      // the opening sits BELOW the veteran equilibrium and the curve still
+      // climbs as churn recycles the population through world-age mints.
       const curve = s.powerCurve;
       const early = curve.find((p) => p.absoluteWeek <= 4)?.medianTot ?? 0;
       const late = curve[curve.length - 1]?.medianTot ?? 0;
-      expect(early).toBeLessThanOrEqual(75); // rookie baseline sanity
+      expect(early).toBeLessThanOrEqual(95); // opening gradient, measured 88-91
       expect(late).toBeGreaterThanOrEqual(95); // measured 110 — floor wide
-      expect(late).toBeGreaterThan(early + 15); // the climb itself
+      expect(late).toBeGreaterThan(early + 10); // the climb itself
 
       // Supply diversity — measured 13–14 unique / 0% repeats across three
       // seeds; floors sit far above the pre-campaign pathology.

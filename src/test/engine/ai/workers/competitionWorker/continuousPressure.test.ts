@@ -19,12 +19,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   makeGameState,
-  makeOwner,
-  makeWarrior,
   resetFixtureIds,
 } from '@/test/_fixtures/factories';
 import { FightingStyle } from '@/types/shared.types';
-import type { WarriorId } from '@/types/shared.types';
 import { computePlayerThreatScore } from '@/engine/ai/memory/perceptionSnapshot';
 import {
   evalBoutOffer,
@@ -58,7 +55,7 @@ function scoreState(opponentId: string, rank: number): GameState {
   });
 }
 
-function methodicalCoinFlip(state: GameState) {
+function methodicalCoinFlip() {
   // BA vs AB — the mild -1 edge the legacy pin documents: accepted at the
   // Neutral floor (-2), declined at the Dominant floor (0). Shared shape:
   // playerBoundScenario in the competitionWorker fixture harness.
@@ -71,7 +68,7 @@ describe('matchup skepticism — continuous ramp', () => {
     // → Declined. Legacy Moderate: floor -2 → edge -1 slips through → Accepted.
     const state = scoreState('pw1', 3);
     expect(computePlayerThreatScore(state)).toBeCloseTo(0.45, 5);
-    const { warrior, opponent, rival, offer } = methodicalCoinFlip(state);
+    const { warrior, opponent, rival, offer } = methodicalCoinFlip();
     expect(
       evalBoutOffer({ offer, rival, warrior, opponent, state })
     ).toBe('Declined');
@@ -82,7 +79,7 @@ describe('matchup skepticism — continuous ramp', () => {
     // where legacy Moderate applied zero pressure at any sub-0.6 score.
     const state = scoreState('pw1', 1);
     expect(computePlayerThreatScore(state)).toBeCloseTo(0.55, 5);
-    const { warrior, opponent, rival, offer } = methodicalCoinFlip(state);
+    const { warrior, opponent, rival, offer } = methodicalCoinFlip();
     expect(
       evalBoutOffer({ offer, rival, warrior, opponent, state })
     ).toBe('Declined');
@@ -91,7 +88,7 @@ describe('matchup skepticism — continuous ramp', () => {
   it('an unranked player (score ≤ 0.2) keeps the legacy Neutral floor — accepted', () => {
     const state = makeGameState({ week: 5, absoluteWeek: 5, roster: [], realmRankings: {} });
     expect(computePlayerThreatScore(state)).toBeLessThanOrEqual(0.2);
-    const { warrior, opponent, rival, offer } = methodicalCoinFlip(state);
+    const { warrior, opponent, rival, offer } = methodicalCoinFlip();
     expect(
       evalBoutOffer({ offer, rival, warrior, opponent, state })
     ).not.toBe('Declined');
@@ -99,7 +96,7 @@ describe('matchup skepticism — continuous ramp', () => {
 });
 
 describe('purse squeeze — continuous tightness', () => {
-  function purseScenario(state: GameState) {
+  function purseScenario() {
     // Non-greedy promoter — isolates the dominance-tightness term.
     return playerBoundScenario({
       warriorFame: 100,
@@ -115,7 +112,7 @@ describe('purse squeeze — continuous tightness', () => {
     // → purse 60 < 68.75 → Countered. Legacy Moderate: margin 50, floor 50
     // → 60 clears it → no counter.
     const state = scoreState('pw1', 3);
-    const { warrior, opponent, rival, offer } = purseScenario(state);
+    const { warrior, opponent, rival, offer } = purseScenario();
     expect(
       evalBoutOffer({ offer, rival, warrior, opponent, state })
     ).toMatch(/Countered/);
@@ -123,7 +120,7 @@ describe('purse squeeze — continuous tightness', () => {
 
   it('an unranked player leaves the wide margin — 60g purse accepted', () => {
     const state = makeGameState({ week: 5, absoluteWeek: 5, roster: [], realmRankings: {} });
-    const { warrior, opponent, rival, offer } = purseScenario(state);
+    const { warrior, opponent, rival, offer } = purseScenario();
     expect(
       evalBoutOffer({ offer, rival, warrior, opponent, state })
     ).not.toMatch(/Countered/);

@@ -32,11 +32,14 @@ export { verifyIntentSkepticism, intentStillApplies } from './skepticism';
 export function pickWeeklyIntent(
   rival: RivalStableData,
   state: GameState,
-  seed?: number,
-  rng?: IRNGService,
-  perception?: PerceptionSnapshot,
-  probe?: { vendettaProvenance?: 'grudge' | 'dominance' }
+  opts: {
+    seed?: number;
+    rng?: IRNGService;
+    perception?: PerceptionSnapshot;
+    probe?: { vendettaProvenance?: 'grudge' | 'dominance' };
+  } = {}
 ): AIIntent {
+  const { seed, rng, perception, probe } = opts;
   const rngService = resolveRng(rng, seed ?? state.week * 131 + rival.owner.id.length);
   const ctx = buildIntentContext(rival, state, perception);
 
@@ -93,7 +96,7 @@ export function updateAIStrategy(
     const s = seed ?? state.week * 7919 + rival.owner.id.length * 13;
     const rng = new SeededRNG(s);
     const probe: { vendettaProvenance?: 'grudge' | 'dominance' } = {};
-    const picked = pickWeeklyIntent(rival, state, s, rng, perception, probe);
+    const picked = pickWeeklyIntent(rival, state, { seed: s, rng, perception, probe });
 
     // Hysteresis: a merely-expired (not disproved) plan whose condition still
     // ~applies is renewed rather than churned into a neighboring intent.

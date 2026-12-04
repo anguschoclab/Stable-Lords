@@ -131,7 +131,7 @@ describe('pickWeeklyIntent', () => {
       ]),
     } as Partial<GameState>);
     const rng = { next: () => 0, uuid: () => 'u' } as any;
-    expect(pickWeeklyIntent(rival, state, undefined, rng)).toBe('VENDETTA');
+    expect(pickWeeklyIntent(rival, state, { rng: rng })).toBe('VENDETTA');
   });
 
   it('does not pick VENDETTA for a grudge decayed to intensity 1', () => {
@@ -154,7 +154,7 @@ describe('pickWeeklyIntent', () => {
     } as Partial<GameState>);
     const rng = { next: () => 0, uuid: () => 'u' } as any;
     // Grudge dormant → falls through to RECOVERY on the empty treasury.
-    expect(pickWeeklyIntent(rival, state, undefined, rng)).toBe('RECOVERY');
+    expect(pickWeeklyIntent(rival, state, { rng: rng })).toBe('RECOVERY');
   });
 
   it('returns CONSOLIDATION as default', () => {

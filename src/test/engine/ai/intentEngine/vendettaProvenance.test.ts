@@ -95,7 +95,7 @@ describe('pickWeeklyIntent — provenance capture wiring', () => {
   // The 3.3-VERIFY lesson: unit pins at the targeting seam cannot see whether
   // production plumbing delivers the provenance. These pins fire at the
   // picker seam with an injected rng — the only place the roll happens.
-  function pickerCtx(score: number, grudge: boolean) {
+  function pickerCtx(grudge: boolean) {
     const rival = rivalWithNemesisDossier();
     const state = stateWithGrudge(grudge);
     return { rival, state };
@@ -106,7 +106,7 @@ describe('pickWeeklyIntent — provenance capture wiring', () => {
     // dominance pressure. Score texture comes from the state fallback —
     // an unranked-thin state yields zero pressure, so this fixture needs a
     // genuinely dominant world: ranked #1 player with wins.
-    const { rival, state } = pickerCtx(1.0, false);
+    const { rival, state } = pickerCtx(false);
     // Genuine dominance texture (composite = rank*0.5 + fame*0.3 + form*0.2):
     // #1 of 10, rich stable vs a modest rival field, recent wins.
     const entries: Record<string, unknown> = { w1: { overallRank: 1, classRank: 1, compositeScore: 100 } };
@@ -124,23 +124,23 @@ describe('pickWeeklyIntent — provenance capture wiring', () => {
     })) as never;
     state.fame = 400;
     const probe: { vendettaProvenance?: string } = {};
-    const intent = pickWeeklyIntent(rival, state, 1, scriptRng(0.01) as never, undefined, probe as never);
+    const intent = pickWeeklyIntent(rival, state, { seed: 1, rng: scriptRng(0.01) as never, probe: probe as never });
     expect(intent).toBe('VENDETTA');
     expect(probe.vendettaProvenance).toBe('dominance');
   });
 
   it('reports grudge provenance when the grudge roll fires first', () => {
-    const { rival, state } = pickerCtx(0, true);
+    const { rival, state } = pickerCtx(true);
     const probe: { vendettaProvenance?: string } = {};
-    const intent = pickWeeklyIntent(rival, state, 1, scriptRng(0.01) as never, undefined, probe as never);
+    const intent = pickWeeklyIntent(rival, state, { seed: 1, rng: scriptRng(0.01) as never, probe: probe as never });
     expect(intent).toBe('VENDETTA');
     expect(probe.vendettaProvenance).toBe('grudge');
   });
 
   it('leaves the probe untouched when no vendetta fires', () => {
-    const { rival, state } = pickerCtx(0, false);
+    const { rival, state } = pickerCtx(false);
     const probe: { vendettaProvenance?: string } = {};
-    pickWeeklyIntent(rival, state, 1, scriptRng(0.99) as never, undefined, probe as never);
+    pickWeeklyIntent(rival, state, { seed: 1, rng: scriptRng(0.99) as never, probe: probe as never });
     expect(probe.vendettaProvenance).toBeUndefined();
   });
 });

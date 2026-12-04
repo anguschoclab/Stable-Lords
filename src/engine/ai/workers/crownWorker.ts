@@ -27,7 +27,7 @@ import { isActive } from '@/engine/warrior/warriorStatus';
 import { isReigningChampion, buildContenderIndex } from '@/engine/championship/arenaChampionship';
 import { evaluateCampaignFocus } from '@/engine/advisor/campaignFocusEvaluator';
 import { weeksUntilChampionsTournament, boutOfferAbsoluteWeek } from '@/engine/core/absoluteWeek';
-import { logAgentAction, computePlayerThreatLevel } from '../agentCore';
+import { logAgentAction } from '../agentCore';
 import { computePlayerThreatScore, dominancePressure } from '../memory/perceptionSnapshot';
 import { competenceJitter } from '../competence';
 import type { PerceptionSnapshot } from '../memory/perceptionSnapshot';

@@ -22,7 +22,7 @@ describe('pickWeeklyIntent — live seasonRecord', () => {
       }),
     });
     const state = makeGameState({ rivals: [rival], weather: 'Clear', arenaHistory: [] });
-    expect(pickWeeklyIntent(rival, state, 42)).toBe('RECOVERY');
+    expect(pickWeeklyIntent(rival, state, { seed: 42 })).toBe('RECOVERY');
   });
 
   it('does NOT fire RECOVERY before 6 season fights (insufficient data)', () => {
@@ -34,7 +34,7 @@ describe('pickWeeklyIntent — live seasonRecord', () => {
       }),
     });
     const state = makeGameState({ rivals: [rival], weather: 'Clear', arenaHistory: [] });
-    expect(pickWeeklyIntent(rival, state, 42)).not.toBe('RECOVERY');
+    expect(pickWeeklyIntent(rival, state, { seed: 42 })).not.toBe('RECOVERY');
   });
 
   it('WEALTH_ACCUMULATION fires for a thriving Methodical stable', () => {
@@ -47,6 +47,6 @@ describe('pickWeeklyIntent — live seasonRecord', () => {
     });
     rival.owner.personality = 'Methodical';
     const state = makeGameState({ rivals: [rival], weather: 'Clear', arenaHistory: [] });
-    expect(pickWeeklyIntent(rival, state, 42)).toBe('WEALTH_ACCUMULATION');
+    expect(pickWeeklyIntent(rival, state, { seed: 42 })).toBe('WEALTH_ACCUMULATION');
   });
 });

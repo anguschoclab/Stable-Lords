@@ -104,7 +104,7 @@ describe('pickWeeklyIntent — SURVIVAL', () => {
       ],
     } as Partial<GameState>);
     const rng = { next: () => 0, uuid: () => 'u' } as never;
-    expect(pickWeeklyIntent(rival, state, undefined, rng)).toBe('VENDETTA');
+    expect(pickWeeklyIntent(rival, state, { rng: rng })).toBe('VENDETTA');
   });
 });
 

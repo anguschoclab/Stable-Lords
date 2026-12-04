@@ -93,7 +93,7 @@ describe('intentEngine performance optimization equivalence', () => {
       const state = makeMockState({
         grudgeMap: new Map([['g1', makeGrudge('owner-1', 'owner-2', 3)]]),
       });
-      const intent = pickWeeklyIntent(rival, state, 42);
+      const intent = pickWeeklyIntent(rival, state, { seed: 42 });
       // With a grudge and seed 42, VENDETTA should be possible (rng-dependent)
       // Just verify no crash and returns a valid intent
       expect(['VENDETTA', 'EXPANSION', 'CONSOLIDATION', 'RECOVERY']).toContain(intent);
@@ -104,14 +104,14 @@ describe('intentEngine performance optimization equivalence', () => {
       const state = makeMockState({
         grudgeMap: new Map([['g1', makeGrudge('owner-99', 'owner-88', 5)]]),
       });
-      const intent = pickWeeklyIntent(rival, state, 42);
+      const intent = pickWeeklyIntent(rival, state, { seed: 42 });
       expect(intent).not.toBe('VENDETTA');
     });
 
     it('handles undefined grudgeMap without crashing', () => {
       const rival = makeMockRival();
       const state = makeMockState({ grudgeMap: undefined });
-      const intent = pickWeeklyIntent(rival, state, 42);
+      const intent = pickWeeklyIntent(rival, state, { seed: 42 });
       expect(['EXPANSION', 'CONSOLIDATION', 'RECOVERY']).toContain(intent);
     });
 
@@ -120,7 +120,7 @@ describe('intentEngine performance optimization equivalence', () => {
       const state = makeMockState({
         grudgeMap: new Map([['g1', makeGrudge('owner-1', 'owner-2', 2)]]),
       });
-      const intent = pickWeeklyIntent(rival, state, 42);
+      const intent = pickWeeklyIntent(rival, state, { seed: 42 });
       expect(intent).not.toBe('VENDETTA');
     });
   });
@@ -231,7 +231,7 @@ describe('intentEngine performance optimization equivalence', () => {
         arenaHistory: [],
         cachedMetaDrift: { 'BASHING ATTACK': -5 } as any,
       });
-      const intent = pickWeeklyIntent(rival, state, 42);
+      const intent = pickWeeklyIntent(rival, state, { seed: 42 });
       // With 75% concentration in a meta-losing style, ROSTER_DIVERSITY is expected
       // (unless RECOVERY or VENDETTA triggers first, which they shouldn't with treasury=1000)
       expect(intent).toBe('ROSTER_DIVERSITY');
@@ -263,7 +263,7 @@ describe('intentEngine performance optimization equivalence', () => {
         ],
       });
       const state = makeMockState();
-      const intent = pickWeeklyIntent(rival, state, 42);
+      const intent = pickWeeklyIntent(rival, state, { seed: 42 });
       expect(intent).not.toBe('ROSTER_DIVERSITY');
     });
   });

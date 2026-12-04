@@ -255,7 +255,7 @@ describe('computePlayerThreatScore — continuous threat (Phase 4, RED 2026-12-0
     );
     const absoluteWeek = over.absoluteWeek ?? 20;
     const playerId = 'player-1';
-    const arenaHistory = (over.playerFights ?? []).map((f, i) =>
+    const arenaHistory = (over.playerFights ?? []).map((f) =>
       playerFight(playerId, absoluteWeek - f.week, f.won)
     );
     const state = makeGameState({
@@ -333,7 +333,7 @@ describe('computePlayerThreatScore — continuous threat (Phase 4, RED 2026-12-0
   });
 
   it('the snapshot carries the continuous score consistent with the projected level', async () => {
-    const { computePlayerThreatScore, threatLevelFromScore } = await import('@/engine/ai/memory/perceptionSnapshot');
+    const { threatLevelFromScore } = await import('@/engine/ai/memory/perceptionSnapshot');
     const state = populatedState();
     const snap = buildPerceptionSnapshot(state);
     expect(typeof snap.playerThreatScore).toBe('number');

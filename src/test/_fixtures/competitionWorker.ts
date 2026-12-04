@@ -113,7 +113,7 @@ export function playerBoundScenario(opts: {
   warriorStyle?: FightingStyle;
   opponentFame?: number;
   opponentStyle?: FightingStyle;
-  personality?: string;
+  personality?: 'Aggressive' | 'Methodical' | 'Pragmatic' | 'Showman' | 'Tactician';
   purse?: number;
   hype?: number;
 }): { warrior: Warrior; opponent: Warrior; rival: RivalStableData; offer: BoutOffer } {

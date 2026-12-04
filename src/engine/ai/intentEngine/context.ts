@@ -43,6 +43,9 @@ export interface IntentContext {
   seasonWinRate: number | null;
   /** Snapshot-hoisted player threat; predicates fall back to computing it. */
   playerThreatLevel?: PlayerThreatLevel;
+  /** Continuous threat score (0-1) — the migrated pressure input. Consumers
+   *  scaling smoothly with player dominance read this, not the band. */
+  playerThreatScore?: number;
 }
 
 /** Computes the per-pick fact bundle every intent predicate reasons over. */
@@ -93,5 +96,6 @@ export function buildIntentContext(
     metaIsHostile,
     seasonWinRate,
     playerThreatLevel: perception?.playerThreatLevel,
+    playerThreatScore: perception?.playerThreatScore,
   };
 }

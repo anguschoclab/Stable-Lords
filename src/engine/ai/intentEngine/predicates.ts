@@ -1,7 +1,7 @@
 import type { RivalStableData, AIIntent } from '@/types/state.types';
 import { FightingStyle } from '@/types/shared.types';
 import type { IRNGService } from '@/engine/core/rng/IRNGService';
-import { computePlayerThreatLevel } from '../agentCore';
+import { computePlayerThreatScore } from '../memory/perceptionSnapshot';
 import { isActive } from '@/engine/warrior/warriorStatus';
 import { isTournamentPrepWeek } from '@/engine/core/absoluteWeek';
 import { objectiveStillViable } from '../plan/seasonPlan';
@@ -44,13 +44,19 @@ export function recoveryApplies(ctx: IntentContext): boolean {
 export function vendettaApplies(ctx: IntentContext, rngService: IRNGService): boolean {
   const hasGrudge = findGrudge(ctx.state.grudgeMap, ctx.rival.owner.id) !== undefined;
 
-  const playerThreat = ctx.playerThreatLevel ?? computePlayerThreatLevel(ctx.state);
+  // Continuous dominance pressure (Phase 4.0b): the flat Dominant-gated 25%
+  // cliff becomes a linear ramp through the Moderate band — zero at or below
+  // score 0.2 (no rng draw consumed, matching legacy neutrality), exactly
+  // 0.25 at the Dominant threshold (legacy continuity), capped there for v1.
+  // The personality gate is unchanged — dominance only tempts the feud-minded.
+  const playerThreatScore = ctx.playerThreatScore ?? computePlayerThreatScore(ctx.state);
+  const vendettaProne =
+    ctx.personality === 'Aggressive' ||
+    ctx.personality === 'Showman' ||
+    ctx.personality === 'Tactician';
   const playerThreatVendettaChance =
-    playerThreat === 'Dominant' &&
-    (ctx.personality === 'Aggressive' ||
-      ctx.personality === 'Showman' ||
-      ctx.personality === 'Tactician')
-      ? 0.25
+    vendettaProne && playerThreatScore > 0.2
+      ? 0.25 * Math.min(1, (playerThreatScore - 0.2) / 0.4)
       : 0;
 
   const vendettaChance =

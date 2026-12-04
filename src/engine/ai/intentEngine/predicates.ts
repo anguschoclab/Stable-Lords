@@ -40,8 +40,18 @@ export function recoveryApplies(ctx: IntentContext): boolean {
   );
 }
 
-/** VENDETTA: a high-intensity grudge or a dominant player can trigger the feud. */
-export function vendettaApplies(ctx: IntentContext, rngService: IRNGService): boolean {
+/**
+ * Rolls the vendetta trigger and reports WHY it fired — 'grudge' when the
+ * blood-feud roll lands, 'dominance' when the player-threat pressure roll
+ * lands, null when no vendetta. Consumes the exact draws the legacy boolean
+ * did, in the same order (determinism-critical): grudge roll first (only
+ * with a live grudge), dominance roll second (only when pressure is non-zero
+ * and the grudge roll did not fire).
+ */
+export function rollVendettaProvenance(
+  ctx: IntentContext,
+  rngService: IRNGService
+): 'grudge' | 'dominance' | null {
   const hasGrudge = findGrudge(ctx.state.grudgeMap, ctx.rival.owner.id) !== undefined;
 
   // Continuous dominance pressure (Phase 4.0b): the flat Dominant-gated 25%
@@ -61,8 +71,15 @@ export function vendettaApplies(ctx: IntentContext, rngService: IRNGService): bo
 
   const vendettaChance =
     ctx.personality === 'Aggressive' ? 0.4 : ctx.personality === 'Showman' ? 0.2 : 0.1;
-  if (hasGrudge && rngService.next() < vendettaChance) return true;
-  return playerThreatVendettaChance > 0 && rngService.next() < playerThreatVendettaChance;
+  if (hasGrudge && rngService.next() < vendettaChance) return 'grudge';
+  return playerThreatVendettaChance > 0 && rngService.next() < playerThreatVendettaChance
+    ? 'dominance'
+    : null;
+}
+
+/** VENDETTA: a high-intensity grudge or a dominant player can trigger the feud. */
+export function vendettaApplies(ctx: IntentContext, rngService: IRNGService): boolean {
+  return rollVendettaProvenance(ctx, rngService) !== null;
 }
 
 /**

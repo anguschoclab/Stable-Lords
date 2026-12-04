@@ -7,7 +7,7 @@ import {
   weatherPivotApplies,
   survivalApplies,
   recoveryApplies,
-  vendettaApplies,
+  rollVendettaProvenance,
   objectiveServicingIntent,
   tournamentCampaignApplies,
   crownCampaignPicked,
@@ -34,7 +34,8 @@ export function pickWeeklyIntent(
   state: GameState,
   seed?: number,
   rng?: IRNGService,
-  perception?: PerceptionSnapshot
+  perception?: PerceptionSnapshot,
+  probe?: { vendettaProvenance?: 'grudge' | 'dominance' }
 ): AIIntent {
   const rngService = resolveRng(rng, seed ?? state.week * 131 + rival.owner.id.length);
   const ctx = buildIntentContext(rival, state, perception);
@@ -42,8 +43,14 @@ export function pickWeeklyIntent(
   if (weatherPivotApplies(ctx)) return 'RECOVERY';
   // Vendetta precedes recovery: a fresh blood feud outranks belt-tightening —
   // otherwise a broke grudge-holder can never answer the grievance (RECOVERY
-  // crowds the pick on every cash-strapped week).
-  if (vendettaApplies(ctx, rngService)) return 'VENDETTA';
+  // crowds the pick on every cash-strapped week). The trigger provenance is
+  // captured for targeting — a dominance-driven feud hunts the player, not
+  // a stale grudge (Phase 4.0c).
+  const vendettaProvenance = rollVendettaProvenance(ctx, rngService);
+  if (vendettaProvenance !== null) {
+    if (probe) probe.vendettaProvenance = vendettaProvenance;
+    return 'VENDETTA';
+  }
   // SURVIVAL precedes RECOVERY: insolvency-plus-losses is a deeper crisis
   // than belt-tightening, and a live grudge (checked just above) still
   // outranks it — a folding stable answers its feud, then hunkers.
@@ -85,7 +92,8 @@ export function updateAIStrategy(
   if (!current || current.planWeeksRemaining <= 0 || planDisproved) {
     const s = seed ?? state.week * 7919 + rival.owner.id.length * 13;
     const rng = new SeededRNG(s);
-    const picked = pickWeeklyIntent(rival, state, s, rng, perception);
+    const probe: { vendettaProvenance?: 'grudge' | 'dominance' } = {};
+    const picked = pickWeeklyIntent(rival, state, s, rng, perception, probe);
 
     // Hysteresis: a merely-expired (not disproved) plan whose condition still
     // ~applies is renewed rather than churned into a neighboring intent.
@@ -110,7 +118,8 @@ export function updateAIStrategy(
             ? 3
             : 4;
 
-    const targetStableId = intent === 'VENDETTA' ? resolveVendettaTarget(rival, state) : undefined;
+    const targetStableId =
+      intent === 'VENDETTA' ? resolveVendettaTarget(rival, state, probe.vendettaProvenance) : undefined;
 
     const crownTarget = rival.agentMemory?.crownAssessment;
     return {

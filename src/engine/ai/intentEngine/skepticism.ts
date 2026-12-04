@@ -187,29 +187,25 @@ export function intentStillApplies(
 }
 
 /**
- * Vendetta target: the other party in the rival's active grudge; else dossier
- * intel (whoever has beaten/threatens them most); else the player stable.
+ * Vendetta target — provenance-threaded (Phase 4.0c). A dominance-triggered
+ * vendetta answers the player's throne, never a stale grudge or the dossier
+ * nemesis; a grudge-triggered one answers the grudge. Structural rule for
+ * provenance-less continuations: season objectives never produce VENDETTA, so
+ * a vendetta with no live grudge could only have been dominance-triggered —
+ * the dossier-argmax fallback that used to retarget those campaigns at a
+ * rival nemesis is dead.
  */
 export function resolveVendettaTarget(
   rival: RivalStableData,
-  state: GameState
+  state: GameState,
+  provenance?: 'grudge' | 'dominance'
 ): AIStrategy['targetStableId'] {
+  if (provenance === 'dominance') return state.player?.id as AIStrategy['targetStableId'];
   const grudgeTarget = findGrudge(state.grudgeMap, rival.owner.id);
   if (grudgeTarget !== undefined) {
     return (
       grudgeTarget.ownerIdA === rival.owner.id ? grudgeTarget.ownerIdB : grudgeTarget.ownerIdA
     ) as AIStrategy['targetStableId'];
   }
-  // No grudge target — fall back to dossier intel.
-  const dossiers = rival.agentMemory?.opponentDossiers ?? {};
-  let bestId: string | undefined;
-  let bestScore = 0;
-  for (const [id, d] of Object.entries(dossiers)) {
-    const score = d.recordVs.l * 2 + d.recordVs.k * 3 + d.estimatedThreat;
-    if (score > bestScore) {
-      bestScore = score;
-      bestId = id;
-    }
-  }
-  return (bestId ?? state.player?.id) as AIStrategy['targetStableId'];
+  return state.player?.id as AIStrategy['targetStableId'];
 }

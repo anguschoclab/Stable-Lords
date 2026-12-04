@@ -599,6 +599,58 @@ warrior-intel slow spec gained the production cap invariant.
 - Phase 4 continuous-threat migration + vendetta-provenance + the tournament
   seeding adjudication (not yet presented)
 
+### Phase 4 progress log (2026-12-04)
+- **4.0a DONE** (`38b688b7c`): continuous composite threat score landed —
+  rank standing (weight 0.5, inverted best-rank percentile) + fame share
+  (0.3, parity-relative) + recent form (0.2, 4-week window, 0.5 neutral when
+  no fights). Band ladder derived from score: Dominant ≥ 0.6, Moderate ≥ 0.3.
+  `computePlayerThreatLevel` redefined as score→band projection — zero
+  consumer signatures changed. Migration fallout exactly as predicted: 5
+  step-function pins. Fixture migrations, all deliberate and documented:
+  - `playerPressureState` (shared fixture): genuine dominance texture —
+    top rank + fame 400 vs modest rival field + 3 recent player wins;
+    control stays thin on all axes. NOTE: `makeGameState` player id is
+    `'p1'`, not `'player-1'` — fight-record stableIds must match it.
+  - crownWorker dominant fixture: same enrichment inline.
+  - agentCore pin rewritten into TWO pins: rank-only dominance caps below
+    Dominant (the composite's core semantic) + full-texture dominance reads
+    Dominant.
+  - Showman upset-chase / Methodical refusal / purse-squeeze behavioral pins
+    SURVIVE intact under enriched fixtures — strongest evidence the conversion
+    preserves consumer texture for genuine dominance scenarios.
+- **4.0b design decisions locked** (implement next session):
+  - vendetta predicate: `chance = 0.25 * clamp01(score / 0.6)` for the
+    vendetta-prone personalities — continuous ramp, exact continuity with
+    the legacy 0.25 at the Dominant threshold, capped at 0.25 (conservative
+    v1). Needs score threaded into IntentContext alongside playerThreatLevel.
+  - matchupSkepticism: Methodical floor interpolates —
+    `floor = lerp(baseFloor, 0, clamp01(score/0.6))` where baseFloor is the
+    observedDanger-adjusted one. Pragmatic unchanged (personality
+    differentiation preserved).
+  - purse squeeze: tightness = max(greedy ? 1 : 0, dominancePressure);
+    purseFloor = fame - (50 - 30*tightness). Continuous in score.
+  - crownWorker dethrone bonus: interpolate 0→3 across the score
+    (reads `perception.playerThreatScore` — snapshot already carries it).
+  - Showman upset chase STAYS band-projected — spectacle acceptance is
+    inherently binary; documented deliberate band-retained consumer.
+  - IMPORTANT perception-contract note: the score must ride existing
+    perception/plumbing channels (snapshot field, threat context, intent
+    context) — consumers must NOT re-scan world collections per the
+    rival-ai skill contract.
+- **4.0c vendetta provenance**: thread trigger reason through
+  `resolveVendettaTarget` (skepticism.ts:193-215) so dominance-triggered
+  vendettas target the player, not stale rival-on-rival grudges.
+- **File-budget ratchet upheld**: my own campaign growth pushed
+  buildConversionCtx (81), populateInitialWorld (84), applyStrategicLayer
+  (91) over the 80-line band — count went 22→24. Decomposed the first two
+  back under (collectBookablePool dedupe, mintOpeningPlayerRoster extraction
+  with rng order pinned) — count restored to 22. applyStrategicLayer at 91
+  remains in-band (grandfathered) but is a decomposition candidate if it
+  grows further.
+- testQualityAudit lesson: the jsdom-pragma scanner regex-matches the bare
+  word `window` even in comments ("form window") — engine test files should
+  carry `// @vitest-environment node` proactively (sibling-file convention).
+
 ## Phase 3 — Plan-pipeline adaptation (adjudication-gated)
 
 ### 3.0 — Adjudication BEFORE test authoring

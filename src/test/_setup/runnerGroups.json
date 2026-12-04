@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T09:48:05.189Z",
+  "generatedAt": "2026-12-04T14:14:33.823Z",
   "isolated": [
     "src/test/_setup/bunViCompat.test.ts",
     "src/test/_setup/setup.regression.test.ts",
@@ -209,6 +209,7 @@
     "src/test/engine/matchmaking/tournamentSelection/sweep.test.ts",
     "src/test/engine/matchmaking/tournamentSelection/utils.test.ts",
     "src/test/engine/metaDrift.test.ts",
+    "src/test/engine/metaDriftWindow.test.ts",
     "src/test/engine/owner/ownerGrudges.test.ts",
     "src/test/engine/pipeline/boutStewardReportLeakage.test.ts",
     "src/test/engine/pipeline/deadLifecycle.test.ts",

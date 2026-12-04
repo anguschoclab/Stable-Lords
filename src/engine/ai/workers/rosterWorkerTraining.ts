@@ -52,6 +52,36 @@ export const QUALIFIED_DEV_APPETITE = 0.5;
 const TP_SCUM_TRAIN_ORDER: (keyof Attributes)[] = ['WL', 'CN', 'ST', 'DF', 'WT', 'SP'];
 
 /**
+ * Style-weighted train doctrine (Phase 5.1) — canon-derived per-style train
+ * orders from stable-lords-fighter-concepts-arena-93. The generic
+ * seasonal/lowest fallback trained a lunger and a striker identically;
+ * doctrine ordering trains what the style actually pays off:
+ * - AimedBlow: precision is the identity (DF), wit for learning/attack
+ * - BashingAttack: initiative WT+SP pressure, hits hard (ST), endurance to press
+ * - LungingAttack: the highest endurance burn in the game (WL), even physicals
+ * - ParryLunge: damage first, WT/WL 15-21 doctrine, DF 11+ feeds attack+parry
+ * - ParryRiposte: riposte keystone WT/DF, endurance behind it
+ * - ParryStrike: wit is the keystone (17-21 canon), deftness second
+ * - SlashingAttack: stack wit/will/deftness — "never spend on speed" (SP last)
+ * - StrikingAttack: endurance and damage first, then attack/initiative/decisiveness
+ * - WallOfSteel: will is the keystone (15 min, 17+ preferred), burns endurance
+ *   like a lunger; defense lags behind its learning, so DF early
+ * TotalParry is absent — scum keeps its own carve-out above, and un-scum TP
+ * builds (WT>=15 & DF>=11) are skill-learners served fine by doctrine-less fallback.
+ */
+const STYLE_TRAIN_ORDER: Partial<Record<FightingStyle, (keyof Attributes)[]>> = {
+  [FightingStyle.AimedBlow]: ['DF', 'WT', 'WL', 'ST', 'CN', 'SP'],
+  [FightingStyle.BashingAttack]: ['WT', 'ST', 'WL', 'SP', 'DF', 'CN'],
+  [FightingStyle.LungingAttack]: ['WL', 'ST', 'CN', 'DF', 'WT', 'SP'],
+  [FightingStyle.ParryLunge]: ['WL', 'WT', 'DF', 'ST', 'CN', 'SP'],
+  [FightingStyle.ParryRiposte]: ['WT', 'DF', 'WL', 'CN', 'ST', 'SP'],
+  [FightingStyle.ParryStrike]: ['WT', 'DF', 'WL', 'ST', 'CN', 'SP'],
+  [FightingStyle.SlashingAttack]: ['WT', 'WL', 'DF', 'ST', 'CN', 'SP'],
+  [FightingStyle.StrikingAttack]: ['WL', 'ST', 'WT', 'DF', 'CN', 'SP'],
+  [FightingStyle.WallOfSteel]: ['WL', 'WT', 'DF', 'CN', 'ST', 'SP'],
+};
+
+/**
  * Select which attribute the AI should train this week.
  * Uses seasonal priority (Spring→CN, Summer→ST), falling back to the lowest trainable stat.
  * Never selects SZ (untrainable). Returns undefined if no trainable stat is available.
@@ -87,6 +117,16 @@ export function selectTrainingFocus(
     trainableKeys.includes('WT')
   ) {
     return 'WT';
+  }
+
+  // Style-weighted doctrine: train the style's keystone stats in canon
+  // order — the first doctrine entry that is trainable and below max.
+  const doctrine = STYLE_TRAIN_ORDER[w.style];
+  if (doctrine) {
+    const trainable = new Set(trainableKeys);
+    for (const k of doctrine) {
+      if (trainable.has(k) && w.attributes[k] < ATTRIBUTE_MAX) return k;
+    }
   }
 
   let chosen: keyof Attributes | undefined;

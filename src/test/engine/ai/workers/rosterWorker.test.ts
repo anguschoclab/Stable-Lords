@@ -76,36 +76,43 @@ describe('selectTrainingFocus', () => {
   it('selects CN for Spring', () => {
     // WT at/above the learn floor so the godling WT-burn doesn't hijack the
     // seasonal pick (that doctrine is covered in rosterWorkerTurnaround).
-    const w = makeWarrior('w1', { WT: 14 });
+    // Migrated to an un-scum TP (WT>=15 & DF>=11): style doctrine subsumes the
+    // seasonal picks for every other style — the fallback genuinely serves only
+    // doctrine-less un-scum TP builds now.
+    const w = makeWarrior('w1', { WT: 15, DF: 12 }, { style: FightingStyle.TotalParry });
     expect(selectTrainingFocus(w, 'Spring')).toBe('CN');
   });
 
   it('selects ST for Summer', () => {
-    const w = makeWarrior('w1', { WT: 14 });
+    const w = makeWarrior('w1', { WT: 15, DF: 12 }, { style: FightingStyle.TotalParry });
     expect(selectTrainingFocus(w, 'Summer')).toBe('ST');
   });
 
   it('falls back to lowest trainable stat for Fall', () => {
-    const w = makeWarrior('w1', { ST: 15, CN: 12, SZ: 10, WT: 14, WL: 13, SP: 16, DF: 11 });
+    const w = makeWarrior('w1', { ST: 15, CN: 12, SZ: 10, WT: 15, WL: 13, SP: 16, DF: 11 }, { style: FightingStyle.TotalParry });
     // Lowest trainable (excl SZ) = DF (11)
     expect(selectTrainingFocus(w, 'Fall')).toBe('DF');
   });
 
   it('falls back to lowest trainable stat for undefined season', () => {
-    const w = makeWarrior('w1', { ST: 15, CN: 12, SZ: 10, WT: 14, WL: 13, SP: 16, DF: 11 });
+    const w = makeWarrior('w1', { ST: 15, CN: 12, SZ: 10, WT: 15, WL: 13, SP: 16, DF: 11 }, { style: FightingStyle.TotalParry });
     expect(selectTrainingFocus(w, undefined)).toBe('DF');
   });
 
   it('falls back when seasonal choice is at ATTRIBUTE_MAX', () => {
-    const w = makeWarrior('w1', {
-      CN: ATTRIBUTE_MAX,
-      ST: 15,
-      SZ: 10,
-      WT: 14,
-      WL: 13,
-      SP: 16,
-      DF: 11,
-    });
+    const w = makeWarrior(
+      'w1',
+      {
+        CN: ATTRIBUTE_MAX,
+        ST: 15,
+        SZ: 10,
+        WT: 15,
+        WL: 13,
+        SP: 16,
+        DF: 11,
+      },
+      { style: FightingStyle.TotalParry }
+    );
     // Spring → CN, but CN is at max → fall back to lowest (DF=11)
     expect(selectTrainingFocus(w, 'Spring')).toBe('DF');
   });
@@ -121,8 +128,8 @@ describe('selectTrainingFocus', () => {
     // is a wasted week. The focus must fall to the next-lowest trainable.
     const w = makeWarrior(
       'w1',
-      { ST: 11, CN: 12, SZ: 10, WT: 14, WL: 13, SP: 16, DF: 15 },
-      { potential: { ST: 11 } as Warrior['potential'] }
+      { ST: 11, CN: 12, SZ: 10, WT: 15, WL: 13, SP: 16, DF: 15 },
+      { potential: { ST: 11 } as Warrior['potential'], style: FightingStyle.TotalParry }
     );
     const stable = makeRivalStable({ roster: [w] });
     const { chosen } = performAITraining({
@@ -138,8 +145,8 @@ describe('selectTrainingFocus', () => {
   it('skips a seasonal pick that is at its potential ceiling', () => {
     const w = makeWarrior(
       'w1',
-      { ST: 15, CN: 11, SZ: 10, WT: 14, WL: 13, SP: 16, DF: 12 },
-      { potential: { CN: 11 } as Warrior['potential'] }
+      { ST: 15, CN: 11, SZ: 10, WT: 15, WL: 13, SP: 16, DF: 12 },
+      { potential: { CN: 11 } as Warrior['potential'], style: FightingStyle.TotalParry }
     );
     const stable = makeRivalStable({ roster: [w] });
     // Spring → CN, but CN is capped → fall back to lowest non-capped (DF=12)
@@ -294,5 +301,60 @@ describe('gear policy', () => {
     });
     const result = processRoster(rival, { currentWeek: 1, season: 'Spring', seed: 42 });
     expect(gearLedgerEntries(result)).toHaveLength(0);
+  });
+});
+
+describe('selectTrainingFocus — style-weighted doctrine (Phase 5.1, canon-derived)', () => {
+  // Canon source: stable-lords-fighter-concepts-arena-93 — per-style build
+  // doctrine. The generic seasonal/lowest fallback treated a lunger and a
+  // striker identically; doctrine ordering trains what the style actually
+  // pays off. WT-burn still precedes doctrine for young low-wit warriors
+  // (learning is universal), TP-scum keeps its existing carve-out.
+  const attrs = (over: Partial<Attributes> = {}) => ({
+    ST: 12, CN: 12, SZ: 12, WT: 14, WL: 12, SP: 12, DF: 12, ...over,
+  });
+
+  it('striker trains WL first — endurance/damage before everything, spring or not', () => {
+    // Striker canon: "design for endurance and damage first, then attack,
+    // initiative, and decisiveness" — the generic Spring-CN pick was wrong.
+    const w = makeWarrior('w1', attrs(), { style: FightingStyle.StrikingAttack });
+    expect(selectTrainingFocus(w, 'Spring')).toBe('WL');
+  });
+
+  it('slasher stacks wit/will/deftness — WT first, speed never while alternatives live', () => {
+    const w = makeWarrior('w1', attrs(), { style: FightingStyle.SlashingAttack });
+    expect(selectTrainingFocus(w, undefined)).toBe('WT');
+    // canon "never spend on speed": even when SP is the lowest stat, doctrine
+    // order picks anything else first
+    const fast = makeWarrior('w1', attrs({ SP: 5 }), { style: FightingStyle.SlashingAttack });
+    expect(selectTrainingFocus(fast, undefined)).not.toBe('SP');
+  });
+
+  it('lunger trains WL first — the highest endurance burn in the game', () => {
+    const w = makeWarrior('w1', attrs(), { style: FightingStyle.LungingAttack });
+    expect(selectTrainingFocus(w, undefined)).toBe('WL');
+  });
+
+  it('aimed-blow trains DF first — precision is the style identity', () => {
+    const w = makeWarrior('w1', attrs(), { style: FightingStyle.AimedBlow });
+    expect(selectTrainingFocus(w, undefined)).toBe('DF');
+  });
+
+  it('wall of steel trains WL first — will is the keystone, endurance burns like a lunger', () => {
+    const w = makeWarrior('w1', attrs(), { style: FightingStyle.WallOfSteel });
+    expect(selectTrainingFocus(w, undefined)).toBe('WL');
+  });
+
+  it('doctrine order advances when the keystone is maxed', () => {
+    // Slasher with WT maxed falls to the second doctrine stat (WL).
+    const w = makeWarrior('w1', attrs({ WT: 25 }), { style: FightingStyle.SlashingAttack });
+    expect(selectTrainingFocus(w, undefined)).toBe('WL');
+  });
+
+  it('young low-wit warriors still burn WT before doctrine — learning is universal', () => {
+    // A slasher already trains WT first so use a lunger (WT late in doctrine):
+    // a 2-bout lunger with WT 8 cannot learn — canon godling doctrine overrides.
+    const w = makeWarrior('w1', attrs({ WT: 8 }), { style: FightingStyle.LungingAttack });
+    expect(selectTrainingFocus(w, undefined)).toBe('WT');
   });
 });

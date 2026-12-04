@@ -179,18 +179,7 @@ function buildIncome(input: StableEconomyInput, purses: PurseTotals): BreakdownI
 
   // League subsidy: covers `stipendScale` of the upkeep-vs-purse gap for AI
   // stables — booked-out stables earn their way off support automatically.
-  // Wealth phasing: full below the treasury floor, linear fade to zero at
-  // the ceiling — the subsidy is a young-stable trampoline, not a permanent
-  // entitlement for stables that have already banked a fortune.
-  const wealthFade =
-    input.treasury === undefined || input.treasury <= LEAGUE_SUBSIDY_TREASURY_FLOOR
-      ? 1
-      : input.treasury >= LEAGUE_SUBSIDY_TREASURY_CEILING
-        ? 0
-        : 1 -
-          (input.treasury - LEAGUE_SUBSIDY_TREASURY_FLOOR) /
-            (LEAGUE_SUBSIDY_TREASURY_CEILING - LEAGUE_SUBSIDY_TREASURY_FLOOR);
-  const scale = Math.min(1, Math.max(0, input.stipendScale ?? 0)) * wealthFade;
+  const scale = leagueSubsidyScale(input);
   if (!input.isPlayer && scale > 0 && input.roster.length > 0) {
     const purseIncome = purses.scaledPurse + purses.scaledWinBonus;
     const subsidy = Math.round(scale * Math.max(0, rosterUpkeepTotal(input.roster) - purseIncome));
@@ -326,6 +315,27 @@ function prestigeUpkeep(input: StableEconomyInput): number {
  * @param input - The stable economy input (GameState or AI rival subset)
  * @returns A detailed breakdown of income and expenses
  */
+/**
+ * League-subsidy effective scale: the caller's population-pressure scale
+ * multiplied by the wealth fade. Wealth phasing (Phase 5.0 adjudication):
+ * full below the treasury floor, linear fade to zero at the ceiling — the
+ * subsidy is a young-stable trampoline, not a permanent entitlement for
+ * stables that have already banked a fortune. Omitted treasury reads as a
+ * young stable (full support) — contract compat for callers that don't
+ * track wealth.
+ */
+function leagueSubsidyScale(input: StableEconomyInput): number {
+  const wealthFade =
+    input.treasury === undefined || input.treasury <= LEAGUE_SUBSIDY_TREASURY_FLOOR
+      ? 1
+      : input.treasury >= LEAGUE_SUBSIDY_TREASURY_CEILING
+        ? 0
+        : 1 -
+          (input.treasury - LEAGUE_SUBSIDY_TREASURY_FLOOR) /
+            (LEAGUE_SUBSIDY_TREASURY_CEILING - LEAGUE_SUBSIDY_TREASURY_FLOOR);
+  return Math.min(1, Math.max(0, input.stipendScale ?? 0)) * wealthFade;
+}
+
 export function computeWeeklyBreakdown(input: StableEconomyInput): WeeklyBreakdown {
   const purses = sumFightPurses(input);
   const income = buildIncome(input, purses);

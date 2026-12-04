@@ -29,8 +29,31 @@ export function createDefaultMeta(): StyleMeta {
  * Winning styles drift positive, losing styles drift negative.
  */
 export function computeMetaDrift(history: FightSummary[], window = 20): StyleMeta {
+  return metaFromFights(history.slice(-window));
+}
+
+/**
+ * Week-windowed meta (item 6c-window): accumulate every fight in the last
+ * `weeks` weeks (inclusive of the current week), so the sample scales with
+ * real arena volume instead of a fixed 20-bout tail. The tail is noise-
+ * dominated — a fraction of one week's action — while the AI consumption
+ * layers (6a draft, 6b planning) treat drift as signal. Week-bounded
+ * accumulation smooths transients without lagging true trends by months.
+ */
+export function computeMetaDriftByWeeks(
+  history: FightSummary[],
+  weekNow: number,
+  weeks = 3
+): StyleMeta {
+  const cutoff = weekNow - weeks + 1;
+  return metaFromFights(
+    history.filter((f) => ((f as { absoluteWeek?: number }).absoluteWeek ?? f.week) >= cutoff)
+  );
+}
+
+/** Shared accumulation core — win/loss tally → normalized -10..+10 drift. */
+function metaFromFights(recent: FightSummary[]): StyleMeta {
   const meta = createDefaultMeta();
-  const recent = history.slice(-window);
 
   const wins: Record<string, number> = {};
   const losses: Record<string, number> = {};

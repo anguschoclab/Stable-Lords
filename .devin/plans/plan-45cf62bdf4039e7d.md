@@ -630,24 +630,50 @@ warrior-intel slow spec gained the production cap invariant.
   `memory/perceptionSnapshot`, NOT re-exported through agentCore — vitest
   strips types so a wrong-source import fails silently unless the fallback
   path executes in a test.
-- **4.0b remaining** (design locked, implement next session):
-  - matchupSkepticism: Methodical floor interpolates —
-    `floor = lerp(baseFloor, 0, clamp01(score/0.6))` where baseFloor is the
-    observedDanger-adjusted one. Pragmatic unchanged (personality
-    differentiation preserved).
-  - purse squeeze: tightness = max(greedy ? 1 : 0, dominancePressure);
-    purseFloor = fame - (50 - 30*tightness). Continuous in score.
-  - crownWorker dethrone bonus: interpolate 0→3 across the score
-    (reads `perception.playerThreatScore` — snapshot already carries it).
+- **4.0b negotiation + crown DONE** (2026-12-04): all continuous consumers
+  migrated onto the shared `dominancePressure(score)` normalization
+  (perceptionSnapshot export — clamp01((score-0.2)/0.4), zero ≤0.2, saturated
+  ≥0.6). Consumers must use THIS normalization, never invent their own.
+  - matchupSkepticism: Methodical floor lerps baseFloor→0 with pressure;
+    Pragmatic unchanged deliberately (risk-pricing is Methodical's
+    differentiator). NOTE: style edges are integer-valued, so fractional
+    floors discriminate in steps at integer crossings — still continuous
+    across the population, and the pins capture it exactly (score 0.45 →
+    floor -0.75 declines a -1 edge legacy Moderate accepted).
+  - purse squeeze: tightness = max(greedy ? 1 : 0, pressure); margin lerps
+    50→20 — fame floor = fame - (50 - 30*tightness).
+  - crownWorker: `dethroneBonus(score)` extracted as exported pure helper —
+    3*pressure, exact at both ends. Unit-pinned directly (zero/ramp/saturation/
+    monotone); integration continuity via the enriched dominance pins.
   - Showman upset chase STAYS band-projected — spectacle acceptance is
     inherently binary; documented deliberate band-retained consumer.
+  - RED-first throughout: continuousPressure.test.ts (5 pins — score-targeted
+    fixtures with self-validating toBeCloseTo score assertions, so composite
+    weight changes fail the fixture pin before the behavioral one) +
+    crownWorker.dominance.test.ts interpolation describe. Zero fallout:
+    295/295 workers+audit, every legacy pin either full-dominance (exact
+    continuity) or sub-floor (exact neutrality).
+  - Fixture score math documented in-spec: rank-only texture → score exactly
+    invertedPercentile*0.5 + 0.1 (neutral form). Rank 3/10 → 0.45; rank
+    1/10 → 0.55 (still Moderate band — the anti-cliff evidence).
   - IMPORTANT perception-contract note: the score must ride existing
     perception/plumbing channels (snapshot field, threat context, intent
     context) — consumers must NOT re-scan world collections per the
     rival-ai skill contract.
-- **4.0c vendetta provenance**: thread trigger reason through
-  `resolveVendettaTarget` (skepticism.ts:193-215) so dominance-triggered
-  vendettas target the player, not stale rival-on-rival grudges.
+- **4.0c vendetta provenance DONE** (`7d64bb11c`): rollVendettaProvenance
+  extracted ('grudge'|'dominance'|null, exact legacy draw order preserved),
+  probe-threaded through pickWeeklyIntent → updateAIStrategy →
+  resolveVendettaTarget. Dominance-triggered vendettas now hunt the player —
+  never the dossier nemesis or an unrelated grudge. The dossier-argmax
+  targeting fallback is DEAD: season objectives never produce VENDETTA
+  (verified — kinds are CROWN/TREASURY/REBUILD/TOURNAMENT), so grudgeless
+  vendettas are definitionally dominance-triggered. Fixture lesson:
+  makeAiTestRival owner overrides WIPE personality (defaults to Pragmatic
+  in buildIntentContext) — vendetta-prone fixtures must set personality
+  explicitly. Composite-score fixture trap: single-entry rankings read
+  inverted-percentile 0, and fame ratio needs a rival field — thin fixtures
+  silently produce sub-floor scores.
+- **4.0b negotiation+crown DONE** (`4be239800`) — see above entries.
 - **File-budget ratchet upheld**: my own campaign growth pushed
   buildConversionCtx (81), populateInitialWorld (84), applyStrategicLayer
   (91) over the 80-line band — count went 22→24. Decomposed the first two

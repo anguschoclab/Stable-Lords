@@ -618,11 +618,19 @@ warrior-intel slow spec gained the production cap invariant.
   - Showman upset-chase / Methodical refusal / purse-squeeze behavioral pins
     SURVIVE intact under enriched fixtures — strongest evidence the conversion
     preserves consumer texture for genuine dominance scenarios.
-- **4.0b design decisions locked** (implement next session):
-  - vendetta predicate: `chance = 0.25 * clamp01(score / 0.6)` for the
-    vendetta-prone personalities — continuous ramp, exact continuity with
-    the legacy 0.25 at the Dominant threshold, capped at 0.25 (conservative
-    v1). Needs score threaded into IntentContext alongside playerThreatLevel.
+- **4.0b vendetta DONE** (`f93dc4c46`): continuous dominance-vendetta ramp
+  landed — `chance = 0.25 * clamp01((score - 0.2) / 0.4)`, zero at/below 0.2
+  with NO rng draw consumed (determinism-texture pin counts draws), exactly
+  0.25 at the Dominant threshold, capped there v1. Personality gate intact.
+  Score threaded through IntentContext.playerThreatScore (rides the
+  perception snapshot, per the perception contract). RED-first with 6 pins;
+  1052/1052 AI-surface green, zero fallout — every legacy pin either
+  constructed Dominant scenarios (exact continuity) or sub-floor ones
+  (exact neutrality). IMPORT TRAP: `computePlayerThreatScore` lives in
+  `memory/perceptionSnapshot`, NOT re-exported through agentCore — vitest
+  strips types so a wrong-source import fails silently unless the fallback
+  path executes in a test.
+- **4.0b remaining** (design locked, implement next session):
   - matchupSkepticism: Methodical floor interpolates —
     `floor = lerp(baseFloor, 0, clamp01(score/0.6))` where baseFloor is the
     observedDanger-adjusted one. Pragmatic unchanged (personality

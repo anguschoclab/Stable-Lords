@@ -31,13 +31,12 @@ describe('workflow-config', () => {
     expect(yml).toContain('scripts/daily_oracle.ts');
   });
 
-  it('both workflow YAMLs pin bun-version: 1.4.0', () => {
+  it('daily workflow YAMLs resolve Bun from package.json', () => {
     const files = ['.github/workflows/daily_sim.yml', '.github/workflows/daily_bard.yml'];
     for (const f of files) {
       const yml = readFile(f);
-      const match = yml.match(/bun-version:\s*(.+)/);
-      expect(match, `${f} should have bun-version`).not.toBeNull();
-      expect(match?.[1]?.trim()).toBe('1.4.0');
+      expect(yml).not.toMatch(/^\s*bun-version:\s/m);
+      expect(yml).toContain('bun-version-file: package.json');
     }
   });
 
@@ -102,12 +101,18 @@ describe('workflow-config', () => {
     expect(yml).toContain('GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}');
   });
 
-  it('ci.yml pins bun-version: 1.4.0', () => {
+  it('ci.yml resolves Bun from package.json for every setup-bun step', () => {
     const yml = readFile('.github/workflows/ci.yml');
-    const matches = yml.match(/bun-version:\s*(.+)/g);
-    expect(matches).not.toBeNull();
-    for (const m of matches!) {
-      expect(m.trim()).toBe('bun-version: 1.4.0');
-    }
+    const setupCount = yml.match(/setup-bun@v2/g)?.length ?? 0;
+    const versionFileCount = yml.match(/bun-version-file: package\.json/g)?.length ?? 0;
+
+    expect(setupCount).toBeGreaterThan(0);
+    expect(versionFileCount).toBe(setupCount);
+    expect(yml).not.toMatch(/^\s*bun-version:\s/m);
+  });
+
+  it('package.json declares the canonical Bun version', () => {
+    const pkg = JSON.parse(readFile('package.json'));
+    expect(pkg.packageManager).toBe('bun@1.4.5');
   });
 });

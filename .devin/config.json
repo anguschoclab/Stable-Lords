@@ -20,13 +20,10 @@
       "Exec(git show)"
     ],
     "ask": [
-      "Exec(bun run agents)",
-      "Exec(bun run avatar:generate)",
-      "Exec(bun run bard:daily)",
+      "Exec(bun run)",
+      "Exec(git)",
+      "Exec(bunx)",
       "Exec(rm)",
-      "Exec(git push)",
-      "Exec(git reset)",
-      "Exec(git rebase)",
       "Exec(npm)",
       "Exec(yarn)",
       "Exec(pnpm)",

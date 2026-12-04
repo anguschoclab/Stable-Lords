@@ -116,7 +116,7 @@ export function evaluateBoutOffer(args: EvaluateBoutOfferArgs): BoutEvaluation {
   const { offer, rival, warrior, currentWeek, weather = 'Clear' } = args;
   const { opponent, state, explain } = args;
   const intent = rival.strategy?.intent ?? 'CONSOLIDATION';
-  const { observedDanger, playerThreat } = buildThreatContext(rival, opponent, state);
+  const { observedDanger, playerThreat, playerThreatScore } = buildThreatContext(rival, opponent, state);
 
   // ── Hard gates (cannot be bought off by desperation) ──
   const gate = hardGates(warrior, weather, explain);
@@ -168,6 +168,7 @@ export function evaluateBoutOffer(args: EvaluateBoutOfferArgs): BoutEvaluation {
     isTournamentHungry: isTournamentHungry,
     currentHP: currentHP,
     playerThreat: playerThreat,
+    playerThreatScore: playerThreatScore,
     observedDanger: observedDanger,
     explain: explain,
   });

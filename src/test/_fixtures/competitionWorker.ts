@@ -1,6 +1,7 @@
 import { evaluateBoutOffer } from '@/engine/ai/workers/competitionWorker';
 import type { EvaluateBoutOfferArgs } from '@/engine/ai/workers/competitionWorker/boutAcceptance';
-import { makeBoutOffer, makeGameState, makeRival } from '@/test/_fixtures/factories';
+import { makeBoutOffer, makeGameState, makeOwner, makeRival, makeWarrior } from '@/test/_fixtures/factories';
+import { FightingStyle } from '@/types/shared.types';
 import type {
   BoutOffer,
   GameState,
@@ -99,6 +100,39 @@ export function rivalOffer(opts: {
     ...offerOver,
   });
   return { rival, offer };
+}
+
+/**
+ * Player-bound negotiation scenario — the warrior/opponent/rival-offer
+ * construction every dominant-player pressure spec repeats. Defaults mirror
+ * the canonical coin-flip shape (BA vs AB, mild -1 edge, Methodical owner);
+ * override only what the spec varies.
+ */
+export function playerBoundScenario(opts: {
+  warriorFame?: number;
+  warriorStyle?: FightingStyle;
+  opponentFame?: number;
+  opponentStyle?: FightingStyle;
+  personality?: string;
+  purse?: number;
+  hype?: number;
+}): { warrior: Warrior; opponent: Warrior; rival: RivalStableData; offer: BoutOffer } {
+  const warrior = makeWarrior({
+    fame: opts.warriorFame ?? 50,
+    style: opts.warriorStyle ?? FightingStyle.BashingAttack,
+  });
+  const opponent = makeWarrior({
+    id: 'pw1' as WarriorId,
+    fame: opts.opponentFame ?? 55,
+    style: opts.opponentStyle ?? FightingStyle.AimedBlow,
+  });
+  const { rival, offer } = rivalOffer({
+    warrior,
+    opponent,
+    rivalOver: { treasury: 5000, owner: makeOwner({ personality: opts.personality ?? 'Methodical' }) },
+    offerOver: { purse: opts.purse ?? 400, hype: opts.hype ?? 80 },
+  });
+  return { warrior, opponent, rival, offer };
 }
 
 /** Pending 'Proposed' offer — shared by offerProcessor/responseNotes specs. */

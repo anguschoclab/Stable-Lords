@@ -106,6 +106,16 @@ export function computePlayerThreatScore(state: GameState): number {
 }
 
 /** Projects the continuous threat score onto the legacy band ladder. */
+/**
+ * Continuous dominance pressure — the shared normalization every migrated
+ * consumer scales with: zero at or below score 0.2, saturated at the Dominant
+ * threshold 0.6. Linear ramp through the Moderate band, so consumers migrate
+ * off the band step-function without inventing their own scalings.
+ */
+export function dominancePressure(score: number): number {
+  return Math.max(0, Math.min(1, (score - 0.2) / 0.4));
+}
+
 export function threatLevelFromScore(score: number): PlayerThreatLevel {
   if (score >= THREAT_DOMINANT_SCORE) return 'Dominant';
   if (score >= THREAT_MODERATE_SCORE) return 'Moderate';

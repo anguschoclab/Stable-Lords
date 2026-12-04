@@ -256,9 +256,6 @@ const TEST_EXEMPT_PAIRS = new Set([
   // baseSkills literals) and the simulateFight win-count loop — the margin
   // fixture literals are the pin.
   'src/test/engine/combat/_abmargin.slow.test.ts|src/test/engine/combat/aimedBlow.test.ts',
-  // playerPressure↔styleMatchupGate: sibling competitionWorker specs
-  // re-state the rivalOffer/evalBoutOffer call shape as fixture data.
-  'src/test/engine/ai/workers/competitionWorker/playerPressure.test.ts|src/test/engine/ai/workers/competitionWorker/styleMatchupGate.test.ts',
   // electronArchive↔electronIPCBounds: sibling storage specs share the
   // archiveServiceEach harness preamble only.
   'src/test/engine/storage/electronArchive.test.ts|src/test/engine/storage/electronIPCBounds.test.ts',

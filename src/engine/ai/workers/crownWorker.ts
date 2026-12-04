@@ -28,6 +28,7 @@ import { isReigningChampion, buildContenderIndex } from '@/engine/championship/a
 import { evaluateCampaignFocus } from '@/engine/advisor/campaignFocusEvaluator';
 import { weeksUntilChampionsTournament, boutOfferAbsoluteWeek } from '@/engine/core/absoluteWeek';
 import { logAgentAction, computePlayerThreatLevel } from '../agentCore';
+import { computePlayerThreatScore, dominancePressure } from '../memory/perceptionSnapshot';
 import { competenceJitter } from '../competence';
 import type { PerceptionSnapshot } from '../memory/perceptionSnapshot';
 import type { ArenaTitle } from '@/types/state/championship';
@@ -44,6 +45,15 @@ const CAMPAIGN_SCORE_FLOOR = 2;
 /** Campaign-score bonus for targeting the dominant player's throne —
  *  dethroning the realm's top stable outweighs an easier rival crown. */
 const DETHRONE_BONUS = { Dominant: 3, Moderate: 1 } as const;
+
+/**
+ * Continuous dethrone bonus (Phase 4.0b): the flat Moderate/Dominant tiers
+ * become 3 * dominancePressure(score) — zero at or below 0.2, exactly the
+ * legacy Dominant 3 at the saturation point 0.6, linear through Moderate.
+ */
+export function dethroneBonus(playerThreatScore: number): number {
+  return DETHRONE_BONUS.Dominant * dominancePressure(playerThreatScore);
+}
 /** Score discount when the champion's stable has been witnessed fighting
  *  high-OE — a brawling throne is a bloodier climb. Needs >= 2 sightings to
  *  count as evidence, and Aggressive stables don't flinch. */
@@ -179,13 +189,8 @@ function buildCrownScanContext(
   // Dominant-player pressure: when the player stable tops the realm, a throne
   // they hold becomes a prestige target — rivals would rather dethrone the
   // dominant stable than pick off a weaker rival crown of equal difficulty.
-  const playerThreat = perception?.playerThreatLevel ?? computePlayerThreatLevel(state);
-  const dethroneBonus =
-    playerThreat === 'Dominant'
-      ? DETHRONE_BONUS.Dominant
-      : playerThreat === 'Moderate'
-        ? DETHRONE_BONUS.Moderate
-        : 0;
+  const playerThreatScore = perception?.playerThreatScore ?? computePlayerThreatScore(state);
+  const dethrone = dethroneBonus(playerThreatScore);
 
   // `titles` is invariant for the whole roster scan — entries are built once
   // instead of once per warrior.
@@ -204,7 +209,7 @@ function buildCrownScanContext(
     now: state.absoluteWeek ?? state.week,
     signed,
     warriorById,
-    dethroneBonus,
+    dethroneBonus: dethrone,
     playerWarriorIds: new Set((state.roster ?? []).map((w) => w.id)),
     titleEntries,
     rankByArena,

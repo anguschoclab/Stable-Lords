@@ -1,6 +1,7 @@
 import type { Warrior, RivalStableData, GameState } from '@/types/state.types';
 import { resolveWarriorOwner } from '@/engine/core/warriorOwnership';
 import { computePlayerThreatLevel, type PlayerThreatLevel } from '@/engine/ai/agentCore';
+import { computePlayerThreatScore } from '@/engine/ai/memory/perceptionSnapshot';
 
 /**
  * Observed-danger flag (opponent stable witnessed brawling high-OE) and the
@@ -10,7 +11,7 @@ export function buildThreatContext(
   rival: RivalStableData,
   opponent: Warrior | undefined,
   state: GameState | undefined
-): { observedDanger: boolean; playerThreat: PlayerThreatLevel } {
+): { observedDanger: boolean; playerThreat: PlayerThreatLevel; playerThreatScore: number } {
   // Observed danger: witnessed-tells dossiers that saw the opponent's stable
   // brawl high-OE tighten the style-matchup tolerance for calculating owners.
   const oppStableInfo = opponent && state ? resolveWarriorOwner(state, opponent.id) : undefined;
@@ -26,6 +27,9 @@ export function buildThreatContext(
   const playerBound = !!opponent && !!state && (oppStableInfo?.isPlayer ?? false);
   const playerThreat: PlayerThreatLevel =
     playerBound && state ? computePlayerThreatLevel(state) : 'Neutral';
+  // Continuous companion — negotiation pressure scales with the score, not
+  // the band step. Non-player-bound offers read zero pressure.
+  const playerThreatScore = playerBound && state ? computePlayerThreatScore(state) : 0;
 
-  return { observedDanger, playerThreat };
+  return { observedDanger, playerThreat, playerThreatScore };
 }

@@ -5,6 +5,7 @@ import {
 } from '@/engine/bout/mutations/contractMutations';
 import type { Promoter } from '@/types/state/championship';
 import type { PlayerThreatLevel } from '@/engine/ai/agentCore';
+import { dominancePressure } from '@/engine/ai/memory/perceptionSnapshot';
 import { buildFightForecast } from '@/engine/narrative/fightForecast';
 import { competenceQuality } from '@/engine/ai/competence';
 import type { BoutEvaluation } from './gates';
@@ -15,6 +16,7 @@ interface MatchupSkepticismArgs {
   opponent: Warrior | undefined;
   personality: RivalStableData['owner']['personality'];
   playerThreat: PlayerThreatLevel;
+  playerThreatScore?: number;
   observedDanger: boolean;
   owner?: Pick<RivalStableData['owner'], 'competence'>;
 }
@@ -25,16 +27,25 @@ interface MatchupSkepticismArgs {
  * Witnessed high-OE tells tighten the tolerance one notch.
  */
 function matchupSkepticism(args: MatchupSkepticismArgs): BoutEvaluation | null {
-  const { warrior, opponent, personality, playerThreat, observedDanger } = args;
+  const { warrior, opponent, personality, playerThreat, playerThreatScore, observedDanger } = args;
   const { owner } = args;
   if (opponent && (personality === 'Methodical' || personality === 'Pragmatic')) {
     const edge = buildFightForecast(warrior, opponent).styleMatchup.edge;
     // Methodical camps refuse to feed a dominant player on a coin flip —
     // anything short of a clear edge is a pass. Competence loosens the floor:
     // a Novice stable books matchups a Master would duck.
+    // Continuous dominance pressure (Phase 4.0b): the Methodical floor
+    // tightens smoothly with the composite threat score instead of snapping
+    // to 0 at the Dominant band edge — lerp(base, 0, pressure), exact at
+    // both ends (pressure 0 → base floor, pressure 1 → 0, the legacy
+    // Dominant posture). Pragmatic keeps the flat base floor: calculated
+    // risk-pricing is the Methodical personality's differentiator.
+    const baseFloor = observedDanger ? -1 : -2;
+    const pressure = dominancePressure(playerThreatScore ?? (playerThreat === 'Dominant' ? 1 : 0));
+    const dominantFloor =
+      personality === 'Methodical' ? baseFloor + (0 - baseFloor) * pressure : baseFloor;
     const skepticismFloor =
-      (personality === 'Methodical' && playerThreat === 'Dominant' ? 0 : observedDanger ? -1 : -2) -
-      (owner?.competence == null ? 0 : Math.floor((1 - competenceQuality(owner)) * 3));
+      dominantFloor - (owner?.competence == null ? 0 : Math.floor((1 - competenceQuality(owner)) * 3));
     if (edge <= skepticismFloor) {
       return 'Declined';
     }
@@ -48,6 +59,7 @@ interface PurseCounterArgs {
   rival: RivalStableData;
   promoter: { personality?: string } | undefined;
   playerThreat: PlayerThreatLevel;
+  playerThreatScore?: number;
   alreadyCountered: boolean;
 }
 
@@ -56,7 +68,7 @@ interface PurseCounterArgs {
  * One round only; an offer already tagged COUNTERED_* is final.
  */
 function purseCounter(args: PurseCounterArgs): BoutEvaluation | null {
-  const { offer, warrior, rival, promoter, playerThreat } = args;
+  const { offer, warrior, rival, promoter, playerThreat, playerThreatScore } = args;
   const { alreadyCountered } = args;
   if (
     !alreadyCountered &&
@@ -64,9 +76,14 @@ function purseCounter(args: PurseCounterArgs): BoutEvaluation | null {
     warrior.campaignFocus !== 'PURSE_HUNTER'
   ) {
     // Greedy promoters lowball — their fame floor sits closer to asking price.
-    // A dominant player's stable can afford to pay up — squeeze harder.
-    const squeeze = promoter?.personality === 'Greedy' || playerThreat === 'Dominant';
-    const purseFloor = (warrior.fame ?? 0) - (squeeze ? 20 : 50);
+    // Dominance tightens continuously (Phase 4.0b): the margin lerps 50 → 20
+    // with pressure instead of snapping at the Dominant band edge — a stable
+    // climbing the realm pays up long before it wears the crown.
+    const tightness = Math.max(
+      promoter?.personality === 'Greedy' ? 1 : 0,
+      dominancePressure(playerThreatScore ?? (playerThreat === 'Dominant' ? 1 : 0))
+    );
+    const purseFloor = (warrior.fame ?? 0) - (50 - 30 * tightness);
     if (purseFloor > 0 && offer.purse < purseFloor) {
       return 'Countered';
     }
@@ -117,6 +134,7 @@ interface EvaluateNegotiationStageArgs {
   isTournamentHungry: boolean;
   currentHP: number;
   playerThreat: PlayerThreatLevel;
+  playerThreatScore?: number;
   observedDanger: boolean;
   explain?: { reason?: string };
 }
@@ -127,7 +145,7 @@ interface EvaluateNegotiationStageArgs {
  */
 export function evaluateNegotiationStage(args: EvaluateNegotiationStageArgs): BoutEvaluation {
   const { offer, rival, warrior, opponent, state } = args;
-  const { promoter, isTournamentHungry, currentHP, playerThreat, observedDanger, explain } = args;
+  const { promoter, isTournamentHungry, currentHP, playerThreat, playerThreatScore, observedDanger, explain } = args;
   // Personality Logic
   const personality = rival.owner.personality;
   const hype = offer.hype;
@@ -143,6 +161,7 @@ export function evaluateNegotiationStage(args: EvaluateNegotiationStageArgs): Bo
     opponent,
     personality,
     playerThreat,
+    playerThreatScore,
     observedDanger,
     owner: rival.owner,
   });
@@ -193,6 +212,7 @@ export function evaluateNegotiationStage(args: EvaluateNegotiationStageArgs): Bo
     rival,
     promoter,
     playerThreat,
+    playerThreatScore,
     alreadyCountered: alreadyVenueOrPurseCountered,
   });
   if (counted) {

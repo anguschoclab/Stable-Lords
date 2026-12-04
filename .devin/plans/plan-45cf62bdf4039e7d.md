@@ -694,11 +694,26 @@ warrior-intel slow spec gained the production cap invariant.
   pressure-system signal NOT adjudicated; the multi-seed pass is the
   instrument for exactly this. Decline texture remains legitimate world
   friction (already-booked x57, tornado x20, recovery x10).
-- **4.2-VERIFY partial**: e2e dominance-provenance pin landed + green (G.2,
-  4/4 slow). REMAINING for next session: funnel pressure metrics run
-  (offer-funnel-diag with vendetta/pressure texture), plus the multi-seed
-  confirmation pass over the Phase-4 world behavior. Tournament bracket
-  seeding adjudication STILL open for the user.
+- **4.2 multi-seed adjudication — NOISE, not signal** (2026-12-04, elite
+  25wk x 4 seeds):
+    seed    fights signed unique rival-bid repeat
+    12345     18     16    15      32       0%
+    777       32     28    28      42       3%
+    42069     16     14    14      17       6%
+    90210     26     24    21      30       8%
+  Player fights spread 16-32 (mean ~23) — the post-1.3 measurement of 25 is
+  a mid-high draw INSIDE the distribution, 18 a low-mid one. The 'drop' is
+  seed variance, not systematic pressure suppression. VERDICT: the
+  continuous-pressure migration is volume-neutral — pressure ramps through
+  the Moderate band without choking dominant-player fight supply.
+  Determinism re-validated: seed 12345 reproduces exactly across runs.
+  WATCH ITEM: repeatRate drifts 0-8% across seeds (uniformly 0% post-1.3) —
+  correlates with per-seed world richness; monitor, no action now.
+  Rival-bid channel robustly alive in every seed (17-42).
+- **4.2-VERIFY COMPLETE** except the user's canon adjudication: e2e
+  dominance-provenance pin landed + green (G.2, 4/4 slow); multi-seed
+  verdict above. Tournament bracket seeding adjudication STILL open for
+  the user — the last Phase-4 item.
 - **File-budget ratchet upheld**: my own campaign growth pushed
   buildConversionCtx (81), populateInitialWorld (84), applyStrategicLayer
   (91) over the 80-line band — count went 22→24. Decomposed the first two

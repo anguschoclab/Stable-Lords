@@ -14,7 +14,7 @@
  * and attacking non-TP defenders are unaffected.
  */
 import { describe, it, expect } from 'vitest';
-import { applyEnduranceCosts } from '@/engine/combat/resolution/exchangeHelpers/mechanics/enduranceCosts';
+import { runNeutralEnduranceCosts } from './_helpers';
 import type { FighterState } from '@/engine/combat/resolution/types';
 import { FightingStyle } from '@/types/shared.types';
 import type { WeatherType } from '@/types/shared.types';
@@ -42,21 +42,7 @@ function attackerDrainInto(defenderStyle: FightingStyle): number {
   const fA = mk(FightingStyle.WallOfSteel, 'A');
   const fD = mk(defenderStyle, 'D');
   const events: CombatEvent[] = [];
-  applyEnduranceCosts({
-    events,
-    ctx,
-    fA,
-    fD,
-    aGoesFirst: true,
-    curAttOE: 5,
-    curAttAL: 5,
-    curAttWepReq: { endurancePenalty: 1 },
-    curDefWepReq: { endurancePenalty: 1 },
-    OE_D: 5,
-    AL_D: 5,
-    OE_A: 5,
-    AL_A: 5,
-  });
+  runNeutralEnduranceCosts(fA, fD, ctx, events);
   return 1000 - fA.endurance;
 }
 

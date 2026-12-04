@@ -14,7 +14,9 @@ import {
 } from '../../../mechanics/combatDamage';
 import { weaponDamageBonus } from '../../../mechanics/weaponStats';
 import { recordWeaponSwing } from '../../weaponChart';
-import { MOMENTUM_CAP, MOMENTUM_FLOOR, RIPOSTE_DAMAGE_MULT, RIPOSTE_ENDURANCE_COST } from '@/constants/combat';
+import { MOMENTUM_CAP, MOMENTUM_FLOOR, RIPOSTE_DAMAGE_MULT, RIPOSTE_ENDURANCE_COST,
+  DAMAGE_MODEL,
+} from '@/constants/combat';
 import { getWeatherEffect } from '../../../mechanics/weatherEffects';
 import { addCapped } from '@/utils/math';
 import { skillCheck } from '../../../mechanics/combatMath';
@@ -70,8 +72,14 @@ export function executeRiposte(args: ExecuteRiposteArgs) {
   ripDmgRaw = applyArmorTypeMod(ripDmgRaw, defender.weaponId, attacker.armorId);
   ripDmgRaw = applyFlatMitigation(ripDmgRaw, attacker.armorId, attacker.helmId);
   ripDmgRaw = Math.round(ripDmgRaw * RIPOSTE_DAMAGE_MULT * specialtyRiposteMult);
+  const ripDmgRaw2 = applyProtectMod(ripDmgRaw, ripLoc, attacker.activePlan.protect);
+  // Master damage scale (DAMAGE_MODEL.SCALE) applies to ripostes as it does
+  // to main hits — counter damage is combat throughput, and exempting it
+  // would over-power counter styles at reduced scale.
   const ripDmg =
-    applyProtectMod(ripDmgRaw, ripLoc, attacker.activePlan.protect) + Math.round(extraDmg);
+    (DAMAGE_MODEL.SCALE !== 1
+      ? Math.max(1, Math.round(ripDmgRaw2 * DAMAGE_MODEL.SCALE))
+      : ripDmgRaw2) + Math.round(extraDmg);
 
   events.push({ type: 'HIT', actor: defLabel, target: attLabel, location: ripLoc, value: ripDmg });
 

@@ -246,7 +246,15 @@ export const CRIT_DAMAGE_MULT = 1.7;
  * infrastructure for the phase-structure adjudication (plan-9d365900c712131b);
  * the object shape exists so `obj` lab overrides can target it.
  */
-export const DAMAGE_MODEL = { SCALE: 1.0 };
+export const DAMAGE_MODEL = {
+  // Master combat-throughput scale — 1.0 is live canon. The knob exists as
+  // measurement infrastructure for the fight-length experiment (see plan
+  // 9d365900c712131b, item-7 phase-fork postmortem): 0.35 lengthens fights
+  // to 5.7min/24% LATE-reach but full re-certification is a multi-session
+  // project (kill-chain retune, AB razor-edge rescue, TP mirror A/D bias).
+  // Riposte, counterstrike, and bleed channels scale consistently with it.
+  SCALE: 1.0,
+};
 
 /**
  * Extra-value hit threshold (canon Duel2 charting, fourth column): a crit

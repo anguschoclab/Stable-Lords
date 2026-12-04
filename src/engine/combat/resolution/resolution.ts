@@ -6,7 +6,9 @@
  */
 import { applyEnduranceCosts } from './exchangeHelpers';
 import type { CombatEvent } from '@/types/combat.types';
-import { FEINT_FAILED_DEF_BONUS } from '@/constants/combat';
+import { FEINT_FAILED_DEF_BONUS,
+  DAMAGE_MODEL,
+} from '@/constants/combat';
 import {
   makeExchangeState,
   runApproach,
@@ -272,7 +274,9 @@ function tickBleedOnFighters(fA: FighterState, fD: FighterState, events: CombatE
     const stacks = fighter.bleedStacks ?? 0;
     if (stacks > 0) {
       const { damage, next } = tickBleed(stacks);
-      fighter.hp -= damage;
+      // Bleed is combat damage-over-time — scales with the master knob so
+      // DoT doesn't dominate burst at reduced scale.
+      fighter.hp -= DAMAGE_MODEL.SCALE !== 1 ? Math.max(1, Math.round(damage * DAMAGE_MODEL.SCALE)) : damage;
       fighter.bleedStacks = next;
       events.push({
         type: 'HIT',

@@ -4,7 +4,7 @@
  * the stoppage and fight on under fatigue (Noblish Island doctrine).
  */
 import { describe, it, expect } from 'vitest';
-import { applyEnduranceCosts } from '@/engine/combat/resolution/exchangeHelpers/mechanics/enduranceCosts';
+import { runNeutralEnduranceCosts } from './_helpers';
 import { rollWillCheck, willCheckChance } from '@/engine/combat/mechanics/willChecks';
 import { makeFighterState, makeResolutionContext } from '@/test/_fixtures/factories';
 import { SeededRNG } from '@/utils/random';
@@ -19,21 +19,7 @@ const endsInStoppage = (wl: number, seed: number) => {
   const events: CombatEvent[] = [];
   const fA = makeFighterState({ endurance: 0, hp: 10, maxHp: 100, attributes: attrs(wl) });
   const fD = makeFighterState({ label: 'D' });
-  applyEnduranceCosts({
-    events,
-    ctx,
-    fA,
-    fD,
-    aGoesFirst: true,
-    curAttOE: 5,
-    curAttAL: 5,
-    curAttWepReq: { endurancePenalty: 1 },
-    curDefWepReq: { endurancePenalty: 1 },
-    OE_D: 5,
-    AL_D: 5,
-    OE_A: 5,
-    AL_A: 5,
-  });
+  runNeutralEnduranceCosts(fA, fD, ctx, events);
   return events.some((e) => e.type === 'BOUT_END');
 };
 

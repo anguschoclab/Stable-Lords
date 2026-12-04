@@ -1,6 +1,10 @@
 import { FightingStyle, type Warrior, type FightPlan, type WarriorId } from '@/types/game';
 import { makeComputedWarrior, makeFighterState } from '@/test/_fixtures/factories';
 import { makeStatWarrior } from '@/test/_fixtures/statWarrior';
+import { applyEnduranceCosts } from '@/engine/combat/resolution/exchangeHelpers/mechanics/enduranceCosts';
+import type { FighterState } from '@/engine/combat/resolution/types';
+import type { ResolutionContext } from '@/engine/combat/resolution/types';
+import type { CombatEvent } from '@/types/combat.types';
 
 /** Build a computed-stats warrior for combat specs. */
 export function makeWarrior(
@@ -74,4 +78,31 @@ export function makePassiveCtx(opponentStyle: FightingStyle) {
     opponentStyle,
     totalFights: 0,
   };
+}
+
+/** Drive the real applyEnduranceCosts hook for one exchange with neutral
+ * effort/activity/weapon-requirement inputs — the invocation boilerplate
+ * was copy-pasted across endurance-mechanic specs (willCheck, scumming
+ * tax); hoisted here so the specs share one implementation. */
+export function runNeutralEnduranceCosts(
+  fA: FighterState,
+  fD: FighterState,
+  ctx: ResolutionContext,
+  events: CombatEvent[]
+): void {
+  applyEnduranceCosts({
+    events,
+    ctx,
+    fA,
+    fD,
+    aGoesFirst: true,
+    curAttOE: 5,
+    curAttAL: 5,
+    curAttWepReq: { endurancePenalty: 1 },
+    curDefWepReq: { endurancePenalty: 1 },
+    OE_D: 5,
+    AL_D: 5,
+    OE_A: 5,
+    AL_A: 5,
+  });
 }

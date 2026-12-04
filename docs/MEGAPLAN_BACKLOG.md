@@ -265,7 +265,11 @@ findings don't re-litigate them.
   ruleset, enforced absent by `scripts/parity-flow-scan.mjs`. The live
   AI-only economic asymmetries, all deliberate: **league subsidy**
   (`weeklyBreakdown.ts` — `LEAGUE_SUBSIDY_RATE` 0.65 of the upkeep-vs-purse
-  gap, ramping to zero as the rival count approaches the soft cap);
+  gap, ramping to zero as the rival count approaches the soft cap; since the
+  Phase-5.0 adjudication also wealth-phased — full below a 1000 treasury,
+  linear fade to zero at 5000 — measured pre-change texture was 86/90
+  rivals drawing including 8-10k treasuries, a permanent entitlement
+  rather than the intended young-stable trampoline);
   **idle-stipend gate** (rivals receive `IDLE_STIPEND` only while the world
   is below `WORLD_RIVAL_SOFT_CAP`; the player always qualifies); **prestige
   tax** (`AI_PRESTIGE_*` — 4% marginal upkeep on treasuries over 10k, capped

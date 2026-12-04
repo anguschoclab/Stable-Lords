@@ -88,8 +88,8 @@ export const MATCHUP_MATRIX: number[][] = [
   [-1, 0, 1, -1, 0, 0, 0, 1, 0, 2], // PS
   [-2, 1, 1, 0, 1, 0, 0, -1, -1, 1], // SL
   [0, 1, 1, 1, -1, -1, 1, 0, 1, -1], // ST
-  [-1, 1, 0, -1, 0, 0, 1, -1, 0, 0], // TP
-  [-3, 1, 0, -1, 0, -1, -1, 1, 0, 0], // WS
+  [-1, 1, 0, -1, 0, 0, 1, -1, 0, 2], // TP — +2 vs WS: canon scumming edge (item 7, dose-calibrated parity)
+  [-3, 1, 0, -1, 0, -1, -1, 1, -2, 0], // WS — −2 vs TP: antisymmetric pair
 ];
 
 // Style → matrix row/col index, built once at module init. The pairwise

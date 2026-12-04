@@ -74,6 +74,12 @@ export const IDLE_STIPEND = 25;
  * fading to zero at the soft cap) — see `stipendScale` on the economy input.
  */
 export const LEAGUE_SUBSIDY_RATE = 0.65;
+/** League-subsidy wealth phasing (Phase 5.0 adjudication): full subsidy at
+ * or below the floor treasury, linear fade to zero at the ceiling. The
+ * subsidy is a young-stable trampoline, not a permanent entitlement —
+ * measured 86/90 rivals drawing including 8-10k treasuries pre-change. */
+export const LEAGUE_SUBSIDY_TREASURY_FLOOR = 1000;
+export const LEAGUE_SUBSIDY_TREASURY_CEILING = 5000;
 
 // ─── AI Treasury Thresholds ───────────────────────────────────────────────
 /**

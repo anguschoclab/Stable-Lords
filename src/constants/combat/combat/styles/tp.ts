@@ -44,3 +44,13 @@ export const TP_TEMPO_MID = 1;
 export const TP_TEMPO_LATE = 1;
 /** Total Parry endurance burn rate (1.0 = baseline) — the shell is cheap to hold. */
 export const TP_ENDURANCE_MULT = 0.9;
+
+// ─── Scumming tax ───────────────────────────────────────────────────────────
+/** Total Parry scumming tax (item 7, lever a'): multiplier on the ATTACKER's
+ * endurance cost when attacking into a Total Parry shell. Canon: "slow down
+ * or you will be scummed" — cracking the perfect defense is inherently
+ * exhausting even for patient attackers. This is what activates TP's
+ * fatigue-exploit payoffs (TP_FATIGUE_*) against temperate-tempo attackers
+ * like WS, whose endurance otherwise never drops to the exploit thresholds.
+ * Defender-aware; TP's own defensive costs are unaffected. */
+export const TP_ATTACKER_ENDURANCE_TAX = 1.25;

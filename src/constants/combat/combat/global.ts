@@ -240,6 +240,15 @@ export const OFFENSIVE_END_COST_WEIGHT = 0.5;
 export const CRIT_DAMAGE_MULT = 1.7;
 
 /**
+ * Global damage model knobs — mutable object so lab overrides can measure
+ * dose-response (fight-length experiments) without source edits. SCALE is
+ * the master multiplier on all hit damage: 1.0 is live canon. Measurement
+ * infrastructure for the phase-structure adjudication (plan-9d365900c712131b);
+ * the object shape exists so `obj` lab overrides can target it.
+ */
+export const DAMAGE_MODEL = { SCALE: 1.0 };
+
+/**
  * Extra-value hit threshold (canon Duel2 charting, fourth column): a crit
  * counts as "extra value" when its applied damage clears this line — the
  * tell that separates crits that bit deep from cosmetic crits.

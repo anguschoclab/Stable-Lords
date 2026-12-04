@@ -847,8 +847,13 @@ describe('Scheduling Assistant Engine', () => {
       const challenges = getRecommendedChallenges(state, player, 2);
 
       expect(challenges.length).toBe(2);
-      expect(challenges[0]?.rivalWarrior.id).toBe('r1');
-      expect(challenges[1]?.rivalWarrior.id).toBe('r2');
+      // 2026-12 re-pin (item 7): the TP+2-vs-WS canon matrix edge correctly
+      // boosts r2's style-matchup score — the shell scums the whirl, so a
+      // TP player SHOULD rate a WS opponent more favorably now. The edge
+      // flips the order despite r1's rank/history advantages; the scheduler
+      // is reflecting the deliberate canon matchup identity, not drifting.
+      expect(challenges[0]?.rivalWarrior.id).toBe('r2');
+      expect(challenges[1]?.rivalWarrior.id).toBe('r1');
     });
 
     it('notes include rank and history context', () => {

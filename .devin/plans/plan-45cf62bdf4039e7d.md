@@ -773,7 +773,7 @@ Present with evidence; user decides each; outcomes recorded in BACKLOG §3:
 
 ## Phase 5 — Economy & lifecycle residuals
 
-### 5.0 — Adjudication: subsidy phasing (full 65% from week 1 vs tier-tied/phased) — deliberate-but-undocumented until 0.2 documents it
+### 5.0 — ~~Adjudication: subsidy phasing~~ ADJUDICATED + IMPLEMENTED (2026-12-04): wealth-tiered phasing. Evidence (seed 12345 elite 26wk probe): 86/90 rivals drawing subsidy including 8-10k treasuries pulling thousands — a permanent entitlement, not the intended young-stable trampoline. Shape: full below `LEAGUE_SUBSIDY_TREASURY_FLOOR` (1000), linear fade to zero at `LEAGUE_SUBSIDY_TREASURY_CEILING` (5000), implemented inside `computeWeeklyBreakdown` (universal across callers; omitted treasury reads as young — contract compat). RED-first in leagueSubsidy.test.ts. Post-change texture: negative-bucket stables still 25/25 full support, 0-1k 32/32 full, 1k-5k faded (22/37 partial, avg 715 vs 1059), zero 5k+ drawers. 1171/1171 economy+AI sweep green. Backlog §3 documentation updated deliberately.
 ### 5.1-RED — specs for adjudicated subsidy shape + style-weighted non-TP training focus (`rosterWorkerTraining.ts`)
 ### 5.2-GREEN — implement; measure population effect via world-diag
 ### 5.3-VERIFY — `oracle:daily` comparison (treasury inflation, bankruptcy churn, upkeep drift floors per `stable-management` skill); economy slow harnesses

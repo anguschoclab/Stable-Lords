@@ -3,12 +3,13 @@
  */
 import type { CombatEvent } from '@/types/combat.types';
 import type { FighterState } from '../../types';
+import { FightingStyle } from '@/types/shared.types';
 import type { ResolutionContext } from '../../types';
 import { enduranceCost } from '../../../mechanics/combatFatigue';
 import { twoHandedParryEnduranceMult } from '../../../mechanics/weaponStats';
 import { PSYCH_STATE_MODS } from '../../../mechanics/conditionEngine';
 import { getEnduranceMult } from '@/engine/stylePassives';
-import { DEFENDER_ENDURANCE_DISCOUNT, EXHAUSTION_STOP_HP_RATIO } from '@/constants/combat';
+import { DEFENDER_ENDURANCE_DISCOUNT, EXHAUSTION_STOP_HP_RATIO, TP_ATTACKER_ENDURANCE_TAX } from '@/constants/combat';
 import { getItemById } from '@/data/equipment/equipment.utils';
 import { rollWillCheck } from '../../../mechanics/willChecks';
 import { applyEnduranceRecovery } from './enduranceRecovery';
@@ -49,9 +50,16 @@ export function applyEnduranceCosts(args: ApplyEnduranceCostsArgs) {
     defEquipEndMult,
   } = enduranceMultipliers(ctx, fA, fD, att, def);
 
+  // TP scumming tax (item 7): attacking into a Total Parry shell is
+  // inherently exhausting — canon "scumming". The tax is defender-aware and
+  // attacker-sided: it drains the attacker faster regardless of their tempo,
+  // which is what lets TP's fatigue-exploit payoffs activate against patient
+  // attackers (the WS-vs-TP structural void fix).
+  const scumTax = def.style === FightingStyle.TotalParry ? TP_ATTACKER_ENDURANCE_TAX : 1;
   att.endurance -= Math.round(
     enduranceCost(curAttOE, curAttAL, ctx.weather) *
       getEnduranceMult(att.style) *
+      scumTax *
       curAttWepReq.endurancePenalty *
       (att.encumbrancePenalty?.enduranceMult ?? 1) *
       attEquipEndMult *

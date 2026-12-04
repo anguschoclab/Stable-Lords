@@ -46,14 +46,40 @@ export function dominantRankings(topWarriorId: string): Record<WarriorId, Rankin
   return entries;
 }
 
-/** Player-owned opponent + dominant rankings (or empty for the control). */
+/**
+ * Player-owned opponent + dominant rankings (or empty for the control).
+ * MIGRATED 2026-12-01 (Phase 4): the continuous threat score composes rank
+ * standing + fame share + recent form, so a genuinely dominant fixture carries
+ * all three textures — top rank, a rich stable against a modest rival field,
+ * and recent wins. The control stays thin on every axis.
+ */
 export function playerPressureState(opponent: Warrior, dominant: boolean): GameState {
-  return makeGameState({
-    week: 5,
-    absoluteWeek: 5,
-    roster: [opponent],
-    realmRankings: dominant ? dominantRankings(opponent.id) : {},
-  });
+  const playerId = 'p1'; // makeGameState's default player id
+  const winFight = (week: number) =>
+    ({
+      id: `pf_${week}`,
+      week,
+      absoluteWeek: week,
+      warriorIdA: opponent.id,
+      warriorIdD: 'rw-x' as never,
+      stableIdA: playerId as never,
+      stableIdD: 'rF0' as never,
+      winner: 'A',
+      by: 'KO',
+    }) as never;
+  return {
+    ...makeGameState({
+      week: 5,
+      absoluteWeek: 5,
+      roster: [opponent],
+      rivals: dominant
+        ? [makeRival({ id: 'rF0' as never, fame: 100 }), makeRival({ id: 'rF1' as never, fame: 100 })]
+        : [],
+      realmRankings: dominant ? dominantRankings(opponent.id) : {},
+      arenaHistory: dominant ? [winFight(4), winFight(3), winFight(2)] : [],
+    }),
+    fame: dominant ? 400 : 0,
+  };
 }
 
 /**

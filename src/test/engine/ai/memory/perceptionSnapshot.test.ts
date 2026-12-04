@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Perception snapshot — pins every shared field against the independent
  * per-call computation it replaces. If a snapshot field ever disagrees with
@@ -204,5 +205,138 @@ describe('buildPerceptionSnapshot — B5 shared fields (equivalence pins)', () =
     // t1: signed title bout upcoming → both warriors. t2: Proposed → out.
     // t3: signed but past (boutWeek 6 < now 7 → createdAbsoluteWeek 4) → out.
     expect([...ids].sort()).toEqual(['wA', 'wP']);
+  });
+});
+
+describe('computePlayerThreatScore — continuous threat (Phase 4, RED 2026-12-01)', () => {
+  // The percentile ternary is a step function: a player at 15.1% percentile is
+  // invisible to the pressure system, at 14.9% the world hunts them at full
+  // force. The continuous conversion (validated finding #8) composes THREE
+  // signals — the plan names fame share + recent win rate; rank standing is
+  // retained as the third component because the derived-band compatibility
+  // view must reproduce existing consumer texture, and rank is the only
+  // direct measure of roster standing. Weights v1 calibration: rank 0.5,
+  // fame share 0.3, form 0.2 — measurement-gated, documented in the plan.
+  //
+  // These specs pin shape + calibration BEFORE implementation exists.
+  const playerFight = (stableId: string, week: number, playerWon: boolean): FightSummary =>
+    ({
+      id: `f_${stableId}_${week}_${playerWon}`,
+      week,
+      absoluteWeek: week,
+      warriorIdA: 'pw1' as WarriorId,
+      warriorIdD: 'rw1' as WarriorId,
+      stableIdA: stableId as StableId,
+      stableIdD: 'rX' as StableId,
+      winner: playerWon ? 'A' : 'D',
+      by: 'KO',
+    }) as FightSummary;
+
+  function threatState(over: {
+    playerFame?: number;
+    rivalFames?: number[];
+    bestRank?: number;
+    totalRanked?: number;
+    playerFights?: { week: number; won: boolean }[];
+    absoluteWeek?: number;
+  }) {
+    const totalRanked = over.totalRanked ?? 100;
+    const realmRankings: Record<string, { overallRank: number }> = {};
+    // The player's best warrior sits at bestRank; filler warriors pad the field.
+    const pw = makeWarrior({ id: 'pw1' as WarriorId });
+    realmRankings['pw1'] = { overallRank: over.bestRank ?? 50 };
+    for (let i = 0; i < totalRanked - 1; i++) {
+      realmRankings[`filler${i}`] = { overallRank: i + 1 };
+    }
+    // Keep the player's rank authoritative even when fillers collide.
+    if (over.bestRank !== undefined) realmRankings['pw1'] = { overallRank: over.bestRank };
+    const rivals = (over.rivalFames ?? [100, 100, 100]).map((f, i) =>
+      makeRival({ id: `rF${i}` as StableId, fame: f })
+    );
+    const absoluteWeek = over.absoluteWeek ?? 20;
+    const playerId = 'player-1';
+    const arenaHistory = (over.playerFights ?? []).map((f, i) =>
+      playerFight(playerId, absoluteWeek - f.week, f.won)
+    );
+    const state = makeGameState({
+      roster: [pw],
+      rivals,
+      realmRankings: realmRankings as never,
+      arenaHistory,
+      absoluteWeek,
+      week: absoluteWeek,
+    });
+    return { ...state, fame: over.playerFame ?? 100, player: { ...state.player, id: playerId } as never };
+  }
+
+  it('is bounded in [0, 1] for extreme inputs', async () => {
+    const { computePlayerThreatScore } = await import('@/engine/ai/memory/perceptionSnapshot');
+    const mega = threatState({ playerFame: 5000, bestRank: 1, playerFights: [{ week: 0, won: true }, { week: 1, won: true }] });
+    const weak = threatState({ playerFame: 0, bestRank: 99, totalRanked: 100, playerFights: [{ week: 0, won: false }] });
+    expect(computePlayerThreatScore(mega as never)).toBeLessThanOrEqual(1);
+    expect(computePlayerThreatScore(mega as never)).toBeGreaterThanOrEqual(0);
+    expect(computePlayerThreatScore(weak as never)).toBeLessThanOrEqual(1);
+    expect(computePlayerThreatScore(weak as never)).toBeGreaterThanOrEqual(0);
+  });
+
+  it('rank standing is monotone: better best-rank → higher score', async () => {
+    const { computePlayerThreatScore } = await import('@/engine/ai/memory/perceptionSnapshot');
+    const top = threatState({ bestRank: 2, totalRanked: 100 });
+    const mid = threatState({ bestRank: 50, totalRanked: 100 });
+    const low = threatState({ bestRank: 95, totalRanked: 100 });
+    expect(computePlayerThreatScore(top as never)).toBeGreaterThan(computePlayerThreatScore(mid as never));
+    expect(computePlayerThreatScore(mid as never)).toBeGreaterThan(computePlayerThreatScore(low as never));
+  });
+
+  it('fame share is monotone: richer player (world fixed) → higher score', async () => {
+    const { computePlayerThreatScore } = await import('@/engine/ai/memory/perceptionSnapshot');
+    const rich = threatState({ playerFame: 400 });
+    const poor = threatState({ playerFame: 50 });
+    expect(computePlayerThreatScore(rich as never)).toBeGreaterThan(computePlayerThreatScore(poor as never));
+  });
+
+  it('recent form is monotone: more wins in the window → higher score', async () => {
+    const { computePlayerThreatScore } = await import('@/engine/ai/memory/perceptionSnapshot');
+    const hot = threatState({ playerFights: [{ week: 0, won: true }, { week: 1, won: true }, { week: 2, won: true }] });
+    const cold = threatState({ playerFights: [{ week: 0, won: false }, { week: 1, won: false }, { week: 2, won: false }] });
+    expect(computePlayerThreatScore(hot as never)).toBeGreaterThan(computePlayerThreatScore(cold as never));
+  });
+
+  it('no recent fights reads neutral — worse than all-wins, better than all-losses', async () => {
+    const { computePlayerThreatScore } = await import('@/engine/ai/memory/perceptionSnapshot');
+    const silent = threatState({ playerFights: [] });
+    const hot = threatState({ playerFights: [{ week: 0, won: true }] });
+    const cold = threatState({ playerFights: [{ week: 0, won: false }] });
+    expect(computePlayerThreatScore(silent as never)).toBeLessThan(computePlayerThreatScore(hot as never));
+    expect(computePlayerThreatScore(silent as never)).toBeGreaterThan(computePlayerThreatScore(cold as never));
+  });
+
+  it('fights outside the 4-week window do not count', async () => {
+    const { computePlayerThreatScore } = await import('@/engine/ai/memory/perceptionSnapshot');
+    // All wins 6+ weeks back — form reads as if no recent fights at all.
+    const ancient = threatState({ playerFights: [{ week: 6, won: true }, { week: 8, won: true }] });
+    const silent = threatState({ playerFights: [] });
+    expect(computePlayerThreatScore(ancient as never)).toBeCloseTo(computePlayerThreatScore(silent as never), 5);
+  });
+
+  it('band projection: dominant/moderate/neutral thresholds form a monotone ladder', async () => {
+    const { threatLevelFromScore } = await import('@/engine/ai/memory/perceptionSnapshot');
+    expect(threatLevelFromScore(1)).toBe('Dominant');
+    expect(threatLevelFromScore(0)).toBe('Neutral');
+    // Ladder consistency: some mid score reads Moderate, and the Dominant
+    // threshold sits strictly above the Moderate one.
+    const dominantFloor = [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3].find((v) => threatLevelFromScore(v) === 'Dominant');
+    const moderateCeiling = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7].reverse().find((v) => threatLevelFromScore(v) === 'Moderate');
+    expect(dominantFloor).toBeDefined();
+    expect(moderateCeiling).toBeDefined();
+    expect(dominantFloor!).toBeGreaterThan(moderateCeiling!);
+  });
+
+  it('the snapshot carries the continuous score consistent with the projected level', async () => {
+    const { computePlayerThreatScore, threatLevelFromScore } = await import('@/engine/ai/memory/perceptionSnapshot');
+    const state = populatedState();
+    const snap = buildPerceptionSnapshot(state);
+    expect(typeof snap.playerThreatScore).toBe('number');
+    expect(snap.playerThreatLevel).toBe(threatLevelFromScore(snap.playerThreatScore!));
   });
 });

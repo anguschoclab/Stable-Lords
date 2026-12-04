@@ -162,7 +162,10 @@ describe('agentCore — computePlayerThreatLevel', () => {
     expect(computePlayerThreatLevel(state)).toBe('Neutral');
   });
 
-  it('returns Dominant when best warrior rank percentile <= 0.15', () => {
+  it('caps rank-only dominance at Moderate — the composite demands fame/form support', () => {
+    // MIGRATED 2026-12-01 (Phase 4): the continuous threat score composes rank
+    // standing + fame share + recent form. Top rank with no measurable fame or
+    // winning form is paper dominance — it must not read Dominant on its own.
     const state = createMockState({
       roster: [{ id: 'w1' as any, status: 'Active' } as any],
       realmRankings: {
@@ -175,7 +178,44 @@ describe('agentCore — computePlayerThreatLevel', () => {
         w7: { overallRank: 7, classRank: 7, compositeScore: 40 },
       } as Record<string, RankingEntry>,
     });
-    // percentile = 1/7 ≈ 0.143 <= 0.15 → Dominant
+    expect(computePlayerThreatLevel(state)).not.toBe('Dominant');
+  });
+
+  it('returns Dominant when top rank is backed by fame share and winning form', () => {
+    // Genuine dominance: #1 of 7, a rich stable against a modest rival field,
+    // and recent wins inside the form window.
+    const winFight = (week: number) =>
+      ({
+        id: `pf_${week}`,
+        week,
+        absoluteWeek: week,
+        warriorIdA: 'w1',
+        warriorIdD: 'rw-x',
+        stableIdA: 'p1',
+        stableIdD: 'rF0',
+        winner: 'A',
+        by: 'KO',
+      }) as any;
+    const state = {
+      ...createMockState({
+        roster: [{ id: 'w1' as any, status: 'Active' } as any],
+        rivals: [
+          { id: 'rF0', fame: 100 } as any,
+          { id: 'rF1', fame: 100 } as any,
+        ],
+        realmRankings: {
+          w1: { overallRank: 1, classRank: 1, compositeScore: 100 },
+          w2: { overallRank: 2, classRank: 2, compositeScore: 90 },
+          w3: { overallRank: 3, classRank: 3, compositeScore: 80 },
+          w4: { overallRank: 4, classRank: 4, compositeScore: 70 },
+          w5: { overallRank: 5, classRank: 5, compositeScore: 60 },
+          w6: { overallRank: 6, classRank: 6, compositeScore: 50 },
+          w7: { overallRank: 7, classRank: 7, compositeScore: 40 },
+        } as Record<string, RankingEntry>,
+        arenaHistory: [winFight(4), winFight(3), winFight(2)],
+      }),
+      fame: 400,
+    };
     expect(computePlayerThreatLevel(state)).toBe('Dominant');
   });
 

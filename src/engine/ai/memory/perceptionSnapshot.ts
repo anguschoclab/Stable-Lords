@@ -17,37 +17,110 @@ import { boutOfferAbsoluteWeek } from '@/engine/core/absoluteWeek';
 /** How threatening the player's best-ranked warrior is vs the world field. */
 export type PlayerThreatLevel = 'Dominant' | 'Moderate' | 'Neutral';
 
+/** Recent-form window for the continuous threat score (Phase 4). */
+export const THREAT_FORM_WINDOW_WEEKS = 4;
+/** Component weights — v1 calibration, measurement-gated (plan item 4.0a). */
+const THREAT_WEIGHT_RANK = 0.5;
+const THREAT_WEIGHT_FAME = 0.3;
+const THREAT_WEIGHT_FORM = 0.2;
+/** Fame-share span: component saturates when the player holds 5x parity fame. */
+const THREAT_FAME_SPAN = 4;
+/** Band projection thresholds — v1 calibration, measurement-gated. */
+export const THREAT_DOMINANT_SCORE = 0.6;
+export const THREAT_MODERATE_SCORE = 0.4;
+
 /**
- * Computes how threatening the player is relative to the world,
- * based on their best warrior's realm ranking vs the world median.
+ * Continuous player-threat score in [0, 1] — the Phase 4 replacement for the
+ * percentile step function. Three components:
+ *
+ *  - rank standing (0.5): the player's best-ranked warrior percentile,
+ *    inverted — the only direct measure of roster standing;
+ *  - fame share (0.3): player fame relative to parity (an exactly-average
+ *    stable scores 0; saturation at 5x parity) — accumulated dominance;
+ *  - recent form (0.2): decisive-fight win rate over the last
+ *    THREAT_FORM_WINDOW_WEEKS weeks; no fights reads neutral 0.5.
+ *
+ * The plan names fame share + recent win rate as the score inputs; rank is
+ * retained as the third component because the band-projection compatibility
+ * view must reproduce existing consumer texture, and rank is the only direct
+ * measure of roster standing. Weights are v1 calibration — measurement-gated.
  */
-export function computePlayerThreatLevel(state: GameState): PlayerThreatLevel {
+export function computePlayerThreatScore(state: GameState): number {
+  // Rank component — inverted best-rank percentile.
+  let rankComponent = 0;
   const rankings = state.realmRankings;
-  // Count without allocating a key array — called per rival/offer/intent.
   let totalRanked = 0;
   if (rankings) for (const _k in rankings) totalRanked++;
-  if (totalRanked === 0) return 'Neutral';
-
-  let playerBestRank: number | null = null;
-  const roster = state.roster || [];
-
-  for (let i = 0; i < roster.length; i++) {
-    const warrior = roster[i];
-    if (!warrior) continue;
-    const entry = rankings[warrior.id];
-    if (entry && (playerBestRank === null || entry.overallRank < playerBestRank)) {
-      playerBestRank = entry.overallRank;
+  if (totalRanked > 0) {
+    let playerBestRank: number | null = null;
+    for (const w of state.roster ?? []) {
+      if (!w) continue;
+      const entry = rankings[w.id];
+      if (entry && (playerBestRank === null || entry.overallRank < playerBestRank)) {
+        playerBestRank = entry.overallRank;
+      }
+    }
+    if (playerBestRank !== null) {
+      rankComponent = 1 - playerBestRank / totalRanked;
     }
   }
 
-  if (playerBestRank === null) return 'Neutral';
+  // Fame-share component — share relative to parity, linear to the span.
+  let fameComponent = 0;
+  const playerFame = state.fame ?? 0;
+  let totalFame = playerFame;
+  let stableCount = 1;
+  for (const r of state.rivals ?? []) {
+    totalFame += r.fame ?? 0;
+    stableCount++;
+  }
+  if (totalFame > 0 && playerFame > 0) {
+    const share = playerFame / totalFame;
+    const parity = 1 / stableCount;
+    const ratio = share / parity;
+    fameComponent = Math.min(1, Math.max(0, (ratio - 1) / THREAT_FAME_SPAN));
+  }
 
-  const percentile = playerBestRank / totalRanked;
+  // Recent-form component — decisive win rate over the window, neutral 0.5
+  // when the player hasn't fought (no evidence either way).
+  const playerId = state.player?.id;
+  const cutoff = (state.absoluteWeek ?? state.week) - THREAT_FORM_WINDOW_WEEKS;
+  let wins = 0;
+  let decisive = 0;
+  for (const f of state.arenaHistory ?? []) {
+    const fw = f.absoluteWeek ?? f.week;
+    if (fw < cutoff) continue;
+    if (f.stableIdA !== playerId && f.stableIdD !== playerId) continue;
+    if (f.winner === null || f.winner === undefined) continue;
+    decisive++;
+    const playerIsA = f.stableIdA === playerId;
+    if ((playerIsA && f.winner === 'A') || (!playerIsA && f.winner === 'D')) wins++;
+  }
+  const formComponent = decisive > 0 ? wins / decisive : 0.5;
 
-  if (percentile <= 0.15) return 'Dominant';
-  if (percentile <= 0.4) return 'Moderate';
+  const score =
+    THREAT_WEIGHT_RANK * rankComponent +
+    THREAT_WEIGHT_FAME * fameComponent +
+    THREAT_WEIGHT_FORM * formComponent;
+  return Math.min(1, Math.max(0, score));
+}
+
+/** Projects the continuous threat score onto the legacy band ladder. */
+export function threatLevelFromScore(score: number): PlayerThreatLevel {
+  if (score >= THREAT_DOMINANT_SCORE) return 'Dominant';
+  if (score >= THREAT_MODERATE_SCORE) return 'Moderate';
   return 'Neutral';
 }
+
+/**
+ * Computes how threatening the player is relative to the world.
+ * Since Phase 4 this is the band projection of the continuous score
+ * (computePlayerThreatScore) — the percentile step function is retired.
+ */
+export function computePlayerThreatLevel(state: GameState): PlayerThreatLevel {
+  return threatLevelFromScore(computePlayerThreatScore(state));
+}
+
 
 /** The shared read-only world view consumed by every rival's agent context. */
 export interface PerceptionSnapshot {
@@ -82,6 +155,8 @@ export interface PerceptionSnapshot {
   absoluteWeek: number;
   /** Player threat rating — pure f(state), hoisted out of createAgentContext. */
   playerThreatLevel: PlayerThreatLevel;
+  /** Continuous threat score (Phase 4) — the level is its band projection. */
+  playerThreatScore: number;
   /** stableId → dossier threat estimate (estimateThreat formula verbatim). */
   threatByStableId: Map<StableId, number>;
   /** warriorId → owning stableId for every weekFights participant
@@ -234,6 +309,8 @@ export function buildPerceptionSnapshot(state: GameState): PerceptionSnapshot {
     arenasHeldByChampion.set(champId, [...(arenasHeldByChampion.get(champId) ?? []), arenaId]);
   }
 
+  const playerThreatScoreValue = computePlayerThreatScore(state);
+
   return {
     meta: state.cachedMetaDrift ?? computeMetaDrift(state.arenaHistory ?? []),
     weekFights,
@@ -254,7 +331,8 @@ export function buildPerceptionSnapshot(state: GameState): PerceptionSnapshot {
       activeRosterSize: playerActive,
     },
     absoluteWeek,
-    playerThreatLevel: computePlayerThreatLevel(state),
+    playerThreatLevel: threatLevelFromScore(playerThreatScoreValue),
+    playerThreatScore: playerThreatScoreValue,
     threatByStableId,
     weekFightStableOf,
     knownRivalOwnerIds,

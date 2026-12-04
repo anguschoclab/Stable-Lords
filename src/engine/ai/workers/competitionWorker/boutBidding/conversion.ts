@@ -77,6 +77,25 @@ interface BidConversionCtx {
 }
 
 /** Builds the per-call conversion context: lookup maps + bookable memo. */
+/** Active + unlocked + bookable roster slice — the shared collection-time
+ *  pool predicate for rival and player candidate lists. */
+function collectBookablePool(
+  roster: readonly Warrior[],
+  stableId: string,
+  assignments: TrainingAssignment[] | undefined,
+  lockedIds: ReadonlySet<unknown>,
+  isBookableMemo: (w: Warrior, assignments: TrainingAssignment[] | undefined) => boolean
+): { warrior: Warrior; stableId: string }[] {
+  const list: { warrior: Warrior; stableId: string }[] = [];
+  for (const w of roster) {
+    if (!isActive(w)) continue;
+    if (lockedIds.has(w.id)) continue;
+    if (!isBookableMemo(w, assignments)) continue;
+    list.push({ warrior: w, stableId });
+  }
+  return list;
+}
+
 function buildConversionCtx(
   state: GameState,
   rng: IRNGService,
@@ -122,23 +141,18 @@ function buildConversionCtx(
   // and per-bid collection just concats the per-rival lists in order.
   const bookableByRival = new Map<string, { warrior: Warrior; stableId: string }[]>();
   for (const rival of rivals) {
-    const list: { warrior: Warrior; stableId: string }[] = [];
-    for (const w of rival.roster) {
-      if (!isActive(w)) continue;
-      if (lockedIds.has(w.id)) continue;
-      if (!isBookableMemo(w, rival.trainingAssignments)) continue;
-      list.push({ warrior: w, stableId: rival.id as string });
-    }
-    bookableByRival.set(rival.id as string, list);
+    bookableByRival.set(
+      rival.id as string,
+      collectBookablePool(rival.roster, rival.id as string, rival.trainingAssignments, lockedIds, isBookableMemo)
+    );
   }
-
-  const bookablePlayer: { warrior: Warrior; stableId: string }[] = [];
-  for (const w of state.roster) {
-    if (!isActive(w)) continue;
-    if (lockedIds.has(w.id)) continue;
-    if (!isBookableMemo(w, state.trainingAssignments)) continue;
-    bookablePlayer.push({ warrior: w, stableId: state.player.id as string });
-  }
+  const bookablePlayer = collectBookablePool(
+    state.roster,
+    state.player.id as string,
+    state.trainingAssignments,
+    lockedIds,
+    isBookableMemo
+  );
 
   return {
     state,

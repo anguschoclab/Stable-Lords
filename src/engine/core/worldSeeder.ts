@@ -18,6 +18,39 @@ import { computeRecruitPoolSize } from '@/engine/recruitment/recruitment';
  * Seed the world with initial rivals, recruits, and a starter player roster.
  * Bypasses the FTUE for headless simulation.
  */
+/** Opening player roster — 4 balanced warriors across the classic styles.
+ *  Extracted from populateInitialWorld; consumes `rngService` in the exact
+ *  order the inline block did (determinism-critical). */
+function mintOpeningPlayerRoster(rngService: IRNGService, usedNames: Set<string>): Warrior[] {
+  const styles = [
+    FightingStyle.StrikingAttack,
+    FightingStyle.WallOfSteel,
+    FightingStyle.ParryRiposte,
+    FightingStyle.LungingAttack,
+  ];
+  return styles.map((style) => {
+    const attrs = {
+      ST: 8 + Math.floor(rngService.next() * 4),
+      CN: 8 + Math.floor(rngService.next() * 4),
+      SZ: 10,
+      WT: 10,
+      WL: 10,
+      SP: 8 + Math.floor(rngService.next() * 4),
+      DF: 8 + Math.floor(rngService.next() * 4),
+    };
+    const w = makeWarrior({
+      id: undefined,
+      name: generateWarriorName({ rng: rngService, archetype: STYLE_ARCHETYPE[style], usedNames }),
+      style: style,
+      attrs: attrs,
+      overrides: {},
+      rng: rngService,
+    });
+    usedNames.add(w.name);
+    return w;
+  });
+}
+
 export function populateInitialWorld(state: GameState, seed: number, rng?: IRNGService): GameState {
   const rngService = resolveRng(rng, seed);
   const usedNames = new Set<string>();
@@ -57,34 +90,7 @@ export function populateInitialWorld(state: GameState, seed: number, rng?: IRNGS
   });
 
   // 3. Generate Player Roster (4 balanced warriors)
-  const styles = [
-    FightingStyle.StrikingAttack,
-    FightingStyle.WallOfSteel,
-    FightingStyle.ParryRiposte,
-    FightingStyle.LungingAttack,
-  ];
-
-  const playerRoster: Warrior[] = styles.map((style) => {
-    const attrs = {
-      ST: 8 + Math.floor(rngService.next() * 4),
-      CN: 8 + Math.floor(rngService.next() * 4),
-      SZ: 10,
-      WT: 10,
-      WL: 10,
-      SP: 8 + Math.floor(rngService.next() * 4),
-      DF: 8 + Math.floor(rngService.next() * 4),
-    };
-    const w = makeWarrior({
-      id: undefined,
-      name: generateWarriorName({ rng: rngService, archetype: STYLE_ARCHETYPE[style], usedNames }),
-      style: style,
-      attrs: attrs,
-      overrides: {},
-      rng: rngService,
-    });
-    usedNames.add(w.name);
-    return w;
-  });
+  const playerRoster = mintOpeningPlayerRoster(rngService, usedNames);
 
   return {
     ...state,

@@ -129,8 +129,7 @@ export function generateRivalStables(
     });
   }
 
-  for (let i = 0; i < picked.length; i++) {
-    const item = picked[i]!;
+  for (const [i, item] of picked.entries()) {
     rivals.push(
       buildRivalStable({
         tmpl: item.tmpl,

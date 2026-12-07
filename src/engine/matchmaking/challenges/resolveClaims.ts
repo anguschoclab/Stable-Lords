@@ -68,7 +68,8 @@ export function resolveChallengeClaims(args: ResolveClaimsArgs): ResolveClaimsRe
 
   for (const targetKey of targetOrder) {
     const target = byId.get(targetKey);
-    const targetClaims = byTarget.get(targetKey)!;
+    const targetClaims = byTarget.get(targetKey);
+    if (!targetClaims) continue;
 
     // Unbookable or missing targets lapse every claim on them.
     if (!target || !target.bookable || consumed.has(targetKey)) {

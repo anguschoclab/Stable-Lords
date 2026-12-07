@@ -17,7 +17,6 @@
  */
 import { describe, it, expect } from 'vitest';
 import { performDefenseCheck } from '@/engine/combat/resolution/exchangeHelpers/checks/defenseCheck';
-import { OPPOSE_SKILL_COEFF } from '@/constants/combat';
 import type { FighterState } from '@/engine/combat/resolution/types';
 
 const mods = { defBonus: 0, parBonus: 0, parryBypass: 0, defPenalty: 0 };

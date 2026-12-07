@@ -93,18 +93,18 @@ export function computeLaggedMetas(
   weekNow: number,
   lags: readonly number[] = [1, 2]
 ): Record<number, StyleMeta> {
-  const sorted = [...lags].sort((a, b) => b - a);
-  const cutoffs = sorted.map((lag) => weekNow - lag);
-  const buckets = cutoffs.map(() => [] as FightSummary[]);
+  const buckets = [...lags]
+    .sort((a, b) => b - a)
+    .map((lag) => ({ lag, cutoff: weekNow - lag, fights: [] as FightSummary[] }));
   for (const f of history) {
     const fw = (f as { absoluteWeek?: number }).absoluteWeek ?? f.week;
-    for (let i = 0; i < cutoffs.length; i++) {
-      if (fw <= cutoffs[i]!) buckets[i]!.push(f);
+    for (const bucket of buckets) {
+      if (fw <= bucket.cutoff) bucket.fights.push(f);
     }
   }
   const out: Record<number, StyleMeta> = {};
-  for (let i = 0; i < sorted.length; i++) {
-    out[sorted[i]!] = computeMetaDrift(buckets[i]!);
+  for (const bucket of buckets) {
+    out[bucket.lag] = computeMetaDrift(bucket.fights);
   }
   return out;
 }

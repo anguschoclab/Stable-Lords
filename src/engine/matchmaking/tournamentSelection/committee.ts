@@ -171,25 +171,22 @@ export function buildTournament(args: BuildTournamentArgs): TournamentEntry {
   // fields pad with empty slots — byes fall to the worst seeds and the top
   // seeds earn the easier path, exactly like real seeded tournaments.
   const rankings = args.rankings ?? {};
-  const ranked: Warrior[] = [];
+  const ranked: { warrior: Warrior; overallRank: number }[] = [];
   const unranked: Warrior[] = [];
   for (const w of warriors.slice(0, 64)) {
-    if (rankings[w.id as string]) ranked.push(w);
+    const ranking = rankings[w.id as string];
+    if (ranking) ranked.push({ warrior: w, overallRank: ranking.overallRank });
     else unranked.push(w);
   }
-  ranked.sort(
-    (a, b) =>
-      rankings[a.id as string]!.overallRank - rankings[b.id as string]!.overallRank
-  );
-  const seeded = [...ranked, ...rng.shuffle(unranked)];
+  ranked.sort((a, b) => a.overallRank - b.overallRank);
+  const seeded = [...ranked.map((r) => r.warrior), ...rng.shuffle(unranked)];
 
   const n = seeded.length;
   let size = 2;
   while (size < n) size *= 2;
   const order = canonicalSeedOrder(size);
   const slots: (Warrior | undefined)[] = new Array(size);
-  for (let i = 0; i < size; i++) {
-    const seedNum = order[i]!;
+  for (const [i, seedNum] of order.entries()) {
     if (seedNum <= n) slots[i] = seeded[seedNum - 1];
   }
 

@@ -160,15 +160,17 @@ function writeWarriorIntel(
 ): void {
   const map = (d.warriorIntel ??= {});
   map[warriorId] = intel;
-  const keys = Object.keys(map);
-  if (keys.length <= WARRIOR_INTEL_CAP) return;
+  const entries = Object.entries(map);
+  if (entries.length <= WARRIOR_INTEL_CAP) return;
   // Evict the stalest observation; ties break on key for determinism.
-  const sorted = keys.sort((a, b) => {
-    const wa = map[a]!.lastSeenWeek;
-    const wb = map[b]!.lastSeenWeek;
-    return wa !== wb ? wa - wb : a < b ? -1 : 1;
+  const sorted = [...entries].sort(([a, wa], [b, wb]) => {
+    const delta = wa.lastSeenWeek - wb.lastSeenWeek;
+    return delta !== 0 ? delta : a < b ? -1 : 1;
   });
-  delete map[sorted[0]!];
+  const staleKey = sorted[0]?.[0];
+  if (staleKey !== undefined) {
+    d.warriorIntel = Object.fromEntries(entries.filter(([key]) => key !== staleKey));
+  }
 }
 
 interface FoldFightArgs {

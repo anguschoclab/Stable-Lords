@@ -19,6 +19,10 @@ export interface StylePassiveResult {
   dmgBonus: number;
   critChance: number;
   iniBonus: number;
+  /** Fraction of the opposed-check (attacker-craft) penalty ignored when
+   *  parrying — the counter-puncher's reads-the-attack identity. Absent/0
+   *  means full opposition, the shell-style default. */
+  oppResist?: number;
   mastery: MasteryTier;
   hasPassiveNarrative?: boolean;
   narrative?: string;

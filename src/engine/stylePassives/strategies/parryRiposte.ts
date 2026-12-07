@@ -1,6 +1,7 @@
 import type { StyleStrategy } from '../types';
 import { EMPTY_PASSIVE } from './shared';
 import {
+  PR_OPPOSITION_RESIST,
   PR_PASSIVE_OPENING_ATT,
   PR_PASSIVE_PAR,
   PR_PASSIVE_RIP,
@@ -30,6 +31,7 @@ export const parryRiposte: StyleStrategy = {
     mastery: m.tier,
     attBonus: ctx.phase === 'OPENING' ? PR_PASSIVE_OPENING_ATT : 0,
     parBonus: PR_PASSIVE_PAR,
+    oppResist: PR_OPPOSITION_RESIST,
     ripBonus:
       PR_PASSIVE_RIP +
       (ctx.ripostes >= PR_PASSIVE_RIP_STREAK_COUNT ? PR_PASSIVE_RIP_STREAK_ADD : 0),

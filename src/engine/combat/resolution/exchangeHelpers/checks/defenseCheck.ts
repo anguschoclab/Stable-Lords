@@ -47,6 +47,10 @@ export function performDefenseCheck(args: PerformDefenseCheckArgs) {
   // attacker finds gaps a novice cannot against the same shield. This is the
   // structural counter to shell saturation (plan: the double-gate had no
   // opposition term anywhere; deep PAR development was untouchable).
+  // Opposition resistance: counter-punch identities (PR) read attacks
+  // through the opposed check — their craft is precisely negating the
+  // attacker's craft. Applies only to the parry branch below.
+  const oppResist = Math.min(1, Math.max(0, curPassD.oppResist ?? 0));
   const opposition = (attacker?.skills?.ATT ?? 0) * OPPOSE_SKILL_COEFF;
   if (isDodge) {
     const success = skillCheck(
@@ -87,7 +91,7 @@ export function performDefenseCheck(args: PerformDefenseCheckArgs) {
         wildBonus +
         riposteMod -
         extraDefPenalty -
-        opposition
+        opposition * (1 - oppResist)
     );
     return { success, type: 'PARRY' as const };
   }

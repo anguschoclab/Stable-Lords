@@ -33,6 +33,15 @@ export const PR_PASSIVE_RIP_STREAK_COUNT = 2;
 /** Parry-Riposte passive narrative: fires at this many ripostes. */
 export const PR_PASSIVE_NARRATIVE_RIPOSTES = 3;
 
+/** Parry-Riposte opposition resistance: fraction of the opposed-check
+ *  penalty (attacker ATT × OPPOSE_SKILL_COEFF) the ripper ignores when
+ *  parrying. Canon: the ripper's craft IS reading attacks — a master
+ *  attacker does not neutralize the counter. Style-blind opposition stays
+ *  at full strength for shell styles (the anti-saturation lever is
+ *  untouched); only the counter-puncher reads through it. Dose-calibrated
+ *  against the BA/SL/WS hard-lock cells (item 7 remainder). */
+export const PR_OPPOSITION_RESIST = 0.5;
+
 // ─── Kill mechanic ──────────────────────────────────────────────────────────
 /** Parry-Riposte kill mechanic: modest kill bonus and decise edge. */
 export const PR_KILL_BONUS = 0.03;

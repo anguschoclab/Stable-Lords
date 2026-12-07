@@ -1,10 +1,10 @@
 # Orphan Report — Stable Lords
 
-**Generated:** 2026-11-30 · **Source:** `scripts/orphan-scan.mjs` + this generator (`scripts/orphan-report.mjs`)
+**Generated:** 2026-12-07 · **Source:** `scripts/orphan-scan.mjs` + this generator (`scripts/orphan-report.mjs`)
 **Scope:** all flagged `src/` exports + unreachable files + nav-hidden routes
 **Purpose:** product-owner triage — decide **integrate** (wire it in), **delete**, or **keep** per orphan.
 
-> **Ratchet status:** 185 src-scoped dead exports — under the 185 ratchet — guard green.
+> **Ratchet status:** 218 src-scoped dead exports — ⚠️ **over the 185 ratchet by 33** — the guard is red.
 
 ## Uniqueness tags
 
@@ -18,6 +18,13 @@ Flagged by the latest scan with no curated entry in `orphan-report.mjs` `ANNOTAT
 
 | Symbol | File | Evidence |
 | --- | --- | --- |
+| `vendettaApplies` | src/engine/ai/intentEngine/predicates.ts | test-only symbol with no internal use — lifecycle hook? |
+| `SKILL_DR_KNEE` | src/engine/bout/fighterState.ts | re-export with no local declaration — add ANNOTATIONS verdict |
+| `SKILL_DR_RATE` | src/engine/bout/fighterState.ts | re-export with no local declaration — add ANNOTATIONS verdict |
+| `GetNPCPlanArgs` | src/engine/bout/services/boutResolution.ts | zero external refs — likely over-export |
+| `DeriveClaimsArgs` | src/engine/matchmaking/challenges/deriveClaims.ts | zero external refs — likely over-export |
+| `ResolveClaimsArgs` | src/engine/matchmaking/challenges/resolveClaims.ts | zero external refs — likely over-export |
+| `ResolveClaimsResult` | src/engine/matchmaking/challenges/resolveClaims.ts | zero external refs — likely over-export |
 | `RunTrainingAttemptArgs` | src/engine/training/trainingAttempt.ts | zero external refs — likely over-export |
 | `RunSkillDrillAttemptArgs` | src/engine/training/trainingAttempt.ts | zero external refs — likely over-export |
 | `TickStableHealthArgs` | src/engine/warrior/stableHealth.ts | zero external refs — likely over-export |
@@ -29,8 +36,10 @@ The same symbol name is declared in other production files. `@score` is token-le
 
 | Symbol | Orphan file | Class | Alternate flow(s) |
 | --- | --- | --- | --- |
-| `WarriorRadarChart` | `src/components/charts/WarriorRadarChart.tsx` | D-lazy | `src/components/WarriorDossier.tsx` @0.19 **distinct**<br>`src/components/warrior/BiometricsTab.tsx` @0.19 **distinct** |
+| `WarriorRadarChart` | `src/components/charts/WarriorRadarChart.tsx` | D-lazy | `src/components/warrior/BiometricsTab.tsx` @0.19 **distinct**<br>`src/components/WarriorDossier.tsx` @0.19 **distinct** |
 | `RhythmBand` | `src/engine/ai/plan/strategyLab.ts` | B | `src/components/warrior/favorites/FavoritesCharting.tsx` @0.08 **distinct** |
+| `SKILL_DR_KNEE` | `src/engine/bout/fighterState.ts` | untriaged | `src/constants/combat/combat/global.ts` @0 **distinct** |
+| `SKILL_DR_RATE` | `src/engine/bout/fighterState.ts` | untriaged | `src/constants/combat/combat/global.ts` @0 **distinct** |
 | `TOURNAMENT_TIERS` | `src/engine/matchmaking/tournamentSelection.ts` | A | `src/engine/matchmaking/tournamentSelection/core.ts` @0 **distinct** |
 | `ArchiveConflictError` | `src/engine/storage/electronArchive.ts` | keep | `src/engine/storage/ArchiveConflictError.ts` @0 **distinct** |
 | `computeHP` | `src/engine/warrior/skillCalc.ts` | C | `src/data/terrabloodCharts.ts` @0.13 **distinct** |
@@ -149,7 +158,7 @@ Every symbol below **runs in production** — called inside its own module by a 
 | `PlanConditionSchema` | `src/schemas/warriorSchemas.ts` | FightPlanSchema | — |
 | `FightPlanSchema` | `src/schemas/warriorSchemas.ts` | WarriorSchema | — |
 
-### AI decisioning (18)
+### AI decisioning (19)
 
 | Symbol(s) | File | Live via (internal caller) | Alt-flow |
 | --- | --- | --- | --- |
@@ -168,14 +177,24 @@ Every symbol below **runs in production** — called inside its own module by a 
 | `learningSeekBonus` | `src/engine/ai/workers/competitionWorker/boutBidding/conversion.ts` | pickBestCandidate | — |
 | `NegotiationOutcome *(type)*` | `src/engine/ai/workers/competitionWorker/negotiation.ts` | resolveSecondRound | — |
 | `walkAwayTolerance` | `src/engine/ai/workers/competitionWorker/negotiation.ts` | resolveSecondRound | — |
+| `dethroneBonus` | `src/engine/ai/workers/crownWorker.ts` | scoreThrone, CrownScanContext, buildCrownScanContext, assessCrownOpportunity | — |
 | `assessCrownOpportunity` | `src/engine/ai/workers/crownWorker.ts` | processCrownPosture | — |
 | `ProcessRosterArgs *(type)*` | `src/engine/ai/workers/rosterWorker.ts` | module scope | — |
 | `preferredTrainerFocus` | `src/engine/ai/workers/staffWorker.ts` | tryHireTrainer | — |
 
-### Engine core & services (33)
+### Engine core & services (43)
 
 | Symbol(s) | File | Live via (internal caller) | Alt-flow |
 | --- | --- | --- | --- |
+| `attributeTotal` | `src/engine/analytics/offerFunnel.ts` | buildParticipantIndex, scanMints | — |
+| `playerRankPercentile` | `src/engine/analytics/offerFunnel.ts` | createOfferFunnelTracker | — |
+| `bandForPercentile` | `src/engine/analytics/offerFunnel.ts` | createOfferFunnelTracker | — |
+| `OfferChannel *(type)*` | `src/engine/analytics/offerFunnel.ts` | FunnelOfferRecord, BandSummary | — |
+| `channelOf` | `src/engine/analytics/offerFunnel.ts` | openTracking | — |
+| `FunnelOfferRecord *(type)*` | `src/engine/analytics/offerFunnel.ts` | TrackedOffer, BandSummary, FunnelSummary, TrackerState | — |
+| `MintObservation *(type)*` | `src/engine/analytics/offerFunnel.ts` | FunnelSummary, TrackerState | — |
+| `BandSummary *(type)*` | `src/engine/analytics/offerFunnel.ts` | FunnelSummary, emptyBand, reduceBands | — |
+| `FUNNEL_REPEAT_WINDOW_WEEKS` | `src/engine/analytics/offerFunnel.ts` | scanFightPairs | — |
 | `processPlayerOffers` | `src/engine/autosim/autosim.ts` | runAutosim | — |
 | `extractAutosimWeekSummary` | `src/engine/autosim/autosim.ts` | runAutosim | — |
 | `seedForEntity` | `src/engine/avatar/avatarGenerator.ts` | generateAvatar | — |
@@ -203,6 +222,7 @@ Every symbol below **runs in production** — called inside its own module by a 
 | `FightAnalysisContext *(type)*` | `src/engine/gazette/gazetteDetections.ts` | computeFightAnalysis, detectRivalryMatchup, detectHotStreakers | — |
 | `DEFAULT_CROWD_MOOD` | `src/engine/gazette/gazetteTemplateHelpers.ts` | resolveCrowdMood | — |
 | `BoutEndContext *(type)*` | `src/engine/narrative/narrativePostBout.ts` | NarrateBoutEndArgs | — |
+| `TierStats *(type)*` | `src/engine/pipeline/core/tierProgression.ts` | TierRule, computeTierStats, evaluateTier | — |
 | `StatGrantOutcomeOpts *(type)*` | `src/engine/pipeline/offseasonEvents/helpers.ts` | statGrantOutcome | — |
 | `SyncTarget *(type)*` | `src/engine/pool/syncCoordinator.ts` | SyncCoordinator, CoordCtx, coordHash, heal, ensureStage, createSyncCoordinator | — |
 | `SyncedShardStore *(type)*` | `src/engine/pool/syncedShardState.ts` | forceShardState, requireWork, advanceShardTo, runSyncedBoutShardChunk, runSyncedRivalShardChunk | — |
@@ -210,11 +230,12 @@ Every symbol below **runs in production** — called inside its own module by a 
 | `validateArenaChampions` | `src/engine/validate/stateInvariants.ts` | validateStateInvariants | — |
 | `SEASONAL_WEATHER` | `src/engine/weather/seasonalWeather.ts` | rollWeather | — |
 
-### Combat & bout (17)
+### Combat & bout (18)
 
 | Symbol(s) | File | Live via (internal caller) | Alt-flow |
 | --- | --- | --- | --- |
 | `ContractPayoutArgs *(type)*` | `src/engine/bout/core/resolveHelpers.ts` | module scope | — |
+| `applySkillDiminishingReturns` | `src/engine/bout/fighterState.ts` | computeEffectiveSkills | — |
 | `getNPCPlan` | `src/engine/bout/services/boutResolution.ts` | runBoutSimulation | — |
 | `STYLE_PRESETS` | `src/engine/bout/stylePresets.ts` | getStylePresets, defaultStylePreset | — |
 | `derivePsychState` | `src/engine/combat/mechanics/conditionEngine.ts` | conditionMet, evaluateConditions | — |
@@ -232,7 +253,7 @@ Every symbol below **runs in production** — called inside its own module by a 
 | `RECOVERY_PER_BEAT` | `src/engine/combat/resolution/exchangeHelpers/mechanics/enduranceRecovery.ts` | applyEnduranceRecovery | — |
 | `isVeryHighlyCoordinated` | `src/engine/combat/resolution/offhandAttack.ts` | tryOffhandAttack | — |
 
-### Matchmaking, scouting & reputation (15)
+### Matchmaking, scouting & reputation (22)
 
 | Symbol(s) | File | Live via (internal caller) | Alt-flow |
 | --- | --- | --- | --- |
@@ -240,9 +261,16 @@ Every symbol below **runs in production** — called inside its own module by a 
 | `scoreArenaFitForWarrior` | `src/engine/matchmaking/arenaFit.ts` | selectArenaForMatchup | — |
 | `eligibleArenasFor` | `src/engine/matchmaking/arenaFit.ts` | matchupArenas | — |
 | `BLOODFEUD_TURNS` | `src/engine/matchmaking/bloodfeud.ts` | bloodfeudMarksFromOutcome | — |
+| `CHALLENGE_MATCHMAKING_ID` | `src/engine/matchmaking/challenges/claimOffers.ts` | buildClaimOffer | — |
+| `VICTOR_REIGN_WEEKS` | `src/engine/matchmaking/challenges/deriveClaims.ts` | deriveVictorEntitlements | — |
+| `VictorEntitlement *(type)*` | `src/engine/matchmaking/challenges/deriveClaims.ts` | deriveVictorEntitlements | — |
+| `deriveVictorEntitlements` | `src/engine/matchmaking/challenges/deriveClaims.ts` | module scope | — |
+| `ClaimWorldWarrior *(type)*` | `src/engine/matchmaking/challenges/resolveClaims.ts` | ResolveClaimsArgs, selectFulfiller | — |
+| `ChallengeClass *(type)*` | `src/engine/matchmaking/challenges/types.ts` | ChallengeClaim | — |
 | `getEligibleArenasForTournament` | `src/engine/matchmaking/tournament/tournamentArenaSelection.ts` | selectArenaForTournamentBout | — |
 | `lowerBound` | `src/engine/promoters/offerMatchmaking.ts` | findBestOpponent | — |
 | `upperBound` | `src/engine/promoters/offerMatchmaking.ts` | findBestOpponent | — |
+| `sameStable` | `src/engine/promoters/offerMatchmaking.ts` | findBestOpponent, evalOpponentCandidate | — |
 | `createStyleInsight` | `src/engine/scouting/scoutInsights.ts` | generateScoutInsights | — |
 | `createAttributeInsights` | `src/engine/scouting/scoutInsights.ts` | generateScoutInsights | — |
 | `createTacticInsight` | `src/engine/scouting/scoutInsights.ts` | generateScoutInsights | — |
@@ -284,11 +312,18 @@ Consumed via `React.lazy(() => import(...))`; the scanner sees the file edge but
 | `OrphanWarrior` | `src/data/orphanPool.ts` |
 | `DOSSIER_CAP` | `src/engine/ai/memory/intelDossier.ts` |
 | `decayDossiers` | `src/engine/ai/memory/intelDossier.ts` |
+| `WARRIOR_INTEL_CAP` | `src/engine/ai/memory/intelDossier.ts` |
+| `deriveWarriorIntel` | `src/engine/ai/memory/intelDossier.ts` |
 | `DossierSharedContext` | `src/engine/ai/memory/intelDossier.ts` |
+| `THREAT_FORM_WINDOW_WEEKS` | `src/engine/ai/memory/perceptionSnapshot.ts` |
+| `THREAT_DOMINANT_SCORE` | `src/engine/ai/memory/perceptionSnapshot.ts` |
+| `THREAT_MODERATE_SCORE` | `src/engine/ai/memory/perceptionSnapshot.ts` |
+| `threatLevelFromScore` | `src/engine/ai/memory/perceptionSnapshot.ts` |
 | `SEASON_OBJECTIVE_WEEKS` | `src/engine/ai/plan/seasonPlan.ts` |
 | `pickSeasonObjective` | `src/engine/ai/plan/seasonPlan.ts` |
 | `tourneyDraftBonus` | `src/engine/ai/workers/recruitmentWorker.ts` |
 | `createDefaultMeta` | `src/engine/analytics/metaDrift.ts` |
+| `computeMetaDriftByWeeks` | `src/engine/analytics/metaDrift.ts` |
 | `setAvatarCatalog` | `src/engine/avatar/avatarCatalog.ts` |
 | `clearAvatarCatalog` | `src/engine/avatar/avatarCatalog.ts` |
 | `WarriorOwner` | `src/engine/core/warriorOwnership.ts` |
@@ -346,10 +381,10 @@ Generated-library exports — the components ship their full part API even when 
 
 | Decision | Items | Unique code at stake |
 | --- | --- | --- |
-| **Delete / integrate** | 4 curated item(s) + **4 UNTRIAGED** | see per-item tags above |
+| **Delete / integrate** | 4 curated item(s) + **11 UNTRIAGED** | see per-item tags above |
 | **Unexport** | 5 export(s) | 🟣 stays — code is live, only `export` goes |
-| **Keep** | 6 test-reset hook(s); 122 test-visible export(s); 44 blind spots | all unique, all live-or-test-infra |
-| **Guard hygiene** | ratchet: 185 / 185 | — |
-| **Duplication** | 6 orphan(s) with same-name alternate flow(s) | 0 identical · 0 divergent · 6 distinct |
+| **Keep** | 6 test-reset hook(s); 141 test-visible export(s); 51 blind spots | all unique, all live-or-test-infra |
+| **Guard hygiene** | ratchet: 218 / 185 | — |
+| **Duplication** | 8 orphan(s) with same-name alternate flow(s) | 0 identical · 0 divergent · 8 distinct |
 
 *Regenerate with `node scripts/orphan-scan.mjs` (or `node scripts/orphan-report.mjs` against the last JSON). Curated verdicts live in `ANNOTATIONS` at the top of `scripts/orphan-report.mjs`.*

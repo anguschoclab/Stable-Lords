@@ -1,46 +1,60 @@
 /**
- * Retirement hazard shape — plan item 10, pass-3 mandate: pin the SHAPE of
- * the hazard function, not just mean outcomes.
+ * Retirement hazard shape — plan item 10, seasonal-accrual migration.
  *
- * The defect: the weekly compounding hazard. `checkForcedRetirement` rolls
- * EVERY WEEK at ((age − 26) / 6) × 0.15 — weekly 7.5% at age 29 compounds
- * to ~98%/yr. The retirement window is a cliff edge: warriors who reach 27
- * are gone within a year or two with near certainty, so retirement ages
- * cluster instead of spreading, and the career-length distribution is
- * bimodal (die young or fall off the cliff at 27).
+ * Shape history: the original weekly-compounding hazard made the window a
+ * cliff (98%/yr attrition at 29). Item 10 first halved then flattened the
+ * weekly hazard (0.045 max) and pinned annualized survival floors. The
+ * seasonal migration (item 10a) moves the probabilistic roll itself to
+ * season boundaries: warriors always complete a season once it starts,
+ * careers end between seasons — canon exit texture — and the weekly
+ * compounding anxiety disappears entirely.
  *
- * Canon shape: veteran warriors fight into their late 20s and early 30s
- * with meaningful probability — the window should be a ramp a warrior can
- * descend over years, with a real spread of exit ages. These specs pin
- * annualized survival through the window, derived from the weekly hazard
- * by exact compounding: annual survival = ∏(1 − h_week).
+ * The seasonal hazard preserves the tuned annualized curve exactly:
+ *   h_season(a) = 1 − (1 − h_week(a))^13        (13 weeks per season)
+ *   h_week(a)   = ((a − MIN) / (MAX − MIN)) × WEEKLY_HAZARD_MAX
+ * giving the plan-9d365900c712131b table: 27→0.093, 28→0.178, 29→0.256,
+ * 30→0.327, 31→0.392. Annual survival compounds over 4 seasons.
+ *
+ * These specs pin: the seasonal fractions themselves, the compounding
+ * floors, mid-season silence (probabilistic retirement is impossible
+ * off-boundary AND consumes no RNG), and the hard cap's indifference to
+ * season position.
  */
 import { describe, it, expect } from 'vitest';
 import { checkForcedRetirement } from '@/engine/aging';
 import { WARRIOR_AGING } from '@/constants/aging/aging';
 
-/** Empirical weekly hazard at an exact age — mean retirement rate over N seeded rolls. */
-function weeklyHazard(age: number, trials = 4000): number {
+/** Empirical seasonal hazard at an exact age — mean retirement rate over N seeded rolls at a season boundary. */
+function seasonalHazard(age: number, trials = 4000): number {
   let hits = 0;
   for (let i = 0; i < trials; i++) {
     let idx = 0;
     const rng = { next: () => ((i * 2654435761 + idx++ * 40503) % 100000) / 100000 };
-    const r = checkForcedRetirement(age, false, rng as never, 'probe', false);
+    const r = checkForcedRetirement(age, false, rng as never, 'probe', { isSeasonBoundary: true });
     if (r.retired) hits++;
   }
   return hits / trials;
 }
 
-/** Annualized survival probability through a full year lived at the given hazard. */
+/** Annualized survival through a full year lived at the given seasonal hazard — 4 rolls per year. */
 function annualSurvival(age: number): number {
-  const h = weeklyHazard(age);
-  return Math.pow(1 - h, 52);
+  const h = seasonalHazard(age);
+  return Math.pow(1 - h, 4);
 }
 
-describe('retirement hazard shape (item 10)', () => {
+describe('retirement hazard shape — seasonal accrual (item 10a)', () => {
+  it('the seasonal fractions match the tuned-curve table', () => {
+    // The migration's core invariant: the annualized curve is preserved
+    // exactly when weekly compounding is replaced by one seasonal roll.
+    // h_season(a) = 1 − (1 − h_week(a))^13 at WEEKLY_HAZARD_MAX 0.045.
+    expect(seasonalHazard(27)).toBeCloseTo(0.093, 1);
+    expect(seasonalHazard(28)).toBeCloseTo(0.178, 1);
+    expect(seasonalHazard(29)).toBeCloseTo(0.256, 1);
+    expect(seasonalHazard(30)).toBeCloseTo(0.327, 1);
+    expect(seasonalHazard(31)).toBeCloseTo(0.392, 1);
+  });
+
   it('age 28: annual survival is meaningful — at least 25% of warriors fight through the year', () => {
-    // Canon: a 28-year-old veteran is not yet at the cliff edge. Current
-    // shape: weekly 5% compounds to ~7% annual survival — the defect.
     expect(annualSurvival(28)).toBeGreaterThanOrEqual(0.25);
   });
 
@@ -49,24 +63,51 @@ describe('retirement hazard shape (item 10)', () => {
   });
 
   it('the hazard is still a ramp — age 31 is meaningfully more dangerous than age 27', () => {
-    const h27 = weeklyHazard(27);
-    const h31 = weeklyHazard(31);
-    expect(h31).toBeGreaterThan(h27 * 2);
-  });
-
-  it('the hard cap is unchanged — retirement is guaranteed at FORCED_RETIREMENT_MAX', () => {
-    const rng = { next: () => 0.999 };
-    const r = checkForcedRetirement(WARRIOR_AGING.FORCED_RETIREMENT_MAX, false, rng as never, 'probe', false);
-    expect(r.retired).toBe(true);
+    expect(seasonalHazard(31)).toBeGreaterThan(seasonalHazard(27) * 2);
   });
 
   it('unconditional veteran presence: a meaningful share of window-entrants fight into their 30s', () => {
-    // Item 10c blind-spot closure. The conditional floors above can pass
-    // while the window is degenerate: at WEEKLY_HAZARD_MAX 0.075 only 1.9%
-    // of warriors entering at 27 ever reach 30 — canon veterans in their
-    // 30s effectively do not exist. Compound the exact weekly hazards:
-    // P(reach 30) = annualSurvival(27) × annualSurvival(28) × annualSurvival(29).
+    // Blind-spot closure (item 10c): P(reach 30) compounds the full years
+    // lived at 27, 28, 29 — the seasonal migration preserves the 9.4%
+    // flattened-hazard reach by construction.
     const reach30 = annualSurvival(27) * annualSurvival(28) * annualSurvival(29);
     expect(reach30).toBeGreaterThanOrEqual(0.05);
+  });
+
+  it('mid-season silence: the probabilistic roll never fires off-boundary, even at maximum hazard', () => {
+    // Warriors always complete a season once it starts — a 31-year-old at
+    // the top of the ramp with the worst possible luck still cannot be
+    // retired probabilistically on a non-boundary week.
+    const rng = { next: () => 0.0 };
+    const r = checkForcedRetirement(31, false, rng as never, 'probe');
+    expect(r.retired).toBe(false);
+  });
+
+  it('mid-season silence is free: no RNG is consumed when off-boundary', () => {
+    // Determinism discipline: gating must skip the draw entirely, not draw
+    // and discard — otherwise every week still consumes aging RNG and the
+    // migration changes nothing structural about consumption order.
+    let draws = 0;
+    const rng = { next: () => (draws++, 0.5) };
+    checkForcedRetirement(31, false, rng as never, 'probe');
+    expect(draws).toBe(0);
+  });
+
+  it('the hard cap is indifferent to season position — retirement is guaranteed at FORCED_RETIREMENT_MAX', () => {
+    // The cap is a safety property, not a probability: minted-old edge
+    // cases must not fight weeks of bouts past MAX waiting for a boundary.
+    const rng = { next: () => 0.999 };
+    expect(
+      checkForcedRetirement(WARRIOR_AGING.FORCED_RETIREMENT_MAX, false, rng as never, 'probe').retired
+    ).toBe(true);
+    expect(
+      checkForcedRetirement(WARRIOR_AGING.FORCED_RETIREMENT_MAX, false, rng as never, 'probe', { isSeasonBoundary: true }).retired
+    ).toBe(true);
+  });
+
+  it('champion deference ports to the seasonal roll — the crown still keeps veterans fighting', () => {
+    const rng = { next: () => 0.0 };
+    const r = checkForcedRetirement(31, false, rng as never, 'probe', { isChampion: true, isSeasonBoundary: true });
+    expect(r.retired).toBe(false);
   });
 });

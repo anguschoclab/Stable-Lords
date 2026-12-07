@@ -2,7 +2,8 @@
  * Aging System — warriors age each week and may face forced retirement at old age.
  *
  * - Warriors age +1 year every 52 weeks (1 game year)
- * - At age 26+, each week there's a growing chance of forced retirement
+ * - At age 26+, each SEASON boundary brings a growing chance of forced
+ *   retirement (seasonal accrual — warriors always complete a season)
  * - At age 32, forced retirement is guaranteed
  * - Aging penalties apply to SP and DF after age 25
  */
@@ -15,7 +16,7 @@ import type { IRNGService } from '@/engine/core/rng/IRNGService';
 import { updateEntityInList } from '@/utils/stateUtils';
 import { AGING_PENALTY_START } from '@/constants/combat/combat';
 import { WARRIOR_AGING } from '@/constants/aging';
-import { WEEKS_PER_YEAR } from '@/constants/core/core';
+import { WEEKS_PER_YEAR, WEEKS_PER_SEASON } from '@/constants/core/core';
 import { retireWithHonors } from '@/engine/warrior/retirement';
 import { isActive } from '@/engine/warrior/warriorStatus';
 import { warriorDisplayName } from '@/utils/warriorDisplay';
@@ -92,7 +93,7 @@ export function checkForcedRetirement(
   isPlayer: boolean,
   rng: IRNGService,
   warriorName: string,
-  isChampion = false
+  { isChampion = false, isSeasonBoundary = false }: { isChampion?: boolean; isSeasonBoundary?: boolean } = {}
 ): { retired: boolean; ageEvent?: string } {
   if (currentAge >= FORCED_RETIRE_MAX) {
     return {
@@ -103,10 +104,18 @@ export function checkForcedRetirement(
     };
   }
 
-  if (currentAge >= FORCED_RETIRE_MIN && !isChampion) {
-    const retireChance =
+  // Seasonal accrual (item 10a): the probabilistic roll exists only at
+  // season boundaries — warriors always complete a season once it starts,
+  // careers end between seasons. The seasonal hazard preserves the tuned
+  // annualized curve exactly: one roll at 1 − (1 − h_week)^13 reproduces
+  // the survival the weekly compounding produced. Off-boundary the draw
+  // is skipped entirely — zero RNG consumption, so non-boundary weeks are
+  // determinism-neutral for aging.
+  if (currentAge >= FORCED_RETIRE_MIN && !isChampion && isSeasonBoundary) {
+    const weeklyHazard =
       ((currentAge - FORCED_RETIRE_MIN) / (FORCED_RETIRE_MAX - FORCED_RETIRE_MIN)) *
         WARRIOR_AGING.WEEKLY_HAZARD_MAX;
+    const retireChance = 1 - Math.pow(1 - weeklyHazard, WEEKS_PER_SEASON);
     if (rng.next() < retireChance) {
       return {
         retired: true,
@@ -140,6 +149,7 @@ interface ProcessWarriorAgingArgs {
   rng: IRNGService;
   isAgeTick: boolean;
   isChampion?: boolean;
+  isSeasonBoundary?: boolean;
 }
 
 /**
@@ -147,14 +157,14 @@ interface ProcessWarriorAgingArgs {
  */
 function processWarriorAging(args: ProcessWarriorAgingArgs): AgingResult {
   const { w, isPlayer, state, rng } = args;
-  const { isAgeTick, isChampion = false } = args;
+  const { isAgeTick, isChampion = false, isSeasonBoundary = false } = args;
   const { currentAge, update, ageEvent: penaltyEvent } = applyAgePenalty(w, isAgeTick, isPlayer);
   const { retired, ageEvent: retireEvent } = checkForcedRetirement(
     currentAge,
     isPlayer,
     rng,
     w.name,
-    isChampion
+    { isChampion, isSeasonBoundary }
   );
 
   if (retired) {
@@ -168,7 +178,7 @@ function processWarriorAging(args: ProcessWarriorAgingArgs): AgingResult {
   // MIN itself is zero, so the warning always precedes any possible exit.
   const twilightEvent =
     isAgeTick && currentAge === FORCED_RETIRE_MIN && isPlayer
-      ? `${warriorDisplayName(w)} (age ${currentAge}) enters the twilight of a career — retirement could come any week now.`
+      ? `${warriorDisplayName(w)} (age ${currentAge}) enters the twilight of a career — retirement could come when the season turns.`
       : undefined;
 
   return {
@@ -318,6 +328,11 @@ export function computeAgingImpact(state: GameState, rng: IRNGService): StateImp
   };
 
   const { allWarriors, isAgeTick, championIds, crownedIds } = collectAgingCandidates(state);
+  // Seasonal accrual: processing week 13/26/39/52 closes a season — the
+  // probabilistic retirement roll exists only in these runs. Age ticks
+  // (week % 52) always coincide with a season boundary (52 = 4×13), so a
+  // warrior's first exposure and the hard cap stay exactly on schedule.
+  const isSeasonBoundary = state.week % WEEKS_PER_SEASON === 0;
 
   for (const { w, isPlayer, rivalId } of allWarriors) {
     // Dead warriors do not age and are never "retired" posthumously — a
@@ -332,6 +347,7 @@ export function computeAgingImpact(state: GameState, rng: IRNGService): StateImp
       rng,
       isAgeTick,
       isChampion: championIds.has(w.id),
+      isSeasonBoundary,
     });
     routeAgingOutcome(acc, result, w, { isPlayer, rivalId, crownedIds, state, rng });
   }

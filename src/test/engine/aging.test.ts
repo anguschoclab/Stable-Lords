@@ -149,11 +149,26 @@ describe('computeAgingImpact — forced retirement', () => {
     expect(newState.retired.length).toBe(1);
   });
 
+  it('never retires probabilistically mid-season, even with the worst roll', () => {
+    // Seasonal accrual (item 10a): week 12 is mid-Spring — a 31-year-old at
+    // the top of the ramp with a zero roll must survive. Warriors always
+    // complete a season once it starts.
+    const w = makeWarrior('w1', 31);
+    const state = makeGameState(12, [w]);
+    vi.spyOn(SeededRNG.prototype, 'next').mockReturnValue(0.0);
+    const rng = new SeededRNG(state.week * 997 + 3);
+    const impact = computeAgingImpact(state, rng);
+    expect(impact.retired ?? []).toHaveLength(0);
+    vi.restoreAllMocks();
+  });
+
   it('can force retirement with a low random roll', () => {
     const w = makeWarrior('w1', 29);
-    const state = makeGameState(12, [w]);
+    // Seasonal accrual (item 10a): the roll fires only on boundary weeks
+    // (week % 13 === 0) — week 13 closes Spring. Chance ≈ 0.256 at age 29.
+    const state = makeGameState(13, [w]);
 
-    // Retire chance at age 29 = ((29-26)/(32-26)) * 0.15 = 0.075. Mock 0.01 triggers.
+    // Mock 0.01 is below the seasonal hazard and triggers.
     vi.spyOn(SeededRNG.prototype, 'next').mockReturnValue(0.01);
     const rng = new SeededRNG(state.week * 997 + 3);
     const impact = computeAgingImpact(state, rng);

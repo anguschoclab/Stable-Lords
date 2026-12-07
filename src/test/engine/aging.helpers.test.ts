@@ -114,10 +114,12 @@ describe('checkForcedRetirement', () => {
     expect(result.ageEvent).toContain('forced to retire');
   });
 
-  it('retires with low rng roll at age 29 (chance=0.075, roll=0.01)', () => {
+  it('retires with low rng roll at age 29 on a season boundary (chance≈0.256, roll=0.01)', () => {
+    // Seasonal accrual (item 10a): the probabilistic roll exists only at
+    // season boundaries — chance is now 1−(1−0.0225)^13 ≈ 0.256 at 29.
     vi.spyOn(SeededRNG.prototype, 'next').mockReturnValue(0.01);
     const rng = new SeededRNG(1);
-    const result = checkForcedRetirement(29, true, rng, 'Test');
+    const result = checkForcedRetirement(29, true, rng, 'Test', { isSeasonBoundary: true });
 
     expect(result.retired).toBe(true);
     expect(result.ageEvent).toContain('hang up the blade');

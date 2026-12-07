@@ -3,15 +3,23 @@
  * deriveClaims — observability-first claim derivation (V24-F1, phase C2).
  *
  * Canon M1 ordering: bloodfeuds → tournament-victor → normal(first/second).
- * v1 records claims without enforcing anything — the ordering resolution in
- * C3 is designed against the texture this records. Semantics pinned here:
- * - playerChallenges occurrences become normal-class claims by issue order:
- *   first occurrence ordinal 1, second ordinal 2, third+ dropped (canon max 2)
- * - live bloodfeud marks (expiresWeek > week) mint bloodfeud-class claims
- *   owed-stable → killer; expired marks mint nothing
+ * Semantics pinned here (REVISED 2026-12-04 after the organic probe):
+ * - playerChallenges occurrences become claims by issue order: first
+ *   occurrence ordinal 1, second ordinal 2, third+ dropped (canon max 2)
+ * - ENTITLEMENT UPGRADE, not auto-generation: a bloodfeud mark never mints
+ *   a claim by itself — canon feuds are entitlements, not obligations, and
+ *   auto-booking would force unconsenting stables (including the player)
+ *   into fights. Instead, when the player explicitly challenges a warrior
+ *   their stable holds a live feud mark against, the claim upgrades to
+ *   bloodfeud class (canon precedence). Rival feud expression stays in the
+ *   bid channel (emitBloodfeudBid) — the v1 plan decision.
  * - reigning victors (stamped within one season = 13 weeks) are reported
  *   separately — no TV claims mint in v1 since victor-directed targeting
  *   doesn't exist yet; the entitlement texture is what C3 needs
+ *
+ * Probe evidence behind the revision: 500 kills/40wk auto-generated 1599
+ * Signed bookings (~40/wk) — a feud-flood that consumed killers weekly and
+ * would have forced player warriors into unchosen fights.
  */
 import { describe, it, expect } from 'vitest';
 import { deriveClaims, deriveVictorEntitlements } from '@/engine/matchmaking/challenges/deriveClaims';
@@ -57,29 +65,46 @@ describe('deriveClaims — bloodfeud class from live marks', () => {
     ...over,
   });
 
-  it('mints a bloodfeud claim owed-stable → killer while the mark lives', () => {
-    const claims = deriveClaims(baseArgs({ bloodfeudMarks: [mark()] }));
-    expect(claims).toHaveLength(1);
-    expect(claims[0]).toMatchObject({
-      class: 'bloodfeud',
-      challengerStableId: 'victim-stable',
-      targetId: 'killer-1',
-    });
-  });
-
-  it('mints nothing from an expired mark', () => {
-    const claims = deriveClaims(baseArgs({ bloodfeudMarks: [mark({ expiresWeek: 10 })] }));
+  it('a mark alone mints NOTHING — entitlements are not obligations', () => {
+    const claims = deriveClaims(baseArgs({ bloodfeudMarks: [mark({ owedStableId: PLAYER })] }));
     expect(claims).toEqual([]);
   });
 
-  it('bloodfeud claims outrank normal claims on the same target by class precedence', () => {
+  it('player challenge on the killer upgrades to bloodfeud class while the player-owed mark lives', () => {
     const claims = deriveClaims(
-      baseArgs({ playerChallenges: ['killer-1'], bloodfeudMarks: [mark()] })
+      baseArgs({
+        playerChallenges: ['killer-1'],
+        bloodfeudMarks: [mark({ owedStableId: PLAYER })],
+      })
     );
-    const normal = claims.find((c) => c.class === 'normal');
-    const feud = claims.find((c) => c.class === 'bloodfeud');
-    expect(normal).toBeDefined();
-    expect(feud).toBeDefined();
+    expect(claims).toHaveLength(1);
+    expect(claims[0]).toMatchObject({
+      class: 'bloodfeud',
+      challengerStableId: PLAYER,
+      targetId: 'killer-1',
+      ordinal: 1,
+    });
+  });
+
+  it('no upgrade when the feud mark is owed to a DIFFERENT stable', () => {
+    const claims = deriveClaims(
+      baseArgs({
+        playerChallenges: ['killer-1'],
+        bloodfeudMarks: [mark({ owedStableId: 'some-other-stable' })],
+      })
+    );
+    expect(claims).toHaveLength(1);
+    expect(claims[0]).toMatchObject({ class: 'normal' });
+  });
+
+  it('no upgrade from an expired mark', () => {
+    const claims = deriveClaims(
+      baseArgs({
+        playerChallenges: ['killer-1'],
+        bloodfeudMarks: [mark({ owedStableId: PLAYER, expiresWeek: 10 })],
+      })
+    );
+    expect(claims[0]).toMatchObject({ class: 'normal' });
   });
 });
 

@@ -127,6 +127,26 @@ only for random-fallback pairing.
 - Extraction refactor hazard: an early-return `return consumed` survived the signature change (Set→pool) and broke the no-claims path — caught instantly by the Clear-weather control pin. The control pin (no-claims world unchanged) earns its keep.
 - rng-consumption shift is deliberate: claim uuid draws happen before promoter scans; no-claims worlds consume ZERO additional rng (early return before any draw) — verified by the control pin passing byte-for-byte.
 
+## PROBE-DRIVEN DESIGN REVISION + pre-existing defect fix (2026-12-04)
+
+### Defect found: bloodfeudMarks never survived mergeImpacts (pre-existing, whole mechanic dead)
+
+The post-C3 organic probe (40wk, seed 12345): 500 kills, **zero live bloodfeud marks at any week boundary**. Root cause: `mergeImpacts` iterates impact fields and silently drops any key absent from MERGE_CONFIG (`if (!config) continue`) — bloodfeudMarks was never registered there. The apply-side custom handler in impacts/warriors.ts existed but never received anything. Consequence: the entire bloodfeud mechanic — marks, emitBloodfeudBid (priority-10 killer-targeted bids), the V24 feud texture — has been inert in production since introduction. Fixed with a one-line MERGE_CONFIG registration (append; dedupe-by-key stays the apply-side contract). RED-pinned in src/test/engine/impacts/bloodfeudMarksMerge.test.ts (killEvents sibling control passes — it was registered, marks weren't).
+
+### Design revision: entitlement-upgrade, not auto-generation
+
+Post-fix probe with auto-generating deriveClaims: **1599 Signed claim bookings in 40 weeks (~40/wk)** — a feud-flood. Two fatal flaws measured, not theorized:
+1. Marks never consume → every kill produces 4 weekly bookings; killers fight a parade of avengers and can't take normal fights.
+2. Player-agency violation: when a rival kills a PLAYER warrior, the player-owed mark auto-booked a player warrior into a fight the player never chose.
+
+REVISED semantics (matches the original v1 plan decision — rival claims stay in the bid channel): bloodfeud marks NEVER mint claims alone. Player explicit challenge on a warrior the player stable holds a live feud mark against UPGRADES to bloodfeud class (canon precedence). Rival feuds express through emitBloodfeudBid — now actually live thanks to the merge fix. Deliberate spec migration: 3 auto-generation pins rewritten to upgrade pins + inversion pin (mark alone mints nothing).
+
+Follow-ups registered: (a) UI surfacing of feud entitlements so the player knows to challenge the killer; (b) feud-bid texture measurement (bids live post-fix, unmeasured); (c) avoid-counterplay sharpening stands.
+
+## PRE-EXISTING GATE BREAKAGE found: tsconfig.e2e TS6307 (2026-12-04, NOT mine, documented not fixed)
+
+While verifying the merge fix, `bun run type-check` began failing with TS6307: state.types.ts (and transitively most of src) "not listed within the file list" of tsconfig.e2e.json. Forensics: scripts/** are in the e2e composite project; simulation-harness.ts has imported deep src types since before Dec 1 (verified at 6e63c57b0~1); composite projects require every program file be include-listed. The violation is WEEKS+ old but cache-masked — TS6307 only fires on project-graph reconstruction, and the incremental tsbuildinfo almost never invalidates. My tmp probe (scripts/**) invalidated the graph and exposed it. Proven pre-existing: current scripts/ == HEAD content, error reproduces on it; app-project build (`tsc --build tsconfig.app.json` — the project covering ALL engine/test code) is fully clean. Fix attempts measured: src/types/** cascades into constants→engine; src/**/* pulls JSX app code (no jsx flag in e2e). Correct fix is project restructuring — owner decision, flagged to user. Verification workard: vitest tiers + tsconfig.app build.
+
 ## CLAIM TEXTURE measurement (26wk elite seed 12345, week-27 snapshot)
 
 - reigningVictors: 3 — the victor class has real standing population; TV precedence is worth enforcing once victors can direct challenges

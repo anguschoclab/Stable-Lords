@@ -113,6 +113,11 @@ const MERGE_CONFIG: MergeConfig = {
   graveyard: { strategy: 'append', defaultValue: [] },
   deadWarriorIds: { strategy: 'append', defaultValue: [] },
   killEvents: { strategy: 'append', defaultValue: [] },
+  // Append in merge; dedupe-by-(owedStable, killerWarrior) keying and expiry
+  // pruning are the apply-side contract in impacts/warriors.ts. Absent this
+  // registration the field silently died in every merge (defect pinned by
+  // bloodfeudMarksMerge.test.ts).
+  bloodfeudMarks: { strategy: 'append', defaultValue: [] },
   arenaHistory: { strategy: 'append', defaultValue: [] },
   matchHistory: { strategy: 'replace', defaultValue: [] },
   restStates: { strategy: 'append', defaultValue: [] },

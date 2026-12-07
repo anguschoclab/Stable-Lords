@@ -21,27 +21,27 @@ export interface DeriveClaimsArgs {
 }
 
 /**
- * Derive this week's challenge claims.
- * - playerChallenges occurrences → normal claims, ordinal by occurrence
- *   order (first 1, second 2, third+ dropped — canon double-challenge cap)
- * - live bloodfeud marks → bloodfeud claims owed-stable → killer
+ * Derive this week's challenge claims — entitlement-upgrade semantics
+ * (revised 2026-12-04 after the organic probe showed auto-generation
+ * produces a feud-flood and violates player agency):
+ * - playerChallenges occurrences → claims, ordinal by occurrence order
+ *   (first 1, second 2, third+ dropped — canon double-challenge cap)
+ * - bloodfeud marks NEVER mint claims by themselves: canon feuds are
+ *   entitlements, not obligations. Instead a player explicit challenge on a
+ *   warrior the player stable holds a live feud mark against upgrades to
+ *   bloodfeud class (canon precedence). Rival feud expression stays in the
+ *   bid channel — the v1 plan decision.
  * No TV claims in v1: victor-directed targeting doesn't exist yet — the
  * entitlement texture is reported separately by deriveVictorEntitlements.
  */
 export function deriveClaims(args: DeriveClaimsArgs): ChallengeClaim[] {
   const claims: ChallengeClaim[] = [];
 
-  for (const mark of args.bloodfeudMarks ?? []) {
-    if (mark.expiresWeek > args.week) {
-      claims.push({
-        challengerStableId: mark.owedStableId,
-        targetId: mark.killerWarriorId as WarriorId,
-        class: 'bloodfeud',
-        ordinal: 1,
-        weekIssued: args.week,
-      });
-    }
-  }
+  const livePlayerFeudTargets = new Set<string>(
+    (args.bloodfeudMarks ?? [])
+      .filter((m) => m.owedStableId === args.playerStableId && m.expiresWeek > args.week)
+      .map((m) => String(m.killerWarriorId))
+  );
 
   const occurrences = new Map<string, number>();
   for (const targetId of args.playerChallenges) {
@@ -51,7 +51,7 @@ export function deriveClaims(args: DeriveClaimsArgs): ChallengeClaim[] {
     claims.push({
       challengerStableId: args.playerStableId,
       targetId: targetId as WarriorId,
-      class: 'normal',
+      class: livePlayerFeudTargets.has(targetId) ? 'bloodfeud' : 'normal',
       ordinal: n as 1 | 2,
       weekIssued: args.week,
     });

@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 /**
  * Slashing flurry parry-bypass — duopoly proof-of-concept (plan item:
  * per-style penetration channels, direction B).
@@ -23,7 +22,6 @@ import type { FighterState } from '@/engine/combat/resolution/types';
 import { FightingStyle } from '@/types/shared.types';
 
 const SL = FightingStyle.SlashingAttack;
-const TP = FightingStyle.TotalParry;
 const BA = FightingStyle.BashingAttack;
 
 const fighter = (over: Partial<FighterState>): FighterState =>

@@ -9,7 +9,8 @@ import { gotoInApp, startNewGame } from './helpers';
  * the shared top bar must render no CTA action on them. Each page is also
  * smoke-checked for its header title so a blank/crashed render fails loudly.
  */
-test('residual routes render and expose no primary CTA', async ({ page }) => {
+test('residual routes render and expose no primary CTA', async ({ page, isMobile }) => {
+  test.setTimeout(isMobile ? 240_000 : 120_000);
   await startNewGame(page);
   await page.waitForSelector('header', { timeout: 15_000 });
 

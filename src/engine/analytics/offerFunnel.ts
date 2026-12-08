@@ -53,7 +53,7 @@ export function bandForPercentile(percentile: number | null): DominanceBand {
 }
 
 /** Offer supply channel — who brokered the bout. */
-export type OfferChannel = 'rival-bid' | 'promoter' | 'title';
+type OfferChannel = 'rival-bid' | 'promoter' | 'title';
 
 /** Classify an offer's supply channel: title bout, rival bid, or promoter. */
 export function channelOf(offer: BoutOffer): OfferChannel {
@@ -62,7 +62,7 @@ export function channelOf(offer: BoutOffer): OfferChannel {
 }
 
 /** One player-involving offer's lifecycle as the funnel sees it. */
-export interface FunnelOfferRecord {
+interface FunnelOfferRecord {
   offerId: string;
   channel: OfferChannel;
   createdWeek: number;
@@ -81,7 +81,7 @@ export interface FunnelOfferRecord {
 }
 
 /** A minted rival stable detected mid-run. */
-export interface MintObservation {
+interface MintObservation {
   absoluteWeek: number;
   seasonalWeek: number;
   stableId: string;
@@ -99,7 +99,7 @@ interface TrackedOffer {
 }
 
 /** Aggregated funnel metrics for one player-dominance band. */
-export interface BandSummary {
+interface BandSummary {
   weeks: number;
   offersCreated: number;
   offersPerWeek: number;
@@ -161,7 +161,7 @@ const emptyBand = (): BandSummary => ({
 });
 
 /** Window for repeat-pairing measurement — mirrors historyLogic's 8 weeks. */
-export const FUNNEL_REPEAT_WINDOW_WEEKS = 8;
+const FUNNEL_REPEAT_WINDOW_WEEKS = 8;
 
 /**
  * Stateful per-week collector. Feed it the post-advance state once per week
@@ -301,7 +301,12 @@ function scanOffers(c: ObserveCtx): Set<string> {
     presentIds.add(offer.id as string);
     const existing = t.tracked.get(offer.id as string);
     if (!existing) {
-      const fresh = openTracking(offer, c, playerParticipants.map((id) => id as string), opponents);
+      const fresh = openTracking(
+        offer,
+        c,
+        playerParticipants.map((id) => id as string),
+        opponents
+      );
       t.tracked.set(offer.id as string, fresh);
       t.finalized.push(fresh.record); // outcome/fields mutated in place on finalize
     } else {

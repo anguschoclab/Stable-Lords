@@ -166,10 +166,10 @@ characterization specs T1–T16 written green before any refactor):
 
 A/B soak, same seed, `--weeks 40`, same machine back-to-back:
 
-| Code    | ms/week | final world-state summary        |
-| ------- | ------- | -------------------------------- |
-| pre-B5  | 546.8   | reference                        |
-| post-B5 | 460.3   | **identical (every field)**      |
+| Code    | ms/week | final world-state summary   |
+| ------- | ------- | --------------------------- |
+| pre-B5  | 546.8   | reference                   |
+| post-B5 | 460.3   | **identical (every field)** |
 
 Pass-level: `rivalStrategy` 282.5→213.7 ms avg (-24%), `promoter` 45.7→37.2
 ms avg. Vs the older recorded baseline (603.6 ms/wk, different session):

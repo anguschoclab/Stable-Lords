@@ -41,7 +41,13 @@ const CONCEPT_OPTIONS = Object.values(FightingStyle).flatMap((s) =>
 );
 
 /** Name/style/personality pickers plus the concept-build shortcuts. */
-export function IdentitySection({ name, style, gender, personality, actions }: IdentitySectionProps) {
+export function IdentitySection({
+  name,
+  style,
+  gender,
+  personality,
+  actions,
+}: IdentitySectionProps) {
   const { setName, setStyle, setGender, applyConcept } = actions;
   return (
     <Card>
@@ -92,10 +98,7 @@ export function IdentitySection({ name, style, gender, personality, actions }: I
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="warrior-gender">Presentation</Label>
-          <Select
-            value={gender}
-            onValueChange={(v) => setGender(v as AvatarGender | 'auto')}
-          >
+          <Select value={gender} onValueChange={(v) => setGender(v as AvatarGender | 'auto')}>
             <SelectTrigger id="warrior-gender" aria-label="Presentation">
               <SelectValue />
             </SelectTrigger>

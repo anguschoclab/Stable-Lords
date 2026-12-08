@@ -20,6 +20,9 @@ export const wallOfSteel: StyleStrategy = {
     late: WS_TEMPO_LATE,
     enduranceMult: WS_ENDURANCE_MULT,
   },
+  /**
+   * Computes Wall of Steel's exchange-scaling defensive, parry, and initiative bonuses.
+   */
   getPassive: (ctx, m) => {
     const wallBonus = Math.min(
       WS_PASSIVE_WALL_CAP_BASE + m.bonus,
@@ -34,6 +37,9 @@ export const wallOfSteel: StyleStrategy = {
       hasPassiveNarrative: wallBonus >= 1,
     };
   },
+  /**
+   * Computes Wall of Steel's weight-through-the-defense kill mechanics.
+   */
   getKillMechanic: () => ({
     killBonus: WS_KILL_BONUS,
     decBonus: 0,
@@ -41,5 +47,8 @@ export const wallOfSteel: StyleStrategy = {
     killWindowHpMult: WS_KILL_WINDOW_HP_MULT,
     killNarrative: 'shifts their weight and drives through the defense!',
   }),
+  /**
+   * Reports no offensive or defensive tactic anti-synergy for Wall of Steel.
+   */
   getAntiSynergy: () => ({ offMult: 1, defMult: 1 }),
 };

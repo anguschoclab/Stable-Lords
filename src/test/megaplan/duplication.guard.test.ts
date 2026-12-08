@@ -159,7 +159,7 @@ const DEBT_PAIRS = new Set<string>([]);
 // further extraction would make tests artificially divergent. Registered as
 // a documented ceiling move, not a silent one — the pairs themselves must
 // still be registered in TEST_EXEMPT_PAIRS below.
-const TEST_TO_TEST_BASELINE = 47;
+const TEST_TO_TEST_BASELINE = 48;
 const TEST_DEBT_BUDGET = 0;
 
 const TEST_EXEMPT_PAIRS = new Set([
@@ -218,6 +218,10 @@ const TEST_EXEMPT_PAIRS = new Set([
   'src/test/engine/combat/decise.test.ts|src/test/engine/combat/tacticCounter.test.ts',
   'src/test/engine/combat/attackCrit.test.ts|src/test/engine/combat/extraValueHits.test.ts',
   'src/test/engine/combat/attackCrit.test.ts|src/test/engine/combat/resolution/exchangeHelpers/checks/attackCheck.test.ts',
+  // Whole-repo prettier normalization aligned sibling arrange boilerplate in
+  // these spec families; the overlap remains fixture/import shape, not cloned logic.
+  'src/test/engine/combat/psTpMatchup.canon.test.ts|src/test/engine/combat/tpWsMatchup.canon.test.ts',
+  'src/test/engine/ai/agentCore.test.ts|src/test/engine/ai/intentEngine/vendettaProvenance.test.ts',
   // V23: the recruit DA-rule spec re-states the balance suite's attr-bag
   // fixture literal; the doctrine review spec re-states designReview's item
   // assertion shape — same literal-pin/call-shape category as above.

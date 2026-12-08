@@ -63,14 +63,9 @@ function handleInvalidBout(ctx: BoutContext): BoutImpact {
   };
 }
 
-/**
- * Resolve the fight plan an NPC warrior runs this bout: a fresh persisted
- * plan written for this opponent this week is honored verbatim; anything
- * stale or opponent-mismatched is recomputed through `aiPlanForWarrior`.
- */
 /** Options-object bundle for {@link getNPCPlan} — the 5-param ceiling is a
  *  ratcheted guard, and the opponent identity spans three namespaces. */
-export interface GetNPCPlanArgs {
+interface GetNPCPlanArgs {
   state: GameState;
   w: Warrior;
   opponentStyle: FightingStyle;
@@ -79,6 +74,11 @@ export interface GetNPCPlanArgs {
   opponentWarriorId?: string;
 }
 
+/**
+ * Resolves the fight plan an NPC warrior runs this bout: a fresh persisted
+ * plan written for this opponent this week is honored verbatim; anything
+ * stale or opponent-mismatched is recomputed through `aiPlanForWarrior`.
+ */
 export function getNPCPlan(args: GetNPCPlanArgs): FightPlan {
   const { state, w, opponentStyle, opponentOwnerId, opponentStableId, opponentWarriorId } = args;
   const rival = state.rivalMap?.get(w.stableId as string);

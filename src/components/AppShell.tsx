@@ -8,10 +8,6 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useWeekExecution } from '@/hooks/useWeekExecution';
 import { useRouteAwareEventLog, useShellState, ShellTop, ShellContent } from './appShell/chrome';
 
-/**
- * App shell.
- * @param - { children }.
- */
 /** Application shell: header, CTA, and routed content frame. */
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const shell = useShellState();

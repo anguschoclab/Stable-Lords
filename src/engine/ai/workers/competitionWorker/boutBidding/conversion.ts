@@ -143,7 +143,13 @@ function buildConversionCtx(
   for (const rival of rivals) {
     bookableByRival.set(
       rival.id as string,
-      collectBookablePool(rival.roster, rival.id as string, rival.trainingAssignments, lockedIds, isBookableMemo)
+      collectBookablePool(
+        rival.roster,
+        rival.id as string,
+        rival.trainingAssignments,
+        lockedIds,
+        isBookableMemo
+      )
     );
   }
   const bookablePlayer = collectBookablePool(

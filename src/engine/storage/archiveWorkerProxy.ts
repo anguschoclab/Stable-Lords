@@ -18,6 +18,9 @@ function buildProxy(): AsyncArchiveWorker {
  * the engine worker (or tests) does not eagerly spawn a nested Worker.
  */
 export const archiveWorkerProxy: AsyncArchiveWorker = {
+  /**
+   * Lazily creates the archive worker on first use and forwards deferred bout logs to it.
+   */
   flushLogs(logs) {
     if (!proxy) proxy = buildProxy();
     return proxy.flushLogs(logs);

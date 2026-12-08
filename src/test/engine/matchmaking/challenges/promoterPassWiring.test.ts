@@ -49,7 +49,9 @@ describe('runPromoterPass — claim enforcement (C3b)', () => {
   it('a player challenge on an available target produces a SIGNED offer, no decline gauntlet', () => {
     const state = challengeState();
     const impact = runPromoterPass(state);
-    const offers = Object.values((impact as never as { boutOffers?: Record<string, never> }).boutOffers ?? {});
+    const offers = Object.values(
+      (impact as never as { boutOffers?: Record<string, never> }).boutOffers ?? {}
+    );
     const claim = offers.find((o) => {
       const offer = o as { warriorIds: string[]; status: string };
       return offer.warriorIds.includes('t1') && offer.warriorIds.includes('p1');
@@ -63,7 +65,9 @@ describe('runPromoterPass — claim enforcement (C3b)', () => {
   it('the consumed target never reappears in ordinary scan offers the same week', () => {
     const state = challengeState();
     const impact = runPromoterPass(state);
-    const offers = Object.values((impact as never as { boutOffers?: Record<string, never> }).boutOffers ?? {});
+    const offers = Object.values(
+      (impact as never as { boutOffers?: Record<string, never> }).boutOffers ?? {}
+    );
     const t1Offers = offers.filter((o) =>
       (o as { warriorIds: string[] }).warriorIds.includes('t1')
     );
@@ -74,7 +78,9 @@ describe('runPromoterPass — claim enforcement (C3b)', () => {
     const state = challengeState();
     state.playerChallenges = [];
     const impact = runPromoterPass(state);
-    const offers = Object.values((impact as never as { boutOffers?: Record<string, never> }).boutOffers ?? {});
+    const offers = Object.values(
+      (impact as never as { boutOffers?: Record<string, never> }).boutOffers ?? {}
+    );
     expect(offers.every((o) => (o as { status: string }).status !== 'Signed')).toBe(true);
   });
 });

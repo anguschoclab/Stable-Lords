@@ -41,7 +41,13 @@ function applyPoolRefreshDraft(draft: GameStore) {
 /** Draft mutation for a custom-built recruit; navigates to the new warrior. */
 function applyCustomCreateDraft(
   draft: GameStore,
-  data: { name: string; style: FightingStyle; attributes: Attributes; avatarSeed?: number; gender?: AvatarGender },
+  data: {
+    name: string;
+    style: FightingStyle;
+    attributes: Attributes;
+    avatarSeed?: number;
+    gender?: AvatarGender;
+  },
   navigate: (opts: { to: string }) => void
 ) {
   // In-draft cap enforcement — the authoritative roster may have grown since
@@ -100,7 +106,13 @@ interface CustomCreateDeps {
 /** Custom-build flow: cap gate, funds check, then the minting draft write. */
 export function customCreate(
   deps: CustomCreateDeps,
-  data: { name: string; style: FightingStyle; attributes: Attributes; avatarSeed?: number; gender?: AvatarGender }
+  data: {
+    name: string;
+    style: FightingStyle;
+    attributes: Attributes;
+    avatarSeed?: number;
+    gender?: AvatarGender;
+  }
 ): void {
   const { rosterFull, setState, deductFunds, navigate } = deps;
   if (rosterFull) {

@@ -1,4 +1,4 @@
-import { generateSeasonalTiers, TOURNAMENT_TIERS } from './tournamentSelection/core';
+import { generateSeasonalTiers } from './tournamentSelection/core';
 import { committeeSelection, buildTournament } from './tournamentSelection/committee';
 import { awardTournamentPrizes, modifyWarrior } from './tournamentSelection/awards';
 import {
@@ -9,8 +9,6 @@ import {
 } from './tournamentSelection/resolution';
 import { findWarriorById } from '@/engine/core/warriorLookup';
 import { getAIPlan, generateFreelancer } from './tournamentSelection/utils';
-
-export { TOURNAMENT_TIERS };
 
 /**
  * Tournament selection service.

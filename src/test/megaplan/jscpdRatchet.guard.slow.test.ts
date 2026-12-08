@@ -23,12 +23,17 @@ import path from 'node:path';
  */
 const REPO = path.resolve(__dirname, '../../..');
 const REPORT = path.join(REPO, 'scripts/out/jscpd/jscpd-report.json');
+const JSCPD_BIN = path.join(REPO, 'node_modules', 'jscpd', 'run-jscpd.js');
 
 const CLONE_COUNT_BASELINE = 98;
 
 describe('jscpd ratchet (V30)', () => {
   it('total clone count stays at or below the ratchet baseline', () => {
-    execFileSync('bun', ['run', 'dupes'], { cwd: REPO, stdio: 'pipe', timeout: 300_000 });
+    execFileSync(
+      process.execPath,
+      [JSCPD_BIN, 'src', 'scripts', 'e2e', 'electron', '--exit-code', '0'],
+      { cwd: REPO, stdio: 'pipe', timeout: 300_000 }
+    );
     const report = JSON.parse(readFileSync(REPORT, 'utf8')) as {
       statistics: { total: { clones: number } };
     };

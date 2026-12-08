@@ -30,8 +30,18 @@ const STD = { ST: 15, CN: 15, SZ: 15, WT: 15, WL: 15, SP: 15, DF: 15 };
 function tpWinRateAsAttacker(n = 150): number {
   let wins = 0;
   for (let i = 0; i < n; i++) {
-    const wA = makeComputedWarrior(STD, FightingStyle.TotalParry, { id: 'A' as never, name: 'A', fame: 0, age: 20 });
-    const wD = makeComputedWarrior(STD, FightingStyle.ParryStrike, { id: 'D' as never, name: 'D', fame: 0, age: 20 });
+    const wA = makeComputedWarrior(STD, FightingStyle.TotalParry, {
+      id: 'A' as never,
+      name: 'A',
+      fame: 0,
+      age: 20,
+    });
+    const wD = makeComputedWarrior(STD, FightingStyle.ParryStrike, {
+      id: 'D' as never,
+      name: 'D',
+      fame: 0,
+      age: 20,
+    });
     const out = simulateFight({
       planA: defaultPlanForWarrior(wA),
       planD: defaultPlanForWarrior(wD),

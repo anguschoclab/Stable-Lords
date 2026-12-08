@@ -13,10 +13,10 @@
 
 ## §2 Phase commits
 
-| Commit | Phase | Contents |
-|---|---|---|
-| phase-0 | 0 | V31 archive move, `ARCHIVED_DOCS`/`ARCHIVED_VERSIONS`, V32 doc set, INDEX/BACKLOG |
-| phase T+I | T+I | portrait-path specs (15 authored RED first), engine portrait path, catalog setters, schema enum, Avatar portrait mode, avatar-pool pipeline scripts + 600-spec ledger, sharp devDep |
+| Commit    | Phase | Contents                                                                                                                                                                            |
+| --------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| phase-0   | 0     | V31 archive move, `ARCHIVED_DOCS`/`ARCHIVED_VERSIONS`, V32 doc set, INDEX/BACKLOG                                                                                                   |
+| phase T+I | T+I   | portrait-path specs (15 authored RED first), engine portrait path, catalog setters, schema enum, Avatar portrait mode, avatar-pool pipeline scripts + 600-spec ledger, sharp devDep |
 
 ## §3 RED-first record
 
@@ -36,7 +36,7 @@
 - Pilot run `AVATAR_POOL_LIMIT=12` attempted against the user's key:
   `gemini-2.5-flash-image` and `gemini-3-pro-image-preview` both return
   `429 limit: 0 — free-tier image generation disabled` (quota resets ~16h but
-  the *limit* is zero — image models require a paid/billing-enabled project).
+  the _limit_ is zero — image models require a paid/billing-enabled project).
   `imagen-4.0-generate-001` is absent on v1beta. **Blocked: needs a billing-enabled
   API key or an alternative image provider — user decision.**
 

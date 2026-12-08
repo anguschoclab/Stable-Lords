@@ -307,7 +307,12 @@ export function TacticBadgeStrip({ plan }: { plan: FightPlan }) {
 
 /** Small aria-pressed option chip shared by the planBuilder agency/fallback/
  * shift editors — single implementation so the editors don't fork it. */
-export function OptionChip(props: { label: string; active: boolean; onClick: () => void; name?: string }) {
+export function OptionChip(props: {
+  label: string;
+  active: boolean;
+  onClick: () => void;
+  name?: string;
+}) {
   return (
     <button
       type="button"

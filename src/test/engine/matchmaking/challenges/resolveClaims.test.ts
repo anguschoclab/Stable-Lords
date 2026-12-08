@@ -154,10 +154,7 @@ describe('resolveChallengeClaims — resource consumption', () => {
       { id: 'target2', stableId: 'stable-t2', score: 100 },
       { id: 'cx', stableId: 'stable-x', score: 100 },
     ]);
-    const claims = [
-      claim({ targetId: wid('target1') }),
-      claim({ targetId: wid('target2') }),
-    ];
+    const claims = [claim({ targetId: wid('target1') }), claim({ targetId: wid('target2') })];
     const out = resolveChallengeClaims({ claims, ...w } as never);
     // one stablemate, two targets — only one booking happens
     expect(out.bookings).toHaveLength(1);

@@ -206,7 +206,13 @@ function assembleScanPool(args: {
       }
     );
     const fameOf = (id: never) => warriorById.get(id)?.fame ?? 50;
-    const offer = buildClaimOffer({ booking, state, rng: rngService, arenaId, fameOf: fameOf as never });
+    const offer = buildClaimOffer({
+      booking,
+      state,
+      rng: rngService,
+      arenaId,
+      fameOf: fameOf as never,
+    });
     newOffers[offer.id] = offer;
     consumed.add(String(booking.fulfillerId));
     consumed.add(String(booking.targetId));

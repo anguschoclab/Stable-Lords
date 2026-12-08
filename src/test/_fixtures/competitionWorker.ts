@@ -1,6 +1,12 @@
 import { evaluateBoutOffer } from '@/engine/ai/workers/competitionWorker';
 import type { EvaluateBoutOfferArgs } from '@/engine/ai/workers/competitionWorker/boutAcceptance';
-import { makeBoutOffer, makeGameState, makeOwner, makeRival, makeWarrior } from '@/test/_fixtures/factories';
+import {
+  makeBoutOffer,
+  makeGameState,
+  makeOwner,
+  makeRival,
+  makeWarrior,
+} from '@/test/_fixtures/factories';
 import { FightingStyle } from '@/types/shared.types';
 import type {
   BoutOffer,
@@ -74,7 +80,10 @@ export function playerPressureState(opponent: Warrior, dominant: boolean): GameS
       absoluteWeek: 5,
       roster: [opponent],
       rivals: dominant
-        ? [makeRival({ id: 'rF0' as never, fame: 100 }), makeRival({ id: 'rF1' as never, fame: 100 })]
+        ? [
+            makeRival({ id: 'rF0' as never, fame: 100 }),
+            makeRival({ id: 'rF1' as never, fame: 100 }),
+          ]
         : [],
       realmRankings: dominant ? dominantRankings(opponent.id) : {},
       arenaHistory: dominant ? [winFight(4), winFight(3), winFight(2)] : [],
@@ -129,7 +138,10 @@ export function playerBoundScenario(opts: {
   const { rival, offer } = rivalOffer({
     warrior,
     opponent,
-    rivalOver: { treasury: 5000, owner: makeOwner({ personality: opts.personality ?? 'Methodical' }) },
+    rivalOver: {
+      treasury: 5000,
+      owner: makeOwner({ personality: opts.personality ?? 'Methodical' }),
+    },
     offerOver: { purse: opts.purse ?? 400, hype: opts.hype ?? 80 },
   });
   return { warrior, opponent, rival, offer };

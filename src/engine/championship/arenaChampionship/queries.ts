@@ -119,14 +119,6 @@ function contenderComparator(a: RankedContender, b: RankedContender): number {
   );
 }
 
-/**
- * Ordered eligible contenders at an arena, best first.
- *
- * Eligibility: ≥ MIN_BOUTS venue bouts, fight-ready, not a reigning champion
- * anywhere (single crown), not inside a declinedContenders cooldown.
- * `opts.bookedIds` additionally filters warriors already signed for the
- * target week — used by scheduling only, never by dormancy accounting.
- */
 /** Reigning-champion ids under the delta overlay — rankContenders' per-arena invariant. */
 export function crownedWarriorIds(state: GameState, delta?: ChampionshipDelta): Set<WarriorId> {
   const mergedTitles = { ...(state.arenaChampions ?? {}), ...(delta?.arenaChampions ?? {}) };
@@ -137,6 +129,13 @@ export function crownedWarriorIds(state: GameState, delta?: ChampionshipDelta): 
   );
 }
 
+/**
+ * Ranks eligible contenders at an arena, best first.
+ *
+ * Eligibility requires the minimum venue-bout count, active/fight-ready status,
+ * no reigning crown anywhere, no active declined-contender cooldown, and no
+ * conflicting booking when `opts.bookedIds` is supplied.
+ */
 export function rankContenders(
   state: GameState,
   arenaId: string,

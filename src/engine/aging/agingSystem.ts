@@ -93,7 +93,10 @@ export function checkForcedRetirement(
   isPlayer: boolean,
   rng: IRNGService,
   warriorName: string,
-  { isChampion = false, isSeasonBoundary = false }: { isChampion?: boolean; isSeasonBoundary?: boolean } = {}
+  {
+    isChampion = false,
+    isSeasonBoundary = false,
+  }: { isChampion?: boolean; isSeasonBoundary?: boolean } = {}
 ): { retired: boolean; ageEvent?: string } {
   if (currentAge >= FORCED_RETIRE_MAX) {
     return {
@@ -114,7 +117,7 @@ export function checkForcedRetirement(
   if (currentAge >= FORCED_RETIRE_MIN && !isChampion && isSeasonBoundary) {
     const weeklyHazard =
       ((currentAge - FORCED_RETIRE_MIN) / (FORCED_RETIRE_MAX - FORCED_RETIRE_MIN)) *
-        WARRIOR_AGING.WEEKLY_HAZARD_MAX;
+      WARRIOR_AGING.WEEKLY_HAZARD_MAX;
     const retireChance = 1 - Math.pow(1 - weeklyHazard, WEEKS_PER_SEASON);
     if (rng.next() < retireChance) {
       return {

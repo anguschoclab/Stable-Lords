@@ -244,7 +244,7 @@ export function findBestOpponent(
  * pairs), or joint player-roster membership — roster warriors carry no
  * stableId, mirroring the feud-owner keying below.
  */
-export function sameStable(
+function sameStable(
   warriorA: Warrior,
   candidate: Warrior,
   ctx: Pick<OpponentSearchContext, 'playerWarriorIds'>

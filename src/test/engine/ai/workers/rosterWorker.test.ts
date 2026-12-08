@@ -89,13 +89,21 @@ describe('selectTrainingFocus', () => {
   });
 
   it('falls back to lowest trainable stat for Fall', () => {
-    const w = makeWarrior('w1', { ST: 15, CN: 12, SZ: 10, WT: 15, WL: 13, SP: 16, DF: 11 }, { style: FightingStyle.TotalParry });
+    const w = makeWarrior(
+      'w1',
+      { ST: 15, CN: 12, SZ: 10, WT: 15, WL: 13, SP: 16, DF: 11 },
+      { style: FightingStyle.TotalParry }
+    );
     // Lowest trainable (excl SZ) = DF (11)
     expect(selectTrainingFocus(w, 'Fall')).toBe('DF');
   });
 
   it('falls back to lowest trainable stat for undefined season', () => {
-    const w = makeWarrior('w1', { ST: 15, CN: 12, SZ: 10, WT: 15, WL: 13, SP: 16, DF: 11 }, { style: FightingStyle.TotalParry });
+    const w = makeWarrior(
+      'w1',
+      { ST: 15, CN: 12, SZ: 10, WT: 15, WL: 13, SP: 16, DF: 11 },
+      { style: FightingStyle.TotalParry }
+    );
     expect(selectTrainingFocus(w, undefined)).toBe('DF');
   });
 
@@ -240,10 +248,7 @@ describe('gear policy', () => {
   const gearLedgerEntries = (r: RivalStableData) =>
     (r.ledger ?? []).filter((e) => e.label.startsWith('Gear upgrade'));
 
-  const activeWarrior = (
-    id: string,
-    overrides: Partial<Warrior> = {}
-  ): Warrior =>
+  const activeWarrior = (id: string, overrides: Partial<Warrior> = {}): Warrior =>
     makeWarrior(id, maxedAttrs, {
       fatigue: 0,
       injuries: [],
@@ -283,9 +288,7 @@ describe('gear policy', () => {
       strategy: { intent: 'EXPANSION' } as never,
     });
     const result = processRoster(rival, { currentWeek: 1, season: 'Spring', seed: 42 });
-    const champEntries = gearLedgerEntries(result).filter((e) =>
-      e.label.includes('Warrior champ')
-    );
+    const champEntries = gearLedgerEntries(result).filter((e) => e.label.includes('Warrior champ'));
     expect(champEntries.length).toBeLessThanOrEqual(1);
   });
 
@@ -311,7 +314,14 @@ describe('selectTrainingFocus — style-weighted doctrine (Phase 5.1, canon-deri
   // pays off. WT-burn still precedes doctrine for young low-wit warriors
   // (learning is universal), TP-scum keeps its existing carve-out.
   const attrs = (over: Partial<Attributes> = {}) => ({
-    ST: 12, CN: 12, SZ: 12, WT: 14, WL: 12, SP: 12, DF: 12, ...over,
+    ST: 12,
+    CN: 12,
+    SZ: 12,
+    WT: 14,
+    WL: 12,
+    SP: 12,
+    DF: 12,
+    ...over,
   });
 
   it('striker trains WL first — endurance/damage before everything, spring or not', () => {

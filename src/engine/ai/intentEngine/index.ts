@@ -122,7 +122,9 @@ export function updateAIStrategy(
             : 4;
 
     const targetStableId =
-      intent === 'VENDETTA' ? resolveVendettaTarget(rival, state, probe.vendettaProvenance) : undefined;
+      intent === 'VENDETTA'
+        ? resolveVendettaTarget(rival, state, probe.vendettaProvenance)
+        : undefined;
 
     const crownTarget = rival.agentMemory?.crownAssessment;
     return {

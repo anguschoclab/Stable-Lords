@@ -56,24 +56,34 @@ describe('direction-B rival responses through the pipeline', () => {
     const rng = new SeededRNG(1);
     const warriorR1 = buildWarrior('warrior-r1', 'Rival One', 10, rng);
     const warriorR2 = buildWarrior('warrior-r2', 'Rival Two', 10, rng);
-    const offer = proposedOffer(
-      'offer-rr',
-      'warrior-r1' as WarriorId,
-      'warrior-r2' as WarriorId
-    );
+    const offer = proposedOffer('offer-rr', 'warrior-r1' as WarriorId, 'warrior-r2' as WarriorId);
     const state = baseState({
       roster: [],
       rivals: [
         {
           id: 'rival-1',
-          owner: { id: 'owner-1', name: 'Owner One', stableName: 'S1', fame: 0, renown: 0, titles: 0 },
+          owner: {
+            id: 'owner-1',
+            name: 'Owner One',
+            stableName: 'S1',
+            fame: 0,
+            renown: 0,
+            titles: 0,
+          },
           roster: [warriorR1],
           treasury: 1000,
           fame: 0,
         } as never,
         {
           id: 'rival-2',
-          owner: { id: 'owner-2', name: 'Owner Two', stableName: 'S2', fame: 0, renown: 0, titles: 0 },
+          owner: {
+            id: 'owner-2',
+            name: 'Owner Two',
+            stableName: 'S2',
+            fame: 0,
+            renown: 0,
+            titles: 0,
+          },
           roster: [warriorR2],
           treasury: 1000,
           fame: 0,
@@ -107,7 +117,14 @@ describe('direction-B rival responses through the pipeline', () => {
       rivals: [
         {
           id: 'rival-1',
-          owner: { id: 'owner-1', name: 'Owner One', stableName: 'S1', fame: 0, renown: 0, titles: 0 },
+          owner: {
+            id: 'owner-1',
+            name: 'Owner One',
+            stableName: 'S1',
+            fame: 0,
+            renown: 0,
+            titles: 0,
+          },
           roster: [rivalWarrior],
           treasury: 1000,
           fame: 0,

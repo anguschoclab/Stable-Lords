@@ -286,11 +286,7 @@ describe('untargeted-bid player pool inclusion (1.3)', () => {
     const proposer = makeWarrior({ fame: 100 });
     const rival = makeRival({ roster: [proposer] });
     // No other rival stables — the untargeted pool is empty of rival warriors.
-    const offers = convertFor(
-      [untargetedBid(proposer.id as string)],
-      [rival],
-      state
-    );
+    const offers = convertFor([untargetedBid(proposer.id as string)], [rival], state);
     expect(offers).toHaveLength(1);
     const playerWarriorIds = new Set(state.roster.map((w) => w.id as string));
     expect(offers[0]!.warriorIds.some((id) => playerWarriorIds.has(id as string))).toBe(true);
@@ -323,9 +319,7 @@ describe('untargeted-bid player pool inclusion (1.3)', () => {
     // decisively attractive even against fame-equal rival candidates (who
     // otherwise win ties by pool ordering).
     const winningCareer = { wins: 5, losses: 0, kills: 0 } as never;
-    const proposers = [0, 1, 2, 3, 4].map(() =>
-      makeWarrior({ fame: 100, career: winningCareer })
-    );
+    const proposers = [0, 1, 2, 3, 4].map(() => makeWarrior({ fame: 100, career: winningCareer }));
     const rivals = proposers.map((w) =>
       makeRival({ roster: [w, makeWarrior({ fame: 20, career: winningCareer })] })
     );
@@ -349,7 +343,9 @@ describe('untargeted-bid player pool inclusion (1.3)', () => {
   });
 
   it('cap-exhausted bids fall back to rival opponents rather than dying', () => {
-    const state = makeGameState({ roster: [makeWarrior({ fame: 100 }), makeWarrior({ fame: 100 })] });
+    const state = makeGameState({
+      roster: [makeWarrior({ fame: 100 }), makeWarrior({ fame: 100 })],
+    });
     const w1 = makeWarrior({ fame: 100 });
     const w2 = makeWarrior({ fame: 100 });
     const rival = makeRival({ roster: [w1, w2] });

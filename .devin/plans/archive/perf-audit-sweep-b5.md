@@ -176,7 +176,7 @@ the measurement and the blocker rather than shipping a regression.
   stability across unrelated writes.
 - **4C. Worker-pool parallelism (gate failed 0.33×)** — ❌ **DOCUMENTED,
   not landed.** Re-measured at steady state: `parallel-bench.mjs --weeks
-  40 --seed 20260919 --pool 4` → sequential 13,955 ms vs parallel 42,968 ms
+40 --seed 20260919 --pool 4` → sequential 13,955 ms vs parallel 42,968 ms
   = **0.32×** (gate needs ≥1.30×). The prior 0.33× was not spawn-dominated —
   the deficit is structural: the synced-shard protocol round-trips a cloned
   GameState to every worker each week plus impact deltas back, and

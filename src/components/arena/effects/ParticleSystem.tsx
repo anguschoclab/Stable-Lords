@@ -26,15 +26,6 @@ interface ParticleSystemProps {
   className?: string;
 }
 
-/**
- * Particle system.
- * @param  - {
-  trigger,
-  source x,
-  source y,
-  class name,
-}.
- */
 /** Spawn a radial particle burst for a trigger at the source position. */
 function spawnParticles(trigger: string, sourceX: number, sourceY: number): Particle[] {
   const newParticles: Particle[] = [];

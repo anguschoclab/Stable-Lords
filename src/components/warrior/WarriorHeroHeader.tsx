@@ -37,18 +37,6 @@ interface WarriorHeroHeaderProps {
   sourceWarrior?: Warrior;
 }
 
-/**
- * Render the WarriorHeroHeader component.
- * @param  props - {
-  warrior,
-  record,
-  streak label,
-  streak val,
-  id,
-  is player owned,
-  insight tokens,
-}.
- */
 /** Left-side identity block: portrait, name, stats, badges. */
 function WarriorIdentityBlock(props: WarriorHeroHeaderProps) {
   const { warrior, sourceWarrior, isPlayerOwned, id, record, insightTokens, arenaCrowns } = props;

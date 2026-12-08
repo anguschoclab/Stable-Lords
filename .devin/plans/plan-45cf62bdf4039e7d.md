@@ -14,32 +14,32 @@ Every claim in the audit and every assumption in the draft plan re-verified agai
 
 ### Audit findings
 
-| # | Audit claim | Verdict | Evidence & correction |
-|---|---|---|---|
-| 1 | Player absent from untargeted bid pool | **APPROVED** | `conversion.ts:178-189` iterates `rivals` only; `generation.ts:331-342` `nonVendettaByStyle` matchup pool built from rival rosters only. Player reachable only via VENDETTA-on-player or Challenged bids |
-| 2 | Flat +300 fame decline | **CORRECTED** | `boutAcceptance/index.ts:82` — real, but it compares **warrior-level fame** (not stable fame), applies only to non-Aggressive personalities, and only gates **direction-B** (rival responding to an offer). Direction-A inbound offers (rival proposes → player decides) never face it. Fame accrues +1/win, +3/kill (`careerUpdate.ts:131`) so elite warriors reach low hundreds over years — the audit's proposed ratio `max(300, ownFame×1.5)` only diverges from the constant above 200 fame and is **weakly motivated**; the real threshold must be evidence-designed |
-| 3 | Player-bid caps (1/rival, 3 global) | **CORRECTED** | Caps exist (`generation.ts:31-32`) but key on **bid intent** (`bid.targetStableId === player.id`), not outcome — an untargeted bid that happens to land on a player warrior bypasses both caps today. Any pool-inclusion fix must re-key caps on the resulting offer's participants |
-| 4 | `stableIsAvoided` starves the player | **CORRECTED** | `stableIsAvoided` only filters rival-vs-rival untargeted pairing (`conversion.ts:185`); player-targeted bids bypass it. Its player impact is indirect. Avoidance never expires — that part is accurate — and `OpponentDossier.lastSeenWeek` already exists, so expiry is implementable without schema surgery |
-| 5 | Gear-policy precedence bug | **APPROVED — and worse** | `rosterWorker.ts` `applyGearPolicy`: EXPANSION bypasses the 1000g gate. Validation additionally found: (a) the EXPANSION/VENDETTA branch prefers `champWarrior` — the **same champion branch 1 just bought for**, a guaranteed second 150g no-op the same week; (b) `buyGearUpgrade` charges `treasury -= 150` **before** `applyGearUpgrade` runs, and `applyGearUpgrade` never compares against current equipment — since free weekly `refitRosterWeapons` already keeps loadouts fitted, repeat purchases are largely deterministic no-ops. The champion bleed is worse than "unconditional": it's frequently double |
-| 6 | Catch-up mints reach ~110 pts vs player 70 | **CORRECTED — mechanism misdiagnosed** | The 70-pt budget parity and `catchupStats=min(40,week)` are real. **But `week` is the seasonal calendar week (1–52), not world age**: `weekPipeline/context.ts:19-22` wraps `nextWeek` to 1-52; expansion mints pass `state.week`; churn mints pass the same seasonal `nextWeek`. A mint in calendar week 50 of **year 1** gets +40; a mint in week 3 of **year 6** gets +3. It is a *seasonal lottery disconnected from world progression entirely* — almost certainly a defect introduced when `absoluteWeek` was retrofitted, not a designed catch-up curve. Successor mints pass literal `0` (`successorMint.ts:23`); initial world passes `0` (correct). Three mint paths, three different scales |
-| 7 | Favorites overwrite counters | **APPROVED — with contract caveat** | `coreGenerator/index.ts:165` runs after all counter layers and overwrites OE/AL/tactic absolutely while counters are small deltas (±1-2, `modifiers.ts`). **But** `discoveredFavorites.parity.test.ts` explicitly documents the hook position ("slots after the strategic layer / before challenge-plan emission") — it is a deliberate, test-pinned V26 contract. Reordering revises documented design → adjudication item, not a bug fix |
-| 8 | Step-function threat | **APPROVED — with integration caveat** | Percentile ternary confirmed (`perceptionSnapshot.ts:47-49`). **But the audit missed that the ternary already has behavioral teeth**: `boutAcceptance/threat.ts` + `negotiation.ts` implement an existing dominant-player pressure system — Methodical camps refuse coin-flips vs a Dominant player, everyone squeezes purses harder, Showmen chase upsets (pinned by `playerPressure.test.ts`). Phase 4's continuous conversion must migrate these touchpoints, not just the vendetta predicate |
-| 9 | Vendetta targets grudges first | **APPROVED** | `skepticism.ts` `resolveVendettaTarget`: any grudge → dossier argmax → player last. A dominance-triggered vendetta can land on a stale rival-on-rival grudge |
-| 10 | Unseeded tournament bracket | **APPROVED** | `committee.ts`: top-40 invites + style champions + bubble random fill confirmed accurate; bracket pairing is `rng.shuffle` with no seeding. Canon status of open draws unknown → adjudication item |
-| 11 | Bankruptcy grace bug | **DISPROVED** | Adjudicated behavior with explicit rationale comment in `bankruptcyService.ts` ("predates tracking — not provably new, so no grace"). All live mint paths stamp `establishedAbsoluteWeek`. Removed from scope |
-| 12 | Missing Pragmatic phase-shift | **DISPROVED** | Authored intent: "Pragmatic authors no reactive shift — the plan is the plan" (`strategicLayer.ts`). Removed from scope |
-| 13 | Training fully style-blind | **CORRECTED** | TP-scum canon train order + WT learn-floor exist; seasonal/lowest-stat fallback dominates non-TP styles. Partial truth — scope narrowed to non-TP style-weighting |
-| 14 | Flat ±25 recruit jitter | **DISPROVED** | `competenceJitter` scales by `(1 − competenceQuality)` (`competence.ts:65-75`) — Master owners ≈ 0 jitter. No action |
-| 15 | Doc drift (BACKLOG §3, test comment) | **APPROVED — and worse** | Both skill files also cite the removed `AI_TRAINING_EFFECTIVENESS` as a live house rule (`rival-ai/SKILL.md:60`, `stable-management/SKILL.md:89`) — the audit missed those |
+| #   | Audit claim                                | Verdict                                | Evidence & correction                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --- | ------------------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Player absent from untargeted bid pool     | **APPROVED**                           | `conversion.ts:178-189` iterates `rivals` only; `generation.ts:331-342` `nonVendettaByStyle` matchup pool built from rival rosters only. Player reachable only via VENDETTA-on-player or Challenged bids                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 2   | Flat +300 fame decline                     | **CORRECTED**                          | `boutAcceptance/index.ts:82` — real, but it compares **warrior-level fame** (not stable fame), applies only to non-Aggressive personalities, and only gates **direction-B** (rival responding to an offer). Direction-A inbound offers (rival proposes → player decides) never face it. Fame accrues +1/win, +3/kill (`careerUpdate.ts:131`) so elite warriors reach low hundreds over years — the audit's proposed ratio `max(300, ownFame×1.5)` only diverges from the constant above 200 fame and is **weakly motivated**; the real threshold must be evidence-designed                                                                                                                             |
+| 3   | Player-bid caps (1/rival, 3 global)        | **CORRECTED**                          | Caps exist (`generation.ts:31-32`) but key on **bid intent** (`bid.targetStableId === player.id`), not outcome — an untargeted bid that happens to land on a player warrior bypasses both caps today. Any pool-inclusion fix must re-key caps on the resulting offer's participants                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| 4   | `stableIsAvoided` starves the player       | **CORRECTED**                          | `stableIsAvoided` only filters rival-vs-rival untargeted pairing (`conversion.ts:185`); player-targeted bids bypass it. Its player impact is indirect. Avoidance never expires — that part is accurate — and `OpponentDossier.lastSeenWeek` already exists, so expiry is implementable without schema surgery                                                                                                                                                                                                                                                                                                                                                                                          |
+| 5   | Gear-policy precedence bug                 | **APPROVED — and worse**               | `rosterWorker.ts` `applyGearPolicy`: EXPANSION bypasses the 1000g gate. Validation additionally found: (a) the EXPANSION/VENDETTA branch prefers `champWarrior` — the **same champion branch 1 just bought for**, a guaranteed second 150g no-op the same week; (b) `buyGearUpgrade` charges `treasury -= 150` **before** `applyGearUpgrade` runs, and `applyGearUpgrade` never compares against current equipment — since free weekly `refitRosterWeapons` already keeps loadouts fitted, repeat purchases are largely deterministic no-ops. The champion bleed is worse than "unconditional": it's frequently double                                                                                 |
+| 6   | Catch-up mints reach ~110 pts vs player 70 | **CORRECTED — mechanism misdiagnosed** | The 70-pt budget parity and `catchupStats=min(40,week)` are real. **But `week` is the seasonal calendar week (1–52), not world age**: `weekPipeline/context.ts:19-22` wraps `nextWeek` to 1-52; expansion mints pass `state.week`; churn mints pass the same seasonal `nextWeek`. A mint in calendar week 50 of **year 1** gets +40; a mint in week 3 of **year 6** gets +3. It is a _seasonal lottery disconnected from world progression entirely_ — almost certainly a defect introduced when `absoluteWeek` was retrofitted, not a designed catch-up curve. Successor mints pass literal `0` (`successorMint.ts:23`); initial world passes `0` (correct). Three mint paths, three different scales |
+| 7   | Favorites overwrite counters               | **APPROVED — with contract caveat**    | `coreGenerator/index.ts:165` runs after all counter layers and overwrites OE/AL/tactic absolutely while counters are small deltas (±1-2, `modifiers.ts`). **But** `discoveredFavorites.parity.test.ts` explicitly documents the hook position ("slots after the strategic layer / before challenge-plan emission") — it is a deliberate, test-pinned V26 contract. Reordering revises documented design → adjudication item, not a bug fix                                                                                                                                                                                                                                                             |
+| 8   | Step-function threat                       | **APPROVED — with integration caveat** | Percentile ternary confirmed (`perceptionSnapshot.ts:47-49`). **But the audit missed that the ternary already has behavioral teeth**: `boutAcceptance/threat.ts` + `negotiation.ts` implement an existing dominant-player pressure system — Methodical camps refuse coin-flips vs a Dominant player, everyone squeezes purses harder, Showmen chase upsets (pinned by `playerPressure.test.ts`). Phase 4's continuous conversion must migrate these touchpoints, not just the vendetta predicate                                                                                                                                                                                                       |
+| 9   | Vendetta targets grudges first             | **APPROVED**                           | `skepticism.ts` `resolveVendettaTarget`: any grudge → dossier argmax → player last. A dominance-triggered vendetta can land on a stale rival-on-rival grudge                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 10  | Unseeded tournament bracket                | **APPROVED**                           | `committee.ts`: top-40 invites + style champions + bubble random fill confirmed accurate; bracket pairing is `rng.shuffle` with no seeding. Canon status of open draws unknown → adjudication item                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 11  | Bankruptcy grace bug                       | **DISPROVED**                          | Adjudicated behavior with explicit rationale comment in `bankruptcyService.ts` ("predates tracking — not provably new, so no grace"). All live mint paths stamp `establishedAbsoluteWeek`. Removed from scope                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 12  | Missing Pragmatic phase-shift              | **DISPROVED**                          | Authored intent: "Pragmatic authors no reactive shift — the plan is the plan" (`strategicLayer.ts`). Removed from scope                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 13  | Training fully style-blind                 | **CORRECTED**                          | TP-scum canon train order + WT learn-floor exist; seasonal/lowest-stat fallback dominates non-TP styles. Partial truth — scope narrowed to non-TP style-weighting                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| 14  | Flat ±25 recruit jitter                    | **DISPROVED**                          | `competenceJitter` scales by `(1 − competenceQuality)` (`competence.ts:65-75`) — Master owners ≈ 0 jitter. No action                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 15  | Doc drift (BACKLOG §3, test comment)       | **APPROVED — and worse**               | Both skill files also cite the removed `AI_TRAINING_EFFECTIVENESS` as a live house rule (`rival-ai/SKILL.md:60`, `stable-management/SKILL.md:89`) — the audit missed those                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ### Draft-plan assumptions
 
-| Assumption | Verdict | Evidence |
-|---|---|---|
-| Harness can measure player-offer funnel | **APPROVED with redesign** | Bare `simulation-harness.ts` player never grows (4 fixed weak warriors, auto-accept only) — useless for dominance measurement as drafted. **But** `runAutosim` + `councilAutoPilot` (`autosim.ts:258` → `applyCouncilDecisions`) is a real player autopilot (training + offer decisions). Funnel harness must build on the autosim path, plus forced-elite injection via `initialState` for deterministic dominance scenarios |
-| Decline reasons recoverable for telemetry | **APPROVED** | `responseNotes` persisted per warrior on offers (`offerProcessor/slate.ts:245-252`); `BID_MATCHMAKING_ID` marks bid-sourced vs promoter-sourced offers |
-| `stableIsAvoided` expiry feasible | **APPROVED** | `OpponentDossier.lastSeenWeek` exists; expiry needs no new schema (or optionally a `lastLossWeek` addition) |
-| Two-direction starvation model | **NEW — integrated** | Direction-A (rival proposes → player decides): constrained by bid pools/caps/vendetta targeting — no acceptance gates. Direction-B (promoter pairs or player challenges → rival responds): constrained by ALL acceptance gates incl. +300 fame, RECOVERY/SURVIVAL, nemesis, negotiation-stage dominant-player pressure. Starvation is the product of both; measurement must split channels |
+| Assumption                                | Verdict                    | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Harness can measure player-offer funnel   | **APPROVED with redesign** | Bare `simulation-harness.ts` player never grows (4 fixed weak warriors, auto-accept only) — useless for dominance measurement as drafted. **But** `runAutosim` + `councilAutoPilot` (`autosim.ts:258` → `applyCouncilDecisions`) is a real player autopilot (training + offer decisions). Funnel harness must build on the autosim path, plus forced-elite injection via `initialState` for deterministic dominance scenarios |
+| Decline reasons recoverable for telemetry | **APPROVED**               | `responseNotes` persisted per warrior on offers (`offerProcessor/slate.ts:245-252`); `BID_MATCHMAKING_ID` marks bid-sourced vs promoter-sourced offers                                                                                                                                                                                                                                                                        |
+| `stableIsAvoided` expiry feasible         | **APPROVED**               | `OpponentDossier.lastSeenWeek` exists; expiry needs no new schema (or optionally a `lastLossWeek` addition)                                                                                                                                                                                                                                                                                                                   |
+| Two-direction starvation model            | **NEW — integrated**       | Direction-A (rival proposes → player decides): constrained by bid pools/caps/vendetta targeting — no acceptance gates. Direction-B (promoter pairs or player challenges → rival responds): constrained by ALL acceptance gates incl. +300 fame, RECOVERY/SURVIVAL, nemesis, negotiation-stage dominant-player pressure. Starvation is the product of both; measurement must split channels                                    |
 
 ---
 
@@ -49,18 +49,18 @@ The 1.0b evidence reframing and all remaining unexecuted phase content
 re-validated against the codebase. Verdicts integrated into the phase
 schedule; the reasoning record lives here.
 
-| # | Claim under review | Verdict | Evidence & consequence |
-|---|---|---|---|
-| V1 | "Canon is explicit: never same-stable" justifies D1 as a defect fix | **CORRECTED** | The §161 line governs the **AIvsAI world-matchmaking algorithm** ("Each week, rival stables also fight each other"); the two "no stablemate matchups in regular rounds" lines are tournament-bracket UI-delta guards. The matchmaking spec never mentions promoters (the system postdates it). D1 stands as an **adjudicated design decision** — the cross-stable principle is canon for every matchmaking lane that IS specified, intra-stable bouts are zero-sum within a stable, and spam cannibalizes the exact supply under repair — recorded in BACKLOG §3, not cited as canon |
-| V2 | stableId-based exclusion is straightforward | **CORRECTED — asymmetric** | Probe: rival warriors carry `stableId` 691/691; player roster warriors carry **none**. The exclusion needs both lanes: equal non-null stableIds (rival pairs) AND joint `playerWarriorIds` membership (player pairs) — same pattern the feud-owner key already uses. Pinned in 1.1-RED spec (b) |
-| V3 | Autopilot accepts at most one offer per week globally | **DISPROVED** | `applyWarriorPayload` runs per warrior — the cap is one per warrior per week (up to 4/wk in the elite scenario). Observed ~1.84/wk acceptance is advisory-selective, not cap-limited. Harness realism downgraded to modest priority |
-| V4 | compositeScore window needs "progressive widening" | **CORRECTED — wrong fix shape** | compositeScore = fame + winRate×100 + kills×50 is additive; elite ~305-400 vs world median ~85. A proportional window is scale-mismatched in BOTH directions (excludes the world for elites, razor-thin for weak warriors). Multiplicative widening preserves the defect; the band must be absolute-width. Existing window pins in `offerMatchmaking.test.ts` rewritten deliberately in 1.2-RED |
-| V5 | "Zero fame-gate declines" — gate evidence-inert | **WEAKENED — unfalsifiable as stated** | `weatherGateDeclined` (slate.ts) discards `verifyBoutAcceptance`'s reason — 6/25 baseline declines are reasonless. Fame/nemesis/weather/RECOVERY refusals are invisible in funnel texture until 1.0c lands. Gate inertness is plausible (210 < 330 arithmetic) but strictly unproven — deprioritization retained on the arithmetic, not the absence of evidence |
-| V6 | The 1.0a direction-B fix is healthy | **APPROVED** | Cross-stable expired-silent count is genuinely zero — every cross-stable offer reaches a verdict in its window; the silent mass was entirely intra-stable offers with no rival respondent |
-| V7 | already-booked is a concentration artifact | **APPROVED — plus a newly found amplifier** | 2 warriors soak 23/36 cross-stable offers. Validation additionally found the spam **suppresses new supply generation**: `collectUnavailableWarriorIds` blocks warriors on Proposed offers for the target and target+1 weeks, so intra-spam occupying player warriors directly suppresses re-booking — D1's supply impact is larger than the spam-share alone suggests |
-| V8 | Phase 2 mint-path claims | **APPROVED — still accurate** | `churn.ts:182` passes seasonal `nextWeek`; `successorMint.ts:23` passes literal 0; `worldSeeder.ts:28` passes 0 (correct); `expansionService.ts:118` unchanged. The seasonal-lottery diagnosis stands for Phase 2 execution |
-| V9 | Funnel measurement valid for before/after | **CORRECTED — instrument first** | Band counters lump intra+cross; repeat/unique-opponent metrics count stablemate fights as opponents. 1.0d measurement split must land BEFORE 1.1 or the before/after comparison is uninterpretable — sequencing correction enforced in the schedule |
-| V10 | Same-stable behavior pin coverage | **APPROVED — pure addition** | No existing test covers same-stable pairing either way; 1.1-RED is additive, no silent re-baselining risk. Window-semantics pins DO exist (see V4) and are explicitly scheduled for deliberate rewrite |
+| #   | Claim under review                                                  | Verdict                                     | Evidence & consequence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| --- | ------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| V1  | "Canon is explicit: never same-stable" justifies D1 as a defect fix | **CORRECTED**                               | The §161 line governs the **AIvsAI world-matchmaking algorithm** ("Each week, rival stables also fight each other"); the two "no stablemate matchups in regular rounds" lines are tournament-bracket UI-delta guards. The matchmaking spec never mentions promoters (the system postdates it). D1 stands as an **adjudicated design decision** — the cross-stable principle is canon for every matchmaking lane that IS specified, intra-stable bouts are zero-sum within a stable, and spam cannibalizes the exact supply under repair — recorded in BACKLOG §3, not cited as canon |
+| V2  | stableId-based exclusion is straightforward                         | **CORRECTED — asymmetric**                  | Probe: rival warriors carry `stableId` 691/691; player roster warriors carry **none**. The exclusion needs both lanes: equal non-null stableIds (rival pairs) AND joint `playerWarriorIds` membership (player pairs) — same pattern the feud-owner key already uses. Pinned in 1.1-RED spec (b)                                                                                                                                                                                                                                                                                      |
+| V3  | Autopilot accepts at most one offer per week globally               | **DISPROVED**                               | `applyWarriorPayload` runs per warrior — the cap is one per warrior per week (up to 4/wk in the elite scenario). Observed ~1.84/wk acceptance is advisory-selective, not cap-limited. Harness realism downgraded to modest priority                                                                                                                                                                                                                                                                                                                                                  |
+| V4  | compositeScore window needs "progressive widening"                  | **CORRECTED — wrong fix shape**             | compositeScore = fame + winRate×100 + kills×50 is additive; elite ~305-400 vs world median ~85. A proportional window is scale-mismatched in BOTH directions (excludes the world for elites, razor-thin for weak warriors). Multiplicative widening preserves the defect; the band must be absolute-width. Existing window pins in `offerMatchmaking.test.ts` rewritten deliberately in 1.2-RED                                                                                                                                                                                      |
+| V5  | "Zero fame-gate declines" — gate evidence-inert                     | **WEAKENED — unfalsifiable as stated**      | `weatherGateDeclined` (slate.ts) discards `verifyBoutAcceptance`'s reason — 6/25 baseline declines are reasonless. Fame/nemesis/weather/RECOVERY refusals are invisible in funnel texture until 1.0c lands. Gate inertness is plausible (210 < 330 arithmetic) but strictly unproven — deprioritization retained on the arithmetic, not the absence of evidence                                                                                                                                                                                                                      |
+| V6  | The 1.0a direction-B fix is healthy                                 | **APPROVED**                                | Cross-stable expired-silent count is genuinely zero — every cross-stable offer reaches a verdict in its window; the silent mass was entirely intra-stable offers with no rival respondent                                                                                                                                                                                                                                                                                                                                                                                            |
+| V7  | already-booked is a concentration artifact                          | **APPROVED — plus a newly found amplifier** | 2 warriors soak 23/36 cross-stable offers. Validation additionally found the spam **suppresses new supply generation**: `collectUnavailableWarriorIds` blocks warriors on Proposed offers for the target and target+1 weeks, so intra-spam occupying player warriors directly suppresses re-booking — D1's supply impact is larger than the spam-share alone suggests                                                                                                                                                                                                                |
+| V8  | Phase 2 mint-path claims                                            | **APPROVED — still accurate**               | `churn.ts:182` passes seasonal `nextWeek`; `successorMint.ts:23` passes literal 0; `worldSeeder.ts:28` passes 0 (correct); `expansionService.ts:118` unchanged. The seasonal-lottery diagnosis stands for Phase 2 execution                                                                                                                                                                                                                                                                                                                                                          |
+| V9  | Funnel measurement valid for before/after                           | **CORRECTED — instrument first**            | Band counters lump intra+cross; repeat/unique-opponent metrics count stablemate fights as opponents. 1.0d measurement split must land BEFORE 1.1 or the before/after comparison is uninterpretable — sequencing correction enforced in the schedule                                                                                                                                                                                                                                                                                                                                  |
+| V10 | Same-stable behavior pin coverage                                   | **APPROVED — pure addition**                | No existing test covers same-stable pairing either way; 1.1-RED is additive, no silent re-baselining risk. Window-semantics pins DO exist (see V4) and are explicitly scheduled for deliberate rewrite                                                                                                                                                                                                                                                                                                                                                                               |
 
 ---
 
@@ -76,21 +76,21 @@ Test conventions (per `write-engine-test` + `docs/engineering/testing.md`): fast
 
 ### Existing tests that pin behaviors slated for change (must be updated deliberately, never silently re-baselined)
 
-| Behavior change | Pinning test(s) |
-|---|---|
-| +300 fame decline → new gate | `src/test/engine/ai/workers/competitionWorker/boutAcceptance.test.ts:62` ("declines when the opponent outclasses by >300 fame") |
-| Avoidance expiry | `src/test/engine/ai/workers/competitionWorker/stableAvoids.test.ts` |
-| Player in bid pools, cap re-keying | `boutBidding.test.ts`, `boutBiddingIntegration.test.ts`, `playerBids.test.ts`, `promoterAwareness.test.ts` |
-| Dominant-player pressure migration | `src/test/engine/ai/workers/competitionWorker/playerPressure.test.ts` |
-| Favorites reordering (Phase 3, if approved) | `src/test/engine/ai/plan/discoveredFavorites.parity.test.ts` — explicitly documents hook position |
-| Threat continuity | `src/test/engine/ai/memory/perceptionSnapshot.test.ts`, `vendettaPlayer.e2e.slow.test.ts`, `crownWorker.dominance.test.ts` |
-| Mint normalization | `src/test/engine/ai/expansionService.test.ts`, `bankruptcyService.test.ts`, `recruitMaterialization.parity.test.ts` |
-| Gear spending | `src/test/engine/ai/workers/rosterWorkerEquipment.test.ts`, `rosterWorker.test.ts` |
-| Tournament seeding (if approved) | `src/test/engine/matchmaking/tournament/ncaaCommittee.test.ts`, `tournamentSelectionCommittee.test.ts` |
-| Broad seeded fallout | `RivalStrategyPass.slow.test.ts`, `rivalOffers.sharedCtx.test.ts`, `rivalBidsWeather.test.ts`, economy/balance slow harnesses |
+| Behavior change                                 | Pinning test(s)                                                                                                                                                                                                                                |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| +300 fame decline → new gate                    | `src/test/engine/ai/workers/competitionWorker/boutAcceptance.test.ts:62` ("declines when the opponent outclasses by >300 fame")                                                                                                                |
+| Avoidance expiry                                | `src/test/engine/ai/workers/competitionWorker/stableAvoids.test.ts`                                                                                                                                                                            |
+| Player in bid pools, cap re-keying              | `boutBidding.test.ts`, `boutBiddingIntegration.test.ts`, `playerBids.test.ts`, `promoterAwareness.test.ts`                                                                                                                                     |
+| Dominant-player pressure migration              | `src/test/engine/ai/workers/competitionWorker/playerPressure.test.ts`                                                                                                                                                                          |
+| Favorites reordering (Phase 3, if approved)     | `src/test/engine/ai/plan/discoveredFavorites.parity.test.ts` — explicitly documents hook position                                                                                                                                              |
+| Threat continuity                               | `src/test/engine/ai/memory/perceptionSnapshot.test.ts`, `vendettaPlayer.e2e.slow.test.ts`, `crownWorker.dominance.test.ts`                                                                                                                     |
+| Mint normalization                              | `src/test/engine/ai/expansionService.test.ts`, `bankruptcyService.test.ts`, `recruitMaterialization.parity.test.ts`                                                                                                                            |
+| Gear spending                                   | `src/test/engine/ai/workers/rosterWorkerEquipment.test.ts`, `rosterWorker.test.ts`                                                                                                                                                             |
+| Tournament seeding (if approved)                | `src/test/engine/matchmaking/tournament/ncaaCommittee.test.ts`, `tournamentSelectionCommittee.test.ts`                                                                                                                                         |
+| Broad seeded fallout                            | `RivalStrategyPass.slow.test.ts`, `rivalOffers.sharedCtx.test.ts`, `rivalBidsWeather.test.ts`, economy/balance slow harnesses                                                                                                                  |
 | Proportional score-window semantics (Phase 1.2) | `src/test/engine/promoters/offerMatchmaking.test.ts` — "restricts candidates to the gap-threshold score window" + "includes boundary scores exactly on the window edges" pin multiplicative windowing; rewrite deliberately for additive bands |
-| Promoter matchmaking integration | `src/test/engine/pipeline/passes/PromoterPass.test.ts`, `weatherAwareMatchmaking.test.ts`, `bloodfeud.harmonized.test.ts` — same-stable exclusion must not regress feud/challenge lanes |
-| Funnel measurement contract | `src/test/engine/analytics/offerFunnel.test.ts` — the 1.0d intra/cross split extends the summary shape the driver consumes |
+| Promoter matchmaking integration                | `src/test/engine/pipeline/passes/PromoterPass.test.ts`, `weatherAwareMatchmaking.test.ts`, `bloodfeud.harmonized.test.ts` — same-stable exclusion must not regress feud/challenge lanes                                                        |
+| Funnel measurement contract                     | `src/test/engine/analytics/offerFunnel.test.ts` — the 1.0d intra/cross split extends the summary shape the driver consumes                                                                                                                     |
 
 ---
 
@@ -99,6 +99,7 @@ Test conventions (per `write-engine-test` + `docs/engineering/testing.md`): fast
 ## Phase 0 — Telemetry + verified cheap fixes
 
 ### 0.1-RED — Funnel diagnostic harness (test-first)
+
 - Write `scripts/offer-funnel-diag.ts` built on **`runAutosim` + `councilAutoPilot`** (not the bare harness — validated reason above), driven ≥300 weeks:
   - per week, bucketed by player dominance band (top-15% / top-40% / rest of rank field): offers-to-player split by channel (rival-bid via `BID_MATCHMAKING_ID` vs promoter vs player-challenged), direction-A vs direction-B
   - rival verdict mix on direction-B offers, bucketed from `responseNotes` reasons
@@ -109,18 +110,23 @@ Test conventions (per `write-engine-test` + `docs/engineering/testing.md`): fast
 - **Gate for Phase 1**: baseline numbers committed to the phase-notes section of the backlog registration.
 
 ### 0.2-RED — Doc-drift fixes
+
 No behavioral content; test-first trivially satisfied (drift corrections verified by existing scan guards). Content:
+
 - `docs/MEGAPLAN_BACKLOG.md` §3: remove `AI_TRAINING_EFFECTIVENESS`; add adjudicated entries for league subsidy, idle-stipend gate, prestige tax, seasonal retirement
 - `src/test/engine/ai/workers/rosterWorker.test.ts:11` stale comment
 - `.claude/skills/rival-ai/SKILL.md:60` + `.claude/skills/stable-management/SKILL.md:89` stale house-rule references
 
 ### 0.3-RED — Gear-policy tests (author first, watch fail)
+
 New specs in `src/test/engine/ai/workers/rosterWorkerEquipment.test.ts` / `rosterWorker.test.ts`:
+
 - EXPANSION intent with treasury ≤ 1000 → **no** gear purchase (currently fails — precedence bug)
 - EXPANSION/VENDETTA branch never selects a warrior already purchased this week (currently fails — double-spend)
 - No charge when `applyGearUpgrade` produces no equipment change (currently fails — charge-before-validate)
 
 ### 0.3-GREEN — Gear fixes (`rosterWorker.ts` `applyGearPolicy`)
+
 - Parenthesize the intent gate; exclude same-week-purchased warriors from the second branch; make `buyGearUpgrade` compare pre/post equipment and skip the charge + finance log when unchanged.
 
 **VERIFY P0**: `bun run test`, `type-check`, `lint`; funnel baseline on ≥2 seeds recorded.
@@ -168,7 +174,6 @@ Phase 0 landed: funnel harness (`3bc3458` area), doc-drift fixes, gear fixes
   recruiting decision or accept attrition as scenario framing.
 
 ## Phase 1 — Bout supply for dominant players
-
 
 ### 1.0a — direction-B non-response root cause — RESOLVED 2026-12-01 (two compounding defects)
 
@@ -337,14 +342,14 @@ decline rates prove it over-blocks the repaired supply).
 
 ## Phase 1 — execution status (2026-12-01, through HEAD e6850537d)
 
-| Item | Status | Evidence |
-|---|---|---|
-| 1.0c pre-gate reason persistence | **LANDED** `32679bbdf` | Reasonless declines 6/25 → **0** in all subsequent runs |
-| 1.0d funnel intra/cross split | **LANDED** `08f53da97` | Driver prints `split: intra=… cross=…`; instrument of record for all measurements below |
-| 1.1 same-stable exclusion | **LANDED** `425ec72d5` + fixture repairs `717b47d14`, contractCycle repair follow-up | Intra spam 136/172 → **0**; offers 163→67 (all cross-stable); opponent fame delta −74 → −28; repeatRate 13% → 0%. Fixture fallout was deliberate-update repair: PromoterPass window specs and contractCycle both pinned the spam behavior (warriors all in player roster); contractCycle repair also exposed a populateTestState quirk — engine-factory warriors never stamp `status`, so isActive() filters them from every pool (pre-existing infra quirk, noted for mason) |
-| 1.2 additive score-window | **LANDED** `e6850537d` | Semantics correct and pinned (non-scaling spec). Constants evidence-tuned through two funnel iterations — wide (120–210pt): supply flood 19.56 offers/wk, fame delta −126, junk-mismatch volume; tight (40–140pt, shipped): 4.12 offers/wk all cross-stable, repeatRate 0%, uniqueOpponents 6, player fights 7, fame delta −87. Width is an admission gate, not a preference — candidate scoring still ranks by proximity |
-| 1.3 rival-bid pool inclusion | **DEFERRED to next session** | Channel analysis post-1.2: promoter channel now flows (103 offers/25wk). Rival-bid remains 0 but is the SECOND supply channel — its marginal value drops as promoter supply normalizes. The residual starvation is no longer offer volume — it is opponent quality (see below) and response-week capacity. Implement when Phase 2 mint normalization creates worth-bidding opponents, or sooner if a seed shows promoter-only supply insufficient |
-| 1.4 verify + pressure gate | **PARTIAL** — single-seed elite verified per step; multi-seed + slow-tier integration + pressure-system decision gate outstanding | — |
+| Item                             | Status                                                                                                                            | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.0c pre-gate reason persistence | **LANDED** `32679bbdf`                                                                                                            | Reasonless declines 6/25 → **0** in all subsequent runs                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 1.0d funnel intra/cross split    | **LANDED** `08f53da97`                                                                                                            | Driver prints `split: intra=… cross=…`; instrument of record for all measurements below                                                                                                                                                                                                                                                                                                                                                                                       |
+| 1.1 same-stable exclusion        | **LANDED** `425ec72d5` + fixture repairs `717b47d14`, contractCycle repair follow-up                                              | Intra spam 136/172 → **0**; offers 163→67 (all cross-stable); opponent fame delta −74 → −28; repeatRate 13% → 0%. Fixture fallout was deliberate-update repair: PromoterPass window specs and contractCycle both pinned the spam behavior (warriors all in player roster); contractCycle repair also exposed a populateTestState quirk — engine-factory warriors never stamp `status`, so isActive() filters them from every pool (pre-existing infra quirk, noted for mason) |
+| 1.2 additive score-window        | **LANDED** `e6850537d`                                                                                                            | Semantics correct and pinned (non-scaling spec). Constants evidence-tuned through two funnel iterations — wide (120–210pt): supply flood 19.56 offers/wk, fame delta −126, junk-mismatch volume; tight (40–140pt, shipped): 4.12 offers/wk all cross-stable, repeatRate 0%, uniqueOpponents 6, player fights 7, fame delta −87. Width is an admission gate, not a preference — candidate scoring still ranks by proximity                                                     |
+| 1.3 rival-bid pool inclusion     | **DEFERRED to next session**                                                                                                      | Channel analysis post-1.2: promoter channel now flows (103 offers/25wk). Rival-bid remains 0 but is the SECOND supply channel — its marginal value drops as promoter supply normalizes. The residual starvation is no longer offer volume — it is opponent quality (see below) and response-week capacity. Implement when Phase 2 mint normalization creates worth-bidding opponents, or sooner if a seed shows promoter-only supply insufficient                             |
+| 1.4 verify + pressure gate       | **PARTIAL** — single-seed elite verified per step; multi-seed + slow-tier integration + pressure-system decision gate outstanding | —                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ### Key strategic finding from the 1.2 tuning evidence
 
@@ -371,6 +376,7 @@ phase-pending markers pre-existing/parallel. Do not fix in this lane.
 ## Phase 2 — Mint normalization (corrected mechanism)
 
 ### 2.0a — mint-anomaly root cause (FIRST): explain the 82-mints-in-25-weeks
+
 telemetry before trusting any power-curve output — distinguish floor-refill
 churn, bankruptcy-succession churn, and detection artifacts (e.g. roster
 identity instability). Fix the detector if artifactual.
@@ -449,11 +455,13 @@ opponents — is measurably resolved at the supply level.** Remaining Phase
 decision gate) and Phase 3/4 adjudications are the open frontier.
 
 ### 2.0-RED
+
 - Tests pinning the **corrected diagnosis**: minted warrior attribute totals must scale with **world age (absoluteWeek)**, not seasonal week — e.g. same calendar week different years → same catch-up; same year different calendar weeks → same catch-up (currently fails — the seasonal lottery)
 - Power-curve target tests derived from 0.1's measured world median TOT by career length
 - Successor/expansion consistency tests (both paths same scale)
 
 ### 2.1-GREEN
+
 - Key catch-up off `absoluteWeek` threaded through `generateRivalStables` — all three mint paths (`expansionService.ts`, `churn.ts` floor-refill, `successorMint.ts`) — then normalize magnitude to the measured curve, capped near world median TOT; same treatment for `catchupGold`
 - Fame/tier seeding banded around world median rather than bare template `fameRange`
 - Adjudication item: whether `difficulty` (currently only `rollCompetence`) should modulate normalized power
@@ -466,12 +474,12 @@ decision gate) and Phase 3/4 adjudications are the open frontier.
 
 **Multi-seed evidence (elite scenario, seeds 777 / 31337 at 52wk vs 12345 at 104wk):**
 
-| Metric | s777 (52wk) | s31337 (52wk) | s12345 (104wk) |
-|---|---|---|---|
-| opponent fame delta median | −112 | −106 | **−25** |
-| unique opponents | 14 | 13 | 24 |
-| repeat rate | 0% | 0% | 0% |
-| offers/week | 9.25 | 8.85 | 7.05 |
+| Metric                     | s777 (52wk) | s31337 (52wk) | s12345 (104wk) |
+| -------------------------- | ----------- | ------------- | -------------- |
+| opponent fame delta median | −112        | −106          | **−25**        |
+| unique opponents           | 14          | 13            | 24             |
+| repeat rate                | 0%          | 0%            | 0%             |
+| offers/week                | 9.25        | 8.85          | 7.05           |
 
 **Interpretation — the repair is real but time-shifted:** the consistency of
 −106/−112 across independent seeds rules out seed luck; the contrast with the
@@ -526,8 +534,8 @@ All three adjudication items approved by the user and landed test-first:
   9/9 → shell-up override OE 8/AL 10). All 7 existing parity pins green
   throughout; 243/243 plan suite.
 - **3b/3c per-warrior dossiers + counters** `0cf2267e9`: schema + write fold
-  + derivation + counter consumption + serialization round-trip ratchet as
-  one vertical slice; 19/19 green incl. correct-keying and cap eviction.
+  - derivation + counter consumption + serialization round-trip ratchet as
+    one vertical slice; 19/19 green incl. correct-keying and cap eviction.
 
 All four adjudications registered in BACKLOG §3. Counter magnitudes are v1
 calibration — measurement-gated for future tuning, not tuned blind.
@@ -595,11 +603,13 @@ guard, ceiling 0); collection-time pool gating (scan-in-loop guard);
 warrior-intel slow spec gained the production cap invariant.
 
 ### Remaining in Phase 3/4
+
 - ~~3.3-VERIFY~~ DONE (2026-12-01): caught + fixed the production wiring break; organic proof ratcheted in slow tier
 - Phase 4 continuous-threat migration + vendetta-provenance + the tournament
   seeding adjudication (not yet presented)
 
 ### Phase 4 progress log (2026-12-04)
+
 - **4.0a DONE** (`38b688b7c`): continuous composite threat score landed —
   rank standing (weight 0.5, inverted best-rank percentile) + fame share
   (0.3, parity-relative) + recent form (0.2, 4-week window, 0.5 neutral when
@@ -696,11 +706,11 @@ warrior-intel slow spec gained the production cap invariant.
   friction (already-booked x57, tornado x20, recovery x10).
 - **4.2 multi-seed adjudication — NOISE, not signal** (2026-12-04, elite
   25wk x 4 seeds):
-    seed    fights signed unique rival-bid repeat
-    12345     18     16    15      32       0%
-    777       32     28    28      42       3%
-    42069     16     14    14      17       6%
-    90210     26     24    21      30       8%
+  seed fights signed unique rival-bid repeat
+  12345 18 16 15 32 0%
+  777 32 28 28 42 3%
+  42069 16 14 14 17 6%
+  90210 26 24 21 30 8%
   Player fights spread 16-32 (mean ~23) — the post-1.3 measurement of 25 is
   a mid-high draw INSIDE the distribution, 18 a low-mid one. The 'drop' is
   seed variance, not systematic pressure suppression. VERDICT: the
@@ -744,14 +754,18 @@ warrior-intel slow spec gained the production cap invariant.
 ## Phase 3 — Plan-pipeline adaptation (adjudication-gated)
 
 ### 3.0 — Adjudication BEFORE test authoring
+
 Present with evidence; user decides each; outcomes recorded in BACKLOG §3:
+
 - (a) **Favorites ordering** — reordering makes favorites the baseline counters adjust; but it revises the explicit V26 contract documented in `discoveredFavorites.parity.test.ts` ("slots after the strategic layer"). Recommendation: approve reordering (counters are pointless otherwise for veterans — exactly the warriors with most intel) and rewrite the parity contract deliberately, keeping the strict-information-parity constraint (only `discovered.*` fields read) intact
 - (b) **Per-warrior dossiers** — extend stable-keyed `opponentDossiers` with per-warrior entries (style, dominant attributes, armour weight/encumbrance). No canon conflict; cost is schema + memory bounds (dossier cap already exists)
 - (c) **Attribute/encumbrance counters** — new intel rules keyed on (b)
 - **Excluded** (validated as authored intent): Pragmatic phase-shift, `stableIsAvoided` personality list
 
 ### 3.1-RED — tests per adjudicated scope; `discoveredFavorites.parity.test.ts` rewritten deliberately if (a) approved — never silently re-baselined
+
 ### 3.2-GREEN — implement approved items
+
 ### 3.3-VERIFY — plan-behavior probes (style-probe/balance-lab) + full suite
 
 ---
@@ -759,11 +773,13 @@ Present with evidence; user decides each; outcomes recorded in BACKLOG §3:
 ## Phase 4 — Continuous threat & targeting
 
 ### 4.0-RED
+
 - Continuous-threat unit specs (0-1 score from fame share + recent win rate) in `perceptionSnapshot.test.ts`
 - Migration specs for **all** ternary consumers — including the negotiation-stage dominant-player pressure (`playerPressure.test.ts`) and vendetta predicate — not just the intent engine
 - Dominance-provenance vendetta-targeting specs (`skepticism.ts` / `vendettaPlayer.e2e.slow.test.ts`)
 
 ### 4.1-GREEN
+
 - Continuous score + derived-band compatibility view for consumers; smooth vendetta probability scaling; vendetta trigger provenance threaded so dominance-triggered vendettas target the player
 - **Adjudication item**: tournament bracket seeding vs open-draw tradition (`committee.ts`); if approved, seed top ranks to meet late, update `ncaaCommittee.test.ts`/`tournamentSelectionCommittee.test.ts` deliberately
 
@@ -774,13 +790,17 @@ Present with evidence; user decides each; outcomes recorded in BACKLOG §3:
 ## Phase 5 — Economy & lifecycle residuals
 
 ### 5.0 — ~~Adjudication: subsidy phasing~~ ADJUDICATED + IMPLEMENTED (2026-12-04): wealth-tiered phasing. Evidence (seed 12345 elite 26wk probe): 86/90 rivals drawing subsidy including 8-10k treasuries pulling thousands — a permanent entitlement, not the intended young-stable trampoline. Shape: full below `LEAGUE_SUBSIDY_TREASURY_FLOOR` (1000), linear fade to zero at `LEAGUE_SUBSIDY_TREASURY_CEILING` (5000), implemented inside `computeWeeklyBreakdown` (universal across callers; omitted treasury reads as young — contract compat). RED-first in leagueSubsidy.test.ts. Post-change texture: negative-bucket stables still 25/25 full support, 0-1k 32/32 full, 1k-5k faded (22/37 partial, avg 715 vs 1059), zero 5k+ drawers. 1171/1171 economy+AI sweep green. Backlog §3 documentation updated deliberately.
+
 ### 5.1-RED — ~~specs for adjudicated subsidy shape + style-weighted non-TP training focus~~ LANDED (2026-12-04): subsidy in 5.0 commit; training doctrine — `STYLE_TRAIN_ORDER` canon-derived per-style train orders (fighter-concepts-arena-93 doctrine: lunger WL-first highest endurance burn, slasher WT/WL/DF "never spend on speed", striker endurance/damage first, aimed-blow DF precision identity, WoS will keystone, etc). Ordering: TP-scum carve-out → WT godling burn (young low-wit, universal learning) → style doctrine → seasonal/lowest fallback. KEY DESIGN FACT: every doctrine covers all 6 trainable stats, so the fallback is reachable ONLY by un-scum TP builds (WT>=15 & DF>=11) — the 7 migrated seasonal/fallback pins were rewritten to un-scum TP warriors, the population that genuinely experiences the fallback. RED-first 6 doctrine pins + 1 precedence control.
+
 ### 5.2-GREEN — ~~implement; measure population effect~~ MEASURED (2026-12-04): 26wk elite probe (seed 12345), veterans 5+ fights by style. Directionally doctrine-consistent: AIMED BLOW DF 17.6 vs 11-14.5 all other styles (precision identity visible); LUNGING WL 19.9 highest-of-styles (endurance burn canon); STRIKING WL 18.6/ST 16.3 endurance-damage forward; PARRY-RIPOSTE WT/DF the top non-WL stats; SLASHING WT/WL high with CN 8.5 bottomed. HONEST CAVEAT: no pre-change baseline captured — creation rolls confound (creation doctrine also favors these stats), so this is directional texture validation, not proof-of-delta. Registered as monitor item: a true before/after needs the same seed run on pre-doctrine code.
+
 ### 5.3-VERIFY — COMPLETE (2026-12-04): oracle:daily 1000wk comparison + economy slow harnesses. VERDICT: economy healthy on every oracle floor, with confounders documented honestly. Gold mean 16687/median 14240 vs Nov-24 baseline 15406/3579 — median up 4x BUT confounded: weekly bout volume nearly doubled (125k->210k, the intended Phase 1-3 supply repair), so stables earn through the arena now; mean/median ratio compressed 4.3x->1.17x = broad-based earnings, not top-heavy subsidy hoarding. Kill rate 11.26% in the 8-15% design band (parallel combat campaign's terrain). The subsidy fade's isolated effect is swamped by supply-repair income in this diff — the 5.0 probe remains the clean evidence. ATTRIBUTION VERIFIED: balance.slow matchup failures (7 matchups >80%, all PR-weakness syndrome) reproduced BYTE-IDENTICAL at pre-doctrine commit 4b86c363c — entirely the parallel campaign's documented item-7 terrain, training doctrine byte-neutral on that fixture surface. MONITOR ITEM: BASHING win rate 33.5% flagged by oracle recommendation — was already 2nd-lowest (44.4%) pre-campaign; whether doctrine ordering affects style strength is unknown (no pre-doctrine oracle exists) — if investigating, run the oracle on a pre-doctrine checkout first rather than assuming.
 
 ---
 
 ## Cross-cutting verification (every phase)
+
 - [ ] RED commit lands independently and fails for the right reason before any GREEN work starts
 - [ ] `bun run test` + `bun run type-check` + `bun run lint` per commit
 - [ ] Targeted: `bun run test --reporter=verbose "src/test/engine/ai/"` + domain paths per phase
@@ -790,6 +810,7 @@ Present with evidence; user decides each; outcomes recorded in BACKLOG §3:
 - [ ] `verify-implementation` pass before claiming any phase complete
 
 ## Risks / constraints
+
 - **Re-baseline cost**: Phases 1-2 shift seeded streams broadly; multi-seed probe discipline per BACKLOG §4 — never re-baseline just to stay in-band
 - **Compounding difficulty**: Phases 1+2 both move difficulty — measure pairwise, and note the existing dominant-player pressure system may need de-tuning as supply opens up (double-compensation risk)
 - **Shard determinism**: mint changes run inside rival-shard execution — draws key off `hashStr(entity.id)`, never scan order

@@ -17,34 +17,8 @@
  * Run: `node scripts/ai-parity-funnel.mjs` (or `bun`).
  */
 import fs from 'node:fs';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
-
-const ROOT = path.resolve(import.meta.dirname, '..');
-const SRC = path.join(ROOT, 'src');
-const OUT_DIR = path.join(ROOT, 'scripts', 'out');
-const OUT_FILE = path.join(OUT_DIR, 'ai-parity-funnel.json');
-
-function walk(dir, out = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
-      walk(p, out);
-    } else if (/\.tsx?$/.test(entry.name)) {
-      out.push(p);
-    }
-  }
-  return out;
-}
-
-const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
-const isTest = (r) =>
-  r.includes('/test/') ||
-  /\.(test|spec)\.tsx?$/.test(r) ||
-  r.includes('/_fixtures/') ||
-  r.includes('/_setup/');
+import { SRC, walk, rel, isTest, writeReport, isMain } from './lib/scanLib.mjs';
 
 function isNewWarriorDefaultsCall(node) {
   return (
@@ -87,12 +61,10 @@ export function collectFunnelBypasses() {
 function main() {
   const { violations, summary } = collectFunnelBypasses();
 
-  fs.mkdirSync(OUT_DIR, { recursive: true });
-  fs.writeFileSync(OUT_FILE, JSON.stringify({ summary, violations }, null, 2));
+  writeReport('ai-parity-funnel.json', { summary, violations });
 
   console.log(`newWarriorDefaults call sites: ${summary.total}`);
   for (const v of violations) console.log(`  ${v.file}:${v.line}  ${v.text}`);
-  console.log(`\nwrote ${rel(OUT_FILE)}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (isMain(import.meta.url)) main();

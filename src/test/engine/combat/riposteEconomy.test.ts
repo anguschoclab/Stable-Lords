@@ -37,7 +37,9 @@ const runExchange = (seed: number): ExchangeOutcome => {
   const fD = makeDodgerD(15);
   const before = fD.endurance;
   const events = resolveExchange(ctx, fA, fD);
-  const riposted = events.some((e) => e.type === 'DEFENSE' && e.actor === 'D' && e.result === 'RIPOSTE');
+  const riposted = events.some(
+    (e) => e.type === 'DEFENSE' && e.actor === 'D' && e.result === 'RIPOSTE'
+  );
   return { riposted, defEnduranceDelta: before - fD.endurance };
 };
 

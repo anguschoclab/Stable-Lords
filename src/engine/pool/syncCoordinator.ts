@@ -16,7 +16,7 @@ import type { SyncedShardWorkerApi, WeekSyncLedger } from '@/engine/pool/engineP
  */
 
 /** A pipeline stage boundary workers can be synced to (in chain order). */
-export type SyncTarget = 'weekStart' | 'postCore' | 'weekResult';
+type SyncTarget = 'weekStart' | 'postCore' | 'weekResult';
 
 interface WorkerSyncState {
   stage: ShardSyncStage | 'none';

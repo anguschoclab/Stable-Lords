@@ -136,6 +136,7 @@ The post-C3 organic probe (40wk, seed 12345): 500 kills, **zero live bloodfeud m
 ### Design revision: entitlement-upgrade, not auto-generation
 
 Post-fix probe with auto-generating deriveClaims: **1599 Signed claim bookings in 40 weeks (~40/wk)** — a feud-flood. Two fatal flaws measured, not theorized:
+
 1. Marks never consume → every kill produces 4 weekly bookings; killers fight a parade of avengers and can't take normal fights.
 2. Player-agency violation: when a rival kills a PLAYER warrior, the player-owed mark auto-booked a player warrior into a fight the player never chose.
 

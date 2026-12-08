@@ -23,13 +23,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
-
-const ROOT = path.resolve(import.meta.dirname, '..');
-const SRC = path.join(ROOT, 'src');
-const OUT_DIR = path.join(ROOT, 'scripts', 'out');
-const OUT_FILE = path.join(OUT_DIR, 'srp-census.json');
+import { SRC, walk, rel, isTest, writeReport, isMain } from './lib/scanLib.mjs';
 
 const LIMITS = {
   domains: 4,
@@ -41,23 +36,6 @@ const LIMITS = {
   banners: 3,
 };
 
-function walk(dir, out = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
-      walk(p, out);
-    } else if (/\.tsx?$/.test(entry.name)) out.push(p);
-  }
-  return out;
-}
-
-const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
-const isTest = (r) =>
-  r.includes('/test/') ||
-  /\.(test|spec)\.tsx?$/.test(r) ||
-  r.includes('/_fixtures/') ||
-  r.includes('/_setup/');
 const isGenerated = (r) => /\.gen\.tsx?$/.test(r);
 
 /** Map a local import specifier to its domain root (`engine/combat`, `components/ui`, …). */
@@ -239,8 +217,7 @@ export function collectSrpCensus() {
 function main() {
   const { summary, candidates } = collectSrpCensus();
 
-  fs.mkdirSync(OUT_DIR, { recursive: true });
-  fs.writeFileSync(OUT_FILE, JSON.stringify({ summary, candidates }, null, 2));
+  writeReport('srp-census.json', { summary, candidates });
 
   console.log(`files scanned: ${summary.filesScanned}`);
   console.log(`candidates (≥2 signals): ${summary.candidates}`);
@@ -255,7 +232,6 @@ function main() {
       `  ${String(c.signalCount)}sig ${String(c.lines).padStart(4)}L  ${c.file}  [${sigs}]`
     );
   }
-  console.log(`\nwrote ${rel(OUT_FILE)}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (isMain(import.meta.url)) main();

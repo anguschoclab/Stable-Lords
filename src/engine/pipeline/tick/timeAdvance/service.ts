@@ -196,6 +196,9 @@ const WEEKS_PER_MONTH = 4;
 const WEEKS_PER_QUARTER = 13;
 
 export const TimeAdvanceService = {
+  /**
+   * Advances exactly one week through the canonical week pipeline.
+   */
   async advanceWeek(state: GameState, opts?: AdvanceOptions): Promise<GameState> {
     const weekOpts: WeekAdvanceOptions = {
       headless: opts?.headless,
@@ -205,6 +208,9 @@ export const TimeAdvanceService = {
     return advanceWeek(state, weekOpts);
   },
 
+  /**
+   * Advances a 13-week quarter, collecting weekly and aggregate summaries while honoring stop conditions and cancellation.
+   */
   async advanceQuarter(state: GameState, opts?: AdvanceOptions): Promise<QuarterAdvanceResult> {
     const span = await advanceSpan(state, opts, WEEKS_PER_QUARTER, QUARTER_EVENTS);
     return {
@@ -234,6 +240,9 @@ export const TimeAdvanceService = {
     };
   },
 
+  /**
+   * Advances four chained quarters and aggregates their results into an annual summary.
+   */
   async advanceYear(state: GameState, opts?: AdvanceOptions): Promise<YearAdvanceResult> {
     let currentState = state;
     const quarterResults: QuarterAdvanceResult[] = [];
@@ -271,6 +280,9 @@ export const TimeAdvanceService = {
     };
   },
 
+  /**
+   * Headless convenience wrapper that advances through the next quarter boundary.
+   */
   async skipToQuarterEnd(state: GameState, opts?: AdvanceOptions): Promise<QuarterAdvanceResult> {
     return this.advanceQuarter(state, {
       ...opts,
@@ -289,6 +301,9 @@ export const TimeAdvanceService = {
     });
   },
 
+  /**
+   * Headless convenience wrapper that advances through the next year boundary.
+   */
   async skipToYearEnd(state: GameState, opts?: AdvanceOptions): Promise<YearAdvanceResult> {
     return this.advanceYear(state, {
       ...opts,

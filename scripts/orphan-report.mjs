@@ -154,6 +154,18 @@ const ANNOTATIONS = {
       '**keep** — deleting breaks the career-update spec.',
     ].join('\n  '),
   },
+  'src/engine/ai/intentEngine/predicates.ts::vendettaApplies': {
+    section: 'KEEP',
+    uniq: UNIQ.unique,
+    title: 'test-visible vendetta predicate',
+    body: [
+      'Thin deterministic predicate over `rollVendettaProvenance`; production',
+      'currently consumes the provenance roll directly while the vendetta scaling',
+      'spec exercises the predicate as the rules-level seam. **Recommendation:**',
+      '**keep** — it documents the feud-intent rule boundary and deleting it',
+      'breaks the spec.',
+    ].join('\n  '),
+  },
   'src/engine/storage/electronArchive.ts::ArchiveConflictError': {
     section: 'KEEP',
     uniq: UNIQ.passThrough,

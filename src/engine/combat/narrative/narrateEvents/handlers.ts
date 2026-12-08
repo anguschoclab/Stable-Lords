@@ -95,6 +95,9 @@ function arenaModEcho(
   return out;
 }
 
+/**
+ * Narrates an initiative beat, always preserving arena-mod attribution before applying the flavor-line frequency gate.
+ */
 const narrateInitiativeEvent: EventNarrator = (event, h, minute) => {
   const out: MinuteEvent[] = [];
   // Attribution beats are emitted before the 30% flavor gate —
@@ -116,6 +119,9 @@ const narrateInitiativeEvent: EventNarrator = (event, h, minute) => {
   return out;
 };
 
+/**
+ * Narrates a whiffed attack as the attack/dodge pair; successful attacks are narrated by the hit path instead.
+ */
 const narrateAttackEvent: EventNarrator = (event, h, minute) => {
   if (event.result !== 'WHIFF') return [];
   return [
@@ -142,10 +148,16 @@ const narrateAttackEvent: EventNarrator = (event, h, minute) => {
   ];
 };
 
+/**
+ * Narrates a fighter being knocked down.
+ */
 const narrateKnockdownEvent: EventNarrator = (event, h, minute) => [
   { minute, text: narrateKnockdown(h.rng, h.getName(event.actor), h.getSpeed(event.actor)) },
 ];
 
+/**
+ * Narrates a fighter recovering their feet after a knockdown.
+ */
 const narrateRecoveryEvent: EventNarrator = (event, h, minute) => [
   {
     minute,
@@ -158,6 +170,9 @@ const narrateRecoveryEvent: EventNarrator = (event, h, minute) => [
   },
 ];
 
+/**
+ * Narrates a disarm as an emphatic beat, adding a second line when the fighter immediately draws a backup weapon.
+ */
 const narrateDisarmEvent: EventNarrator = (event, h, minute) => {
   const name = h.getName(event.actor);
   const out: MinuteEvent[] = [
@@ -179,6 +194,9 @@ const narrateDisarmEvent: EventNarrator = (event, h, minute) => {
   return out;
 };
 
+/**
+ * Narrates a fighter recovering or re-equipping a weapon.
+ */
 const narrateRearmEvent: EventNarrator = (event, h, minute) => [
   {
     minute,
@@ -225,6 +243,9 @@ const narrateWeaponBreakEvent: EventNarrator = (event, h, minute) => {
   return out;
 };
 
+/**
+ * Narrates defensive outcomes — parry, dodge, riposte, or an arena-suppressed riposte — with attacker/defender perspective preserved.
+ */
 const narrateDefenseEvent: EventNarrator = (event, h, minute) => {
   const actorName = h.getName(event.actor);
   const opponentName = h.getOpponentName(event.actor);
@@ -402,6 +423,9 @@ function narrateHazardHit(
   return out;
 }
 
+/**
+ * Narrates weapon hits and delegates bleed or arena-hazard damage to their cause-specific narrators.
+ */
 const narrateHitEvent: EventNarrator = (event, h, minute, events) => {
   const cause = event.metadata?.cause;
   if (cause === 'BLEED') return narrateBleedTick(event, h, minute);
@@ -476,12 +500,18 @@ const narrateHitEvent: EventNarrator = (event, h, minute, events) => {
   return out;
 };
 
+/**
+ * Narrates a meaningful fatigue threshold or accumulation beat when the event carries a fatigue value.
+ */
 const narrateFatigueEvent: EventNarrator = (event, h, minute) => {
   if (event.value === undefined) return [];
   const fLine = fatigueLine(h.rng, h.getName(event.actor), event.value);
   return fLine ? [{ minute, text: fLine }] : [];
 };
 
+/**
+ * Narrates a fighting-style passive in the acting fighter's style voice.
+ */
 const narratePassiveEvent: EventNarrator = (event, h, minute) => {
   if (!event.result) return [];
   return [
@@ -496,6 +526,9 @@ const narratePassiveEvent: EventNarrator = (event, h, minute) => {
   ];
 };
 
+/**
+ * Narrates an insight hint about the attribute read revealed by the event.
+ */
 const narrateInsightEvent: EventNarrator = (event, h, minute) => {
   const attribute = (event.metadata?.attribute as string) || 'ST';
   const hint = narrateInsightHint(
@@ -507,6 +540,9 @@ const narrateInsightEvent: EventNarrator = (event, h, minute) => {
   return hint ? [{ minute, text: `🔍 ${hint}` }] : [];
 };
 
+/**
+ * Narrates material momentum swings while suppressing small fluctuations that would read as noise.
+ */
 const narrateMomentumShiftEvent: EventNarrator = (event, h, minute) => {
   const actorName = h.getName(event.actor);
   const newMom = event.value ?? 0;
@@ -531,6 +567,9 @@ const narrateMomentumShiftEvent: EventNarrator = (event, h, minute) => {
   return text ? [{ minute, text }] : [];
 };
 
+/**
+ * Narrates commitment, desperation, death-intent, doomed, and psychological state transitions.
+ */
 const narrateStateChangeEvent: EventNarrator = (event, h, minute) => {
   const actorName = h.getName(event.actor);
   const result = event.result as string;
@@ -589,6 +628,9 @@ const narrateStateChangeEvent: EventNarrator = (event, h, minute) => {
   return [];
 };
 
+/**
+ * Narrates a change in combat range for the acting fighter.
+ */
 const narrateRangeShiftEvent: EventNarrator = (event, h, minute) => {
   if (!event.result) return [];
   return [
@@ -596,6 +638,9 @@ const narrateRangeShiftEvent: EventNarrator = (event, h, minute) => {
   ];
 };
 
+/**
+ * Narrates a successful feint against the defender.
+ */
 const narrateFeintSuccessEvent: EventNarrator = (event, h, minute) => [
   {
     minute,
@@ -603,6 +648,9 @@ const narrateFeintSuccessEvent: EventNarrator = (event, h, minute) => [
   },
 ];
 
+/**
+ * Narrates a triggered arena hazard from its registered pool, with any endurance-drain follow-up beat.
+ */
 const narrateArenaEvent: EventNarrator = (event, h, minute) => {
   const id = String(event.metadata?.arenaEventId ?? '');
   // Registered hazards announce from their pbp.arena_events.<id>.lines pool;
@@ -632,6 +680,9 @@ const narrateArenaEvent: EventNarrator = (event, h, minute) => {
   return out;
 };
 
+/**
+ * Narrates a failed feint that the defender reads correctly.
+ */
 const narrateFeintFailEvent: EventNarrator = (event, h, minute) => [
   {
     minute,
@@ -639,6 +690,9 @@ const narrateFeintFailEvent: EventNarrator = (event, h, minute) => [
   },
 ];
 
+/**
+ * Narrates a fighter being pushed into a new spatial zone.
+ */
 const narrateZoneShiftEvent: EventNarrator = (event, h, minute) => {
   if (!event.result || !event.target) return [];
   const pushedName = h.getName(event.target as 'A' | 'D');

@@ -8,10 +8,7 @@ import {
   wearScore,
 } from '@/engine/avatar/avatarGenerator';
 import { setAvatarCatalog } from '@/engine/avatar/avatarCatalog';
-import {
-  createTestAvatarCatalog,
-  createTestPortraitCatalog,
-} from '@/test/_fixtures/avatarCatalog';
+import { createTestAvatarCatalog, createTestPortraitCatalog } from '@/test/_fixtures/avatarCatalog';
 import { FightingStyle } from '@/types/shared.types';
 import type { AvatarCatalogEntry, AvatarConfig } from '@/types/avatar.types';
 
@@ -131,7 +128,10 @@ describe('avatarGenerator — portraits path (V32)', () => {
     expect(a.layers[0]?.src).toBe(b.layers[0]?.src);
 
     const picks = new Set(
-      Array.from({ length: 20 }, (_, i) => generateAvatar(baseConfig({ seed: 5000 + i })).layers[0]?.src)
+      Array.from(
+        { length: 20 },
+        (_, i) => generateAvatar(baseConfig({ seed: 5000 + i })).layers[0]?.src
+      )
     );
     expect(picks.size).toBeGreaterThan(1);
   });
@@ -160,8 +160,8 @@ describe('avatarGenerator — portraits path (V32)', () => {
       Array.from(
         { length: 20 },
         (_, i) =>
-          generateAvatar(baseConfig({ age: 18, kills: 0, injuries: [], seed: 7000 + i }))
-            .layers[0]?.src
+          generateAvatar(baseConfig({ age: 18, kills: 0, injuries: [], seed: 7000 + i })).layers[0]
+            ?.src
       )
     );
     for (const src of clean) {
@@ -179,9 +179,7 @@ describe('avatarGenerator — portraits path (V32)', () => {
           ).layers[0]?.src
       )
     );
-    const scarred = [...veteranPicks].filter((src) =>
-      entryBySrc(src ?? '')?.tags.includes('scar')
-    );
+    const scarred = [...veteranPicks].filter((src) => entryBySrc(src ?? '')?.tags.includes('scar'));
     expect(scarred.length).toBeGreaterThan(0);
   });
 
@@ -201,8 +199,10 @@ describe('avatarGenerator — portraits path (V32)', () => {
 
   it('restricts picks to the entity role when same-role portraits exist', () => {
     const picks = new Set(
-      Array.from({ length: 20 }, (_, i) =>
-        generateAvatar(baseConfig({ entityType: 'trainer', seed: 6000 + i })).layers[0]?.src
+      Array.from(
+        { length: 20 },
+        (_, i) =>
+          generateAvatar(baseConfig({ entityType: 'trainer', seed: 6000 + i })).layers[0]?.src
       )
     );
     for (const src of picks) {

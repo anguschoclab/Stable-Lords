@@ -1014,4 +1014,3 @@ describe('resolveImpacts', () => {
     expect(newState.player.name).toBe(before.name);
   });
 });
-

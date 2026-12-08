@@ -88,7 +88,12 @@ function buildPrompt(tags: string[]): string {
   if (t.has('wrinkles')) markings.push('deep wrinkles');
   const headgear = HEADGEAR.find((h) => t.has(h));
 
-  const traits = [hair, facial ? `a ${facial.replace('_', ' ')}` : null, ...markings, headgear ? HEADGEAR_PHRASE[headgear] : null]
+  const traits = [
+    hair,
+    facial ? `a ${facial.replace('_', ' ')}` : null,
+    ...markings,
+    headgear ? HEADGEAR_PHRASE[headgear] : null,
+  ]
     .filter(Boolean)
     .join(', ');
 

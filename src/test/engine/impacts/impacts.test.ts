@@ -142,4 +142,3 @@ describe('mergeImpacts', () => {
     expect(result.playerUpdate).toEqual({ tier: 'Established', fame: 100 });
   });
 });
-

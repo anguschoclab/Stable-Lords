@@ -26,6 +26,9 @@ export const aimedBlow: StyleStrategy = {
     late: AB_TEMPO_LATE,
     enduranceMult: AB_ENDURANCE_MULT,
   },
+  /**
+   * Computes Aimed Blow's targeted-location accuracy, parry, and late-fight critical bonuses.
+   */
   getPassive: (ctx, m) => {
     const targeted = ctx.targetedLocation && ctx.targetedLocation !== 'Any';
     return {
@@ -40,6 +43,9 @@ export const aimedBlow: StyleStrategy = {
       hasPassiveNarrative: !!(targeted && ctx.exchange > AB_PASSIVE_NARRATIVE_EXCHANGE),
     };
   },
+  /**
+   * Computes Aimed Blow's lethal precision payoff, especially for targeted and head hits.
+   */
   getKillMechanic: (ctx) => ({
     killBonus:
       ctx.hitLocation === 'head'
@@ -52,5 +58,8 @@ export const aimedBlow: StyleStrategy = {
     killWindowHpMult: AB_KILL_WINDOW_HP_MULT,
     killNarrative: 'delivers a precise, clinical strike to a vital point!',
   }),
+  /**
+   * Reports no offensive or defensive tactic anti-synergy for Aimed Blow.
+   */
   getAntiSynergy: () => ({ offMult: 1, defMult: 1 }),
 };

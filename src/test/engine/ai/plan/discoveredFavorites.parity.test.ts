@@ -108,9 +108,7 @@ describe('favorites-first ordering — counters adjust the rhythm identity (3a)'
       now: 10,
       dossier: { recordVs: { w: 0, l: 1, k: 1 } } as never,
     });
-    const shell = (plan.conditions ?? []).find((c) =>
-      c.label?.includes('shell up vs the killer')
-    );
+    const shell = (plan.conditions ?? []).find((c) => c.label?.includes('shell up vs the killer'));
     expect(shell, 'dossier counter-condition present').toBeDefined();
     expect(shell!.override!.OE).toBe(8); // favorite 9 − 1
     expect(shell!.override!.AL).toBe(10); // favorite 9 + 2 clamped

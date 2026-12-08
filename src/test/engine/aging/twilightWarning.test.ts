@@ -22,7 +22,13 @@ import {
   makeGameState as fixtureGameState,
   makeComputedWarrior as fixtureComputedWarrior,
 } from '@/test/_fixtures/factories';
-import { FightingStyle, type Warrior, type Attributes, type WarriorId, type GameState } from '@/types/game';
+import {
+  FightingStyle,
+  type Warrior,
+  type Attributes,
+  type WarriorId,
+  type GameState,
+} from '@/types/game';
 
 const makeWarrior = (id: string, age: number, attrs: Partial<Attributes> = {}): Warrior =>
   fixtureComputedWarrior(attrs, FightingStyle.StrikingAttack, {
@@ -53,12 +59,16 @@ function agingReportItems(state: GameState): string[] {
 describe('twilight warning (item 10)', () => {
   it('warns when a warrior crosses into the retirement window', () => {
     const items = agingReportItems(makeState(TICK, [makeWarrior('vet', MIN - 1)]));
-    expect(items.some((s) => /twilight|retire|hang up/i.test(s) && s.includes('Warrior vet'))).toBe(true);
+    expect(items.some((s) => /twilight|retire|hang up/i.test(s) && s.includes('Warrior vet'))).toBe(
+      true
+    );
   });
 
   it('does not warn before the window', () => {
     const items = agingReportItems(makeState(TICK, [makeWarrior('young', MIN - 2)]));
-    expect(items.some((s) => s.includes('Warrior young') && /twilight|retire/i.test(s))).toBe(false);
+    expect(items.some((s) => s.includes('Warrior young') && /twilight|retire/i.test(s))).toBe(
+      false
+    );
   });
 
   it('does not warn on a non-tick week', () => {

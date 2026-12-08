@@ -58,7 +58,9 @@ function metaTrendLine(meta: StyleMeta): string {
     parts.push(`${rising.join(' and ')} ${rising.length > 1 ? 'are' : 'is'} on the rise`);
   }
   if (declining.length > 0) {
-    parts.push(`${declining.join(' and ')} ${declining.length > 1 ? 'have' : 'has'} fallen out of favor`);
+    parts.push(
+      `${declining.join(' and ')} ${declining.length > 1 ? 'have' : 'has'} fallen out of favor`
+    );
   }
   return ` The talk of the arena: ${parts.join(', while ')}.`;
 }

@@ -4,7 +4,7 @@ Replace the procedural placeholder layer-sprites with a pool of ~600 Gemini-gene
 
 ## Scope decision (user-confirmed)
 
-- **Art source — Gemini image API via repo script.** `GEMINI_API_KEY` plumbing already exists (`scripts/daily_bard.ts:139-141`, `.env.example`, `@google/generative-ai@0.24.1`). One portrait per call from a **parameterized prompt** → every asset is auto-tagged *by construction*.
+- **Art source — Gemini image API via repo script.** `GEMINI_API_KEY` plumbing already exists (`scripts/daily_bard.ts:139-141`, `.env.example`, `@google/generative-ai@0.24.1`). One portrait per call from a **parameterized prompt** → every asset is auto-tagged _by construction_.
 - **Architecture — whole portraits + seeded tag match.** Each `AvatarData` = one painterly image; `layers[]` carries a single entry so `avatarCache`, serialization, `Avatar.tsx`, reroll, `WarriorNameAvatar` keep working. Painterly layered compositing rejected (models can't emit pixel-aligned transparent layers).
 - **Pool — ~600+ portraits**, committed as 256×256 WebP (~20–35MB).
 - **Framing — full MEGAPLAN V32 ritual**: `docs/MEGAPLAN_V32_{PLAN,FINDINGS,LEDGER,DEFERRED}.md`, `pre-megaplan-v32` tag, per-commit ledger, V31 set archived, BACKLOG fold at close-out.
@@ -63,14 +63,14 @@ Replace the procedural placeholder layer-sprites with a pool of ~600 Gemini-gene
 
 ### Phase T — strict test-first gate (authored + observed RED before ANY production edit)
 
-| Spec file | Assertions |
-|---|---|
-| `src/test/engine/avatar/avatarGenerator.test.ts` (extend) | portrait-path determinism; scar tag only when wear>15; warpaint when fame>300‖kills>1; elder→gray/balding; build tag per style; forced-* hard filters; top-K spread; legacy fallback when no portraits |
-| `src/test/engine/avatar/avatarCatalog.test.ts` (extend) | portraits-or-legacy validation both directions; `setAvatarCatalog`/`clearAvatarCatalog` |
-| `src/test/schemas/avatarSchemas.*` (new, mirror-tree) | `AvatarDataSchema` round-trips `'portraits'` + legacy layers |
-| `src/test/components/avatar/Avatar.test.tsx` (extend) | portrait mode: 1 img, no pixelated, frame-ring color |
-| `src/test/scripts/avatarPool.planMatrix.test.ts` (new) | coverage floors; deterministic spec list |
-| `src/test/_fixtures/avatarCatalog.ts` (fixture, lands WITH specs) | +~10 `portraits` entries so all existing specs exercise the new path |
+| Spec file                                                         | Assertions                                                                                                                                                                                             |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/test/engine/avatar/avatarGenerator.test.ts` (extend)         | portrait-path determinism; scar tag only when wear>15; warpaint when fame>300‖kills>1; elder→gray/balding; build tag per style; forced-* hard filters; top-K spread; legacy fallback when no portraits |
+| `src/test/engine/avatar/avatarCatalog.test.ts` (extend)           | portraits-or-legacy validation both directions; `setAvatarCatalog`/`clearAvatarCatalog`                                                                                                                |
+| `src/test/schemas/avatarSchemas.*` (new, mirror-tree)             | `AvatarDataSchema` round-trips `'portraits'` + legacy layers                                                                                                                                           |
+| `src/test/components/avatar/Avatar.test.tsx` (extend)             | portrait mode: 1 img, no pixelated, frame-ring color                                                                                                                                                   |
+| `src/test/scripts/avatarPool.planMatrix.test.ts` (new)            | coverage floors; deterministic spec list                                                                                                                                                               |
+| `src/test/_fixtures/avatarCatalog.ts` (fixture, lands WITH specs) | +~10 `portraits` entries so all existing specs exercise the new path                                                                                                                                   |
 
 ### Megaplan V32 ritual
 

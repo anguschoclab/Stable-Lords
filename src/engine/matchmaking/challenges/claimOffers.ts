@@ -15,7 +15,7 @@ import { displayWeek } from '@/engine/core/absoluteWeek';
 import type { ClaimBooking } from './resolveClaims';
 
 /** Virtual promoter for challenge-booked fights — parallel to BID_MATCHMAKING. */
-export const CHALLENGE_MATCHMAKING_ID = 'CHALLENGE_MATCHMAKING' as PromoterId;
+const CHALLENGE_MATCHMAKING_ID = 'CHALLENGE_MATCHMAKING' as PromoterId;
 
 /**
  * Build the Signed bout offer for a resolved claim booking. Purse/hype are
@@ -35,7 +35,8 @@ export function buildClaimOffer(args: {
   const fameSum = fameOf(booking.fulfillerId) + fameOf(booking.targetId);
   // Canon texture: a challenge the crowd knows about draws — bloodfeuds most
   // of all. Modest flat bonuses over the bid formula baseline.
-  const classHype = claim.class === 'bloodfeud' ? 30 : claim.class === 'tournament-victor' ? 20 : 10;
+  const classHype =
+    claim.class === 'bloodfeud' ? 30 : claim.class === 'tournament-victor' ? 20 : 10;
   return {
     id: offerId,
     promoterId: CHALLENGE_MATCHMAKING_ID,

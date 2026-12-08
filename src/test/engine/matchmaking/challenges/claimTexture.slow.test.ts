@@ -10,7 +10,10 @@
  */
 import { describe, it, expect } from 'vitest';
 import { runSimulation } from '#scripts/simulation-harness';
-import { deriveClaims, deriveVictorEntitlements } from '@/engine/matchmaking/challenges/deriveClaims';
+import {
+  deriveClaims,
+  deriveVictorEntitlements,
+} from '@/engine/matchmaking/challenges/deriveClaims';
 import { writeFileSync } from 'node:fs';
 import type { GameState } from '@/types/state.types';
 
@@ -42,7 +45,8 @@ describe('claim texture in a live world', () => {
 
     // competition texture: targets with multiple claims
     const byTarget = new Map<string, number>();
-    for (const c of claims) byTarget.set(String(c.targetId), (byTarget.get(String(c.targetId)) ?? 0) + 1);
+    for (const c of claims)
+      byTarget.set(String(c.targetId), (byTarget.get(String(c.targetId)) ?? 0) + 1);
     const contested = [...byTarget.values()].filter((n) => n > 1).length;
 
     const texture = {

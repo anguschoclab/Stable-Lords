@@ -194,4 +194,3 @@ describe('G.2 — dominance-triggered vendetta targets the player (Phase 4.0c e2
     expect(sawPlayerTarget).toBe(true);
   });
 });
-

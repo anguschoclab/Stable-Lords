@@ -15,7 +15,7 @@ import type { FightingStyle } from '@/types/shared.types';
 import { favoriteTacticPool } from '@/engine/favorites/favorites';
 
 /** Canon effort bands (Jorja taxonomy): very-low 1-2, low 3-4, moderate 5-6, high 7-8, very-high 9-10. */
-export type RhythmBand = 'VL' | 'L' | 'M' | 'H' | 'VH';
+type RhythmBand = 'VL' | 'L' | 'M' | 'H' | 'VH';
 const BANDS: RhythmBand[] = ['VL', 'L', 'M', 'H', 'VH'];
 /** Representative OE/AL inside each band (canon 1-2/3-4/5-6/7-8/9-10). */
 const BAND_MID: Record<RhythmBand, number> = { VL: 2, L: 4, M: 6, H: 8, VH: 10 };
@@ -71,7 +71,7 @@ function hash(id: string, week: number, salt: number): number {
 }
 
 /** The OE/AL the AI commits to this week, and whether it was an explore pick. */
-export interface StrategyTarget {
+interface StrategyTarget {
   oe: number;
   al: number;
   /** True when this pick is an exploration probe rather than exploitation. */

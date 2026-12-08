@@ -24,18 +24,6 @@ const ICON_MAP: Record<string, React.ReactNode> = {
   Activity: <Activity className="h-4 w-4" />,
 };
 
-/**
- * Bout resolution.
- * @param  - {
-  is complete,
-  winner,
-  winner name,
-  by,
-  minutes,
-  total events,
-  announcement,
-}.
- */
 /** Cinematic winner banner — outcome-styled title plus bout stats. */
 function VictoryBanner({
   winnerName,

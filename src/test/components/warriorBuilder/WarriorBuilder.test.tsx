@@ -227,7 +227,12 @@ describe('useWarriorBuilderState — presentation picker (V32)', () => {
       useWarriorBuilderState({ onCreateWarrior: onCreate, maxRoster: 10, currentRosterSize: 0 })
     );
     act(() => result.current.setName('Payload Warrior'));
-    act(() => result.current.applyConcept(FightingStyle.AimedBlow, FIGHTER_CONCEPTS[FightingStyle.AimedBlow].concepts[0]!));
+    act(() =>
+      result.current.applyConcept(
+        FightingStyle.AimedBlow,
+        FIGHTER_CONCEPTS[FightingStyle.AimedBlow].concepts[0]!
+      )
+    );
     act(() => result.current.handleCreate());
     expect(onCreate).toHaveBeenCalledOnce();
     expect((onCreate.mock.calls[0]![0] as { gender?: string }).gender).toBeUndefined();
@@ -240,7 +245,12 @@ describe('useWarriorBuilderState — presentation picker (V32)', () => {
     );
     act(() => result.current.setName('Chosen Warrior'));
     act(() => result.current.setGender('fem'));
-    act(() => result.current.applyConcept(FightingStyle.AimedBlow, FIGHTER_CONCEPTS[FightingStyle.AimedBlow].concepts[0]!));
+    act(() =>
+      result.current.applyConcept(
+        FightingStyle.AimedBlow,
+        FIGHTER_CONCEPTS[FightingStyle.AimedBlow].concepts[0]!
+      )
+    );
     act(() => result.current.handleCreate());
     expect((onCreate.mock.calls[0]![0] as { gender?: string }).gender).toBe('fem');
   });

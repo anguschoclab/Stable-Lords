@@ -53,10 +53,10 @@ sg -p 'resolveBout($CTX, $E, $W, $BASHO)' src/        # find a call pattern
 sg -p 'world.$FIELD.values()' src/engine               # property access shape
 ```
 
-Use it both to *find* exact occurrences (building the keep-set precisely — a
+Use it both to _find_ exact occurrences (building the keep-set precisely — a
 property access is structurally distinct from a declaration or a string) and,
 for purely structural rewrites, to apply them. Fall back to a Python/node
-script when the target is *inside* string contents (display copy), which AST
+script when the target is _inside_ string contents (display copy), which AST
 matching can't reach.
 
 Write a script (Python/node) rather than hand-editing dozens of files. The robust

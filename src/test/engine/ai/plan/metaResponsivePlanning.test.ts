@@ -25,11 +25,10 @@ import type { MetaAdaptation } from '@/types/state/owner';
 const STYLE = FightingStyle.StrikingAttack;
 
 function planWith(adaptation: MetaAdaptation | undefined, drift: number) {
-  const w = makeComputedWarrior(
-    { ST: 15, CN: 15, SZ: 15, WT: 15, WL: 15, SP: 15, DF: 15 },
-    STYLE,
-    { fame: 0, age: 20 }
-  );
+  const w = makeComputedWarrior({ ST: 15, CN: 15, SZ: 15, WT: 15, WL: 15, SP: 15, DF: 15 }, STYLE, {
+    fame: 0,
+    age: 20,
+  });
   const meta = createDefaultMeta();
   meta[STYLE] = drift;
   return aiPlanForWarrior({
@@ -42,11 +41,10 @@ function planWith(adaptation: MetaAdaptation | undefined, drift: number) {
 }
 
 function baseline() {
-  const w = makeComputedWarrior(
-    { ST: 15, CN: 15, SZ: 15, WT: 15, WL: 15, SP: 15, DF: 15 },
-    STYLE,
-    { fame: 0, age: 20 }
-  );
+  const w = makeComputedWarrior({ ST: 15, CN: 15, SZ: 15, WT: 15, WL: 15, SP: 15, DF: 15 }, STYLE, {
+    fame: 0,
+    age: 20,
+  });
   return aiPlanForWarrior({
     w,
     personality: 'Pragmatic' as OwnerPersonality,

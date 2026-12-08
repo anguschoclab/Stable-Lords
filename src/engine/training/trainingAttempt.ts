@@ -26,7 +26,7 @@ import { computeWarriorStats } from '@/engine/warrior/skillCalc';
 /**
  * Args for a weekly attribute-training attempt.
  */
-export interface RunTrainingAttemptArgs {
+interface RunTrainingAttemptArgs {
   warrior: Warrior;
   attribute: keyof Attributes;
   /** Minimal state view — season + trainers are what the pipeline reads. */
@@ -40,7 +40,7 @@ export interface RunTrainingAttemptArgs {
 /**
  * Result of a weekly attribute-training attempt.
  */
-export interface TrainingAttemptOutcome {
+interface TrainingAttemptOutcome {
   /** True when the week's effort counted — injury risk applies. */
   attempted: boolean;
   warrior: Warrior;
@@ -92,7 +92,7 @@ export function runTrainingAttempt(args: RunTrainingAttemptArgs): TrainingAttemp
 /**
  * Args for a weekly skill drill.
  */
-export interface RunSkillDrillAttemptArgs {
+interface RunSkillDrillAttemptArgs {
   warrior: Warrior;
   skill: keyof BaseSkills;
   state: GameState;
@@ -104,7 +104,7 @@ export interface RunSkillDrillAttemptArgs {
 /**
  * Result of a weekly skill drill.
  */
-export interface SkillDrillAttemptOutcome {
+interface SkillDrillAttemptOutcome {
   attempted: boolean;
   warrior: Warrior;
   injury: InjuryData | null;

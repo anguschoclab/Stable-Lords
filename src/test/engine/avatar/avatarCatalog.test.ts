@@ -34,9 +34,7 @@ describe('avatarCatalog', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
-        Promise.resolve(
-          new Response(JSON.stringify(createTestPortraitCatalog()), { status: 200 })
-        )
+        Promise.resolve(new Response(JSON.stringify(createTestPortraitCatalog()), { status: 200 }))
       )
     );
     clearAvatarCatalog();
@@ -48,9 +46,7 @@ describe('avatarCatalog', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
-        Promise.resolve(
-          new Response(JSON.stringify({ categories: {} }), { status: 200 })
-        )
+        Promise.resolve(new Response(JSON.stringify({ categories: {} }), { status: 200 }))
       )
     );
     clearAvatarCatalog();

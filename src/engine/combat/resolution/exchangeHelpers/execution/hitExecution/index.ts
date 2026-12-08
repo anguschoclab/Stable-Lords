@@ -14,9 +14,7 @@ import {
   applyProtectMod,
   applyArmorTypeMod,
 } from '../../../../mechanics/combatDamage';
-import { COMMIT_HP_THRESHOLD, COMMIT_KILL_DESIRE,
-  DAMAGE_MODEL,
-} from '@/constants/combat';
+import { COMMIT_HP_THRESHOLD, COMMIT_KILL_DESIRE, DAMAGE_MODEL } from '@/constants/combat';
 import { weaponDamageBonus } from '../../../../mechanics/weaponStats';
 import { afterHitEvents } from './killWindow';
 import { applyDamageMultipliers, applyHitAndCounters, computePreArmorDamage } from './damage';
@@ -48,7 +46,8 @@ function handleSurvivalStrike(args: HandleSurvivalStrikeArgs): boolean {
   );
   freeRipDmg = applyArmorTypeMod(freeRipDmg, defender.weaponId, attacker.armorId);
   freeRipDmg = applyProtectMod(freeRipDmg, freeRipLoc, attacker.activePlan.protect);
-  if (DAMAGE_MODEL.SCALE !== 1) freeRipDmg = Math.max(1, Math.round(freeRipDmg * DAMAGE_MODEL.SCALE));
+  if (DAMAGE_MODEL.SCALE !== 1)
+    freeRipDmg = Math.max(1, Math.round(freeRipDmg * DAMAGE_MODEL.SCALE));
   events.push({ type: 'DEFENSE', actor: defLabel, result: 'RIPOSTE' });
   events.push({
     type: 'HIT',

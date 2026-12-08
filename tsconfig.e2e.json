@@ -3,14 +3,8 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "lib": [
-      "ES2022",
-      "DOM"
-    ],
-    "types": [
-      "node",
-      "@playwright/test"
-    ],
+    "lib": ["ES2022", "DOM"],
+    "types": ["node", "@playwright/test"],
     "strict": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
@@ -21,12 +15,8 @@
     "moduleDetection": "force",
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@/*": [
-        "./src/*"
-      ],
-      "#scripts/*": [
-        "./scripts/*"
-      ]
+      "@/*": ["./src/*"],
+      "#scripts/*": ["./scripts/*"]
     }
   },
   "include": [

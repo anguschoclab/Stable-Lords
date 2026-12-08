@@ -210,7 +210,6 @@ export function applyHitAndCounters(args: ApplyHitAndCountersArgs): {
     rawDamage = Math.round(rawDamage * (CRIT_DAMAGE_MULT + getStCritDamageBonus(attacker.style)));
   }
 
-
   const defShieldCov =
     SHIELD_COVERAGE[defender.shieldId ?? ''] ?? SHIELD_COVERAGE[defender.weaponId ?? ''];
   const postShieldDamage = applyShieldZoneMod(rawDamage, hitLoc, defShieldCov);
@@ -219,7 +218,9 @@ export function applyHitAndCounters(args: ApplyHitAndCountersArgs): {
   // Post-mitigation so flat armor soak doesn't distort the dose-response:
   // the experiment is "fights last proportionally longer", honestly.
   const damage =
-    DAMAGE_MODEL.SCALE !== 1 ? Math.max(1, Math.round(preScaleDamage * DAMAGE_MODEL.SCALE)) : preScaleDamage;
+    DAMAGE_MODEL.SCALE !== 1
+      ? Math.max(1, Math.round(preScaleDamage * DAMAGE_MODEL.SCALE))
+      : preScaleDamage;
 
   // Fourth chart column (canon "extra value" hits): a crit whose applied
   // damage cleared the EV line — recorded alongside the crit tally.

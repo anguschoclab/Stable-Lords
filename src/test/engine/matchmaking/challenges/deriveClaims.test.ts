@@ -22,7 +22,10 @@
  * would have forced player warriors into unchosen fights.
  */
 import { describe, it, expect } from 'vitest';
-import { deriveClaims, deriveVictorEntitlements } from '@/engine/matchmaking/challenges/deriveClaims';
+import {
+  deriveClaims,
+  deriveVictorEntitlements,
+} from '@/engine/matchmaking/challenges/deriveClaims';
 import type { BloodfeudMark } from '@/types/state/gameState';
 import type { WarriorId } from '@/types/shared.types';
 

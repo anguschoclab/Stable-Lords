@@ -6,6 +6,9 @@
 import type { ReactNode } from 'react';
 
 export const motion = {
+  /**
+   * Renders the mocked motion div as a plain HTML div without animation behavior.
+   */
   div: ({ children, ...props }: { children?: ReactNode } & Record<string, unknown>) => (
     <div {...props}>{children}</div>
   ),

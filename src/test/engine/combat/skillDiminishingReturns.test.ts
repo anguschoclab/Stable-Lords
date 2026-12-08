@@ -17,7 +17,8 @@
  * untouched.
  */
 import { describe, it, expect } from 'vitest';
-import { applySkillDiminishingReturns, SKILL_DR_KNEE, SKILL_DR_RATE } from '@/engine/bout/fighterState';
+import { applySkillDiminishingReturns } from '@/engine/bout/fighterState';
+import { SKILL_DR_KNEE, SKILL_DR_RATE } from '@/constants/combat';
 
 describe('applySkillDiminishingReturns', () => {
   it('is the identity at and below the knee', () => {

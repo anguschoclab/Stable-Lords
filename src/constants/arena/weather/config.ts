@@ -502,7 +502,6 @@ export const WEATHER_CONFIG: Record<WeatherType, WeatherConfig> = {
 };
 
 /** Returns the weather config for a given weather type, falling back to Clear. */
-/** Returns the weather config for a given weather type, falling back to Clear. */
 export function getWeatherConfig(weather: WeatherType | string): WeatherConfig {
   return WEATHER_CONFIG[weather as WeatherType] ?? WEATHER_CONFIG.Clear;
 }

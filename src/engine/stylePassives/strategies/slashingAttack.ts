@@ -24,6 +24,9 @@ export const slashingAttack: StyleStrategy = {
     late: SL_TEMPO_LATE,
     enduranceMult: SL_ENDURANCE_MULT,
   },
+  /**
+   * Computes Slashing Attack's early accuracy, parry, and flurry damage bonuses.
+   */
   getPassive: (ctx, m) => {
     const flurryDmg = ctx.hitsLanded >= SL_PASSIVE_FLURRY_HITS ? SL_PASSIVE_FLURRY_DMG : 0;
     return {
@@ -35,6 +38,9 @@ export const slashingAttack: StyleStrategy = {
       hasPassiveNarrative: ctx.hitsLanded >= SL_PASSIVE_FLURRY_HITS,
     };
   },
+  /**
+   * Computes Slashing Attack's flurry-scaled kill pressure and extended finish window.
+   */
   getKillMechanic: (ctx) => ({
     killBonus: ctx.hitsLanded >= SL_PASSIVE_FLURRY_HITS ? SL_KILL_FLURRY_BONUS : 0,
     decBonus: 0,
@@ -45,6 +51,9 @@ export const slashingAttack: StyleStrategy = {
         : SL_KILL_WINDOW_HP_MULT,
     killNarrative: 'overwhelms their foe with a flurry of precise cuts!',
   }),
+  /**
+   * Computes Slashing Attack's bashing and parry anti-synergies, including player-facing warnings.
+   */
   getAntiSynergy: (off, def) => {
     let offMult = 1,
       defMult = 1,

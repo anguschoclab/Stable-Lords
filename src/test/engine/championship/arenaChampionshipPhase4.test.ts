@@ -178,9 +178,7 @@ describe('processAllRivalsBoutOffers — title-first slate', () => {
     // priority contract this spec exists to pin is unchanged.
     expect(out[t.id]?.responses?.['w1' as WarriorId]).toBe('Accepted');
     expect(out[ordinary.id]?.responses?.['w1' as WarriorId]).toBe('Declined');
-    expect(out[ordinary.id]?.responseNotes?.['w1' as WarriorId]).toBe(
-      'already-booked-that-week'
-    );
+    expect(out[ordinary.id]?.responseNotes?.['w1' as WarriorId]).toBe('already-booked-that-week');
   });
 });
 

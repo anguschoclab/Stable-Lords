@@ -51,12 +51,21 @@ export function isTelemetryEnabled(): boolean {
  * Telemetry helper functions for batch advancement
  */
 export const telemetry = {
+  /**
+   * Records elapsed milliseconds for a named operation.
+   */
   timing(name: string, durationMs: number, tags?: Record<string, string>): void {
     globalProvider.timing(name, durationMs, tags);
   },
+  /**
+   * Increments a named counter by one.
+   */
   increment(name: string, tags?: Record<string, string>): void {
     globalProvider.increment(name, tags);
   },
+  /**
+   * Records the current value of a named gauge.
+   */
   gauge(name: string, value: number, tags?: Record<string, string>): void {
     globalProvider.gauge(name, value, tags);
   },

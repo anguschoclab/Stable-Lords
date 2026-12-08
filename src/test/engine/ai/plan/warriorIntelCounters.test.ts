@@ -33,7 +33,12 @@ describe('warrior-intel counters', () => {
       ...baseArgs(),
       opponentId: 'opp-w1' as never,
       dossier: dossierWith({
-        'opp-w1': { style: 'TotalParry', topAttrs: ['ST'], encumbranceTier: 'HEAVY', lastSeenWeek: 5 },
+        'opp-w1': {
+          style: 'TotalParry',
+          topAttrs: ['ST'],
+          encumbranceTier: 'HEAVY',
+          lastSeenWeek: 5,
+        },
       }),
     });
     const blind = aiPlanForWarrior({ ...baseArgs(), opponentId: 'opp-w1' as never });
@@ -45,7 +50,12 @@ describe('warrior-intel counters', () => {
       ...baseArgs(),
       opponentId: 'opp-w1' as never,
       dossier: dossierWith({
-        'opp-w1': { style: 'BashingAttack', topAttrs: ['ST', 'CN'], encumbranceTier: 'NONE', lastSeenWeek: 5 },
+        'opp-w1': {
+          style: 'BashingAttack',
+          topAttrs: ['ST', 'CN'],
+          encumbranceTier: 'NONE',
+          lastSeenWeek: 5,
+        },
       }),
     });
     const blind = aiPlanForWarrior({ ...baseArgs(), opponentId: 'opp-w1' as never });
@@ -57,7 +67,12 @@ describe('warrior-intel counters', () => {
       ...baseArgs(),
       opponentId: 'opp-w1' as never,
       dossier: dossierWith({
-        'somebody-else': { style: 'TotalParry', topAttrs: ['ST'], encumbranceTier: 'HEAVY', lastSeenWeek: 5 },
+        'somebody-else': {
+          style: 'TotalParry',
+          topAttrs: ['ST'],
+          encumbranceTier: 'HEAVY',
+          lastSeenWeek: 5,
+        },
       }),
     });
     const blind = aiPlanForWarrior({ ...baseArgs(), opponentId: 'opp-w1' as never });

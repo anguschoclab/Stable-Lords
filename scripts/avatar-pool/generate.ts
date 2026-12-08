@@ -15,6 +15,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { format as prettierFormat, resolveConfig as resolvePrettierConfig } from 'prettier';
 
 import { planPortraitSpecs, type PortraitSpec } from './planMatrix';
 import { logger } from '@/utils/logger';
@@ -41,12 +42,24 @@ function loadDotEnv(): void {
   }
 }
 
-function loadLedger(): PortraitSpec[] {
+/** Writes JSON through the repo Prettier config so regeneration is format-stable. */
+async function writeStableJson(file: string, value: unknown): Promise<void> {
+  writeFileSync(
+    file,
+    await prettierFormat(JSON.stringify(value, null, 2), {
+      ...(await resolvePrettierConfig(file)),
+      parser: 'json',
+      filepath: file,
+    })
+  );
+}
+
+async function loadLedger(): Promise<PortraitSpec[]> {
   if (existsSync(LEDGER_PATH)) {
     return JSON.parse(readFileSync(LEDGER_PATH, 'utf-8')) as PortraitSpec[];
   }
   const specs = planPortraitSpecs({ count: COUNT, seed: SEED });
-  writeFileSync(LEDGER_PATH, `${JSON.stringify(specs, null, 2)}\n`);
+  await writeStableJson(LEDGER_PATH, specs);
   logger.log(`Wrote spec ledger: ${specs.length} specs → ${LEDGER_PATH}`);
   return specs;
 }
@@ -94,7 +107,7 @@ async function generateOne(key: string, spec: PortraitSpec): Promise<Buffer> {
 async function main(): Promise<void> {
   loadDotEnv();
   mkdirSync(RAW_DIR, { recursive: true });
-  const specs = loadLedger();
+  const specs = await loadLedger();
 
   if (DRY_RUN) {
     logger.log(`DRY_RUN: ${specs.length} specs in ledger; no API calls made.`);

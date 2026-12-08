@@ -53,7 +53,7 @@ export type DesignVerdict = 'good' | 'ok' | 'warn' | 'info';
 /**
  * Defines the shape of design review item.
  */
-export interface DesignReviewItem {
+interface DesignReviewItem {
   axis: DesignAxis;
   verdict: DesignVerdict;
   title: string;

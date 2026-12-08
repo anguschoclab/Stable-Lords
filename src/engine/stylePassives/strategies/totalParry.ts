@@ -26,6 +26,9 @@ export const totalParry: StyleStrategy = {
     late: TP_TEMPO_LATE,
     enduranceMult: TP_ENDURANCE_MULT,
   },
+  /**
+   * Computes Total Parry's defensive shell bonuses, including late-phase mastery reinforcement.
+   */
   getPassive: (ctx, m) => ({
     ...EMPTY_PASSIVE,
     mastery: m.tier,
@@ -34,6 +37,9 @@ export const totalParry: StyleStrategy = {
     iniBonus: TP_PASSIVE_INI,
     hasPassiveNarrative: ctx.phase === 'LATE' && ctx.endRatio > TP_PASSIVE_NARRATIVE_END_RATIO,
   }),
+  /**
+   * Computes Total Parry's phase-dependent kill pressure when a defensive opening appears.
+   */
   getKillMechanic: (ctx) => ({
     killBonus:
       ctx.phase === 'LATE'
@@ -46,6 +52,9 @@ export const totalParry: StyleStrategy = {
     killWindowHpMult: TP_KILL_WINDOW_HP_MULT,
     killNarrative: 'finds a momentary opening in their own defensive shell!',
   }),
+  /**
+   * Computes Total Parry's offensive-tactic anti-synergies, including player-facing warnings.
+   */
   getAntiSynergy: (off) => {
     let offMult = 1,
       warning;

@@ -10,6 +10,7 @@ import { buildFightForecast } from '@/engine/narrative/fightForecast';
 import { competenceQuality } from '@/engine/ai/competence';
 import type { BoutEvaluation } from './gates';
 import { venueCounterTarget } from './venueCounter';
+import { lerp } from '@/utils/math';
 
 interface MatchupSkepticismArgs {
   warrior: Warrior;
@@ -42,10 +43,10 @@ function matchupSkepticism(args: MatchupSkepticismArgs): BoutEvaluation | null {
     // risk-pricing is the Methodical personality's differentiator.
     const baseFloor = observedDanger ? -1 : -2;
     const pressure = dominancePressure(playerThreatScore ?? (playerThreat === 'Dominant' ? 1 : 0));
-    const dominantFloor =
-      personality === 'Methodical' ? baseFloor + (0 - baseFloor) * pressure : baseFloor;
+    const dominantFloor = personality === 'Methodical' ? lerp(baseFloor, 0, pressure) : baseFloor;
     const skepticismFloor =
-      dominantFloor - (owner?.competence == null ? 0 : Math.floor((1 - competenceQuality(owner)) * 3));
+      dominantFloor -
+      (owner?.competence == null ? 0 : Math.floor((1 - competenceQuality(owner)) * 3));
     if (edge <= skepticismFloor) {
       return 'Declined';
     }
@@ -83,7 +84,7 @@ function purseCounter(args: PurseCounterArgs): BoutEvaluation | null {
       promoter?.personality === 'Greedy' ? 1 : 0,
       dominancePressure(playerThreatScore ?? (playerThreat === 'Dominant' ? 1 : 0))
     );
-    const purseFloor = (warrior.fame ?? 0) - (50 - 30 * tightness);
+    const purseFloor = (warrior.fame ?? 0) - lerp(50, 20, tightness);
     if (purseFloor > 0 && offer.purse < purseFloor) {
       return 'Countered';
     }
@@ -145,7 +146,15 @@ interface EvaluateNegotiationStageArgs {
  */
 export function evaluateNegotiationStage(args: EvaluateNegotiationStageArgs): BoutEvaluation {
   const { offer, rival, warrior, opponent, state } = args;
-  const { promoter, isTournamentHungry, currentHP, playerThreat, playerThreatScore, observedDanger, explain } = args;
+  const {
+    promoter,
+    isTournamentHungry,
+    currentHP,
+    playerThreat,
+    playerThreatScore,
+    observedDanger,
+    explain,
+  } = args;
   // Personality Logic
   const personality = rival.owner.personality;
   const hype = offer.hype;

@@ -14,7 +14,11 @@ import {
 } from '../../../mechanics/combatDamage';
 import { weaponDamageBonus } from '../../../mechanics/weaponStats';
 import { recordWeaponSwing } from '../../weaponChart';
-import { MOMENTUM_CAP, MOMENTUM_FLOOR, RIPOSTE_DAMAGE_MULT, RIPOSTE_ENDURANCE_COST,
+import {
+  MOMENTUM_CAP,
+  MOMENTUM_FLOOR,
+  RIPOSTE_DAMAGE_MULT,
+  RIPOSTE_ENDURANCE_COST,
   DAMAGE_MODEL,
 } from '@/constants/combat';
 import { getWeatherEffect } from '../../../mechanics/weatherEffects';
@@ -46,8 +50,7 @@ export function executeRiposte(args: ExecuteRiposteArgs) {
   // The counter swing is an attack, not a freebie: executing a riposte drains
   // the riposter's endurance (weather-scaled like ordinary attack costs).
   defender.endurance -=
-    RIPOSTE_ENDURANCE_COST *
-    getWeatherEffect((args.weather as WeatherType) ?? 'Clear').staminaMult;
+    RIPOSTE_ENDURANCE_COST * getWeatherEffect((args.weather as WeatherType) ?? 'Clear').staminaMult;
 
   events.push({ type: 'DEFENSE', actor: defLabel, result: 'RIPOSTE' });
 

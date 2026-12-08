@@ -10,10 +10,6 @@ import type { EquipmentLoadout } from '@/data/equipment';
 /**
  * Attack target type.
  */
-
-/**
- * Attack target type.
- */
 export type AttackTarget =
   'Head' | 'Chest' | 'Abdomen' | 'Right Arm' | 'Left Arm' | 'Right Leg' | 'Left Leg' | 'Any';
 

@@ -142,4 +142,3 @@ describe('buildWarriorRows', () => {
     for (const r of rows) expect(r.officialRank).toBe(999);
   });
 });
-

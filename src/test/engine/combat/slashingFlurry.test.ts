@@ -14,10 +14,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { slashingFlurryBypass } from '@/engine/combat/resolution/slashingFlurry';
-import {
-  SL_FLURRY_BYPASS_MAX,
-  SL_FLURRY_BYPASS_INI_DIVISOR,
-} from '@/constants/combat/combat';
+import { SL_FLURRY_BYPASS_MAX, SL_FLURRY_BYPASS_INI_DIVISOR } from '@/constants/combat/combat';
 import type { FighterState } from '@/engine/combat/resolution/types';
 import { FightingStyle } from '@/types/shared.types';
 
@@ -53,7 +50,9 @@ describe('slashingFlurryBypass', () => {
     const large = slashingFlurryBypass(att, shell);
     expect(large).toBeGreaterThan(small);
     // exact shape: ceil(gap × INI / divisor / 2) — gap 6 × INI 18 / 12 / 2 = 4.5 → 5, capped 4
-    expect(large).toBe(Math.min(SL_FLURRY_BYPASS_MAX, Math.ceil((6 * 18) / SL_FLURRY_BYPASS_INI_DIVISOR / 2)));
+    expect(large).toBe(
+      Math.min(SL_FLURRY_BYPASS_MAX, Math.ceil((6 * 18) / SL_FLURRY_BYPASS_INI_DIVISOR / 2))
+    );
   });
 
   it('caps at SL_FLURRY_BYPASS_MAX against extreme shells', () => {

@@ -31,8 +31,7 @@ export default function PhaseShiftEditor({ plan, onPlanChange }: PhaseShiftEdito
   const write = (next: Shift[]) =>
     onPlanChange({ ...plan, phaseShiftOn: next.length > 0 ? next : undefined });
 
-  const addShift = () =>
-    write([...shifts, { at: 'late', when: 'MOMENTUM_BEHIND', OE: 8, AL: 3 }]);
+  const addShift = () => write([...shifts, { at: 'late', when: 'MOMENTUM_BEHIND', OE: 8, AL: 3 }]);
 
   const updateShift = (idx: number, patch: Partial<Shift>) =>
     write(shifts.map((s, i) => (i === idx ? { ...s, ...patch } : s)));

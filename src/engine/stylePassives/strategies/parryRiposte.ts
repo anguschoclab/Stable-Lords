@@ -26,6 +26,9 @@ export const parryRiposte: StyleStrategy = {
     late: PR_TEMPO_LATE,
     enduranceMult: PR_ENDURANCE_MULT,
   },
+  /**
+   * Computes Parry Riposte's opening attack, parry, opposition resistance, and riposte-chain bonuses.
+   */
   getPassive: (ctx, m) => ({
     ...EMPTY_PASSIVE,
     mastery: m.tier,
@@ -37,6 +40,9 @@ export const parryRiposte: StyleStrategy = {
       (ctx.ripostes >= PR_PASSIVE_RIP_STREAK_COUNT ? PR_PASSIVE_RIP_STREAK_ADD : 0),
     hasPassiveNarrative: ctx.ripostes >= PR_PASSIVE_NARRATIVE_RIPOSTES,
   }),
+  /**
+   * Computes Parry Riposte's counterstrike kill pressure.
+   */
   getKillMechanic: () => ({
     killBonus: PR_KILL_BONUS,
     decBonus: PR_KILL_DEC,
@@ -44,6 +50,9 @@ export const parryRiposte: StyleStrategy = {
     killWindowHpMult: PR_KILL_WINDOW_HP_MULT,
     killNarrative: 'pivots around the attack and delivers a stinging riposte!',
   }),
+  /**
+   * Computes Parry Riposte's bashing and decisiveness anti-synergies, including player-facing warnings.
+   */
   getAntiSynergy: (_off) => {
     let offMult = 1,
       warning;

@@ -32,10 +32,16 @@ function save(arr: FightSummary[]) {
  * Arena history.
  */
 export const ArenaHistory = {
+  /**
+   * Loads every persisted arena-history summary, returning an empty list when storage is unavailable or corrupt.
+   */
   all(): FightSummary[] {
     return load();
   },
 
+  /**
+   * Appends a fight summary, caps the archive at 500 entries, and strips transcripts outside the newest 20.
+   */
   append(summary: FightSummary) {
     const arr = load();
     arr.push(summary);
@@ -52,6 +58,9 @@ export const ArenaHistory = {
     save(cleaned);
   },
 
+  /**
+   * Queries persisted summaries by week and/or exact warrior name parsed from the fight title.
+   */
   query(opts: { week?: number; warriorName?: string } = {}): FightSummary[] {
     let arr = load();
     if (opts.week != null) arr = arr.filter((f) => f.week === opts.week);

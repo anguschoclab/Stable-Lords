@@ -31,14 +31,23 @@ function saveArray<T>(key: string, arr: T[]) {
  * Lore archive.
  */
 export const LoreArchive = {
+  /**
+   * Loads every persisted lore fight summary, returning an empty list when storage is unavailable or corrupt.
+   */
   allFights(): FightSummary[] {
     return loadArray<FightSummary>(KEY_FIGHTS);
   },
 
+  /**
+   * Loads every Hall of Fights entry, returning an empty list when storage is unavailable or corrupt.
+   */
   allHall(): HallEntry[] {
     return loadArray<HallEntry>(KEY_HALL);
   },
 
+  /**
+   * Records a significant fight, caps the archive at 500 entries, and strips transcripts outside the newest 20.
+   */
   signalFight(f: FightSummary) {
     const fights = LoreArchive.allFights();
     fights.push(f);
@@ -56,6 +65,9 @@ export const LoreArchive = {
     saveArray(KEY_FIGHTS, cleaned);
   },
 
+  /**
+   * Records or replaces the Fight of the Week hall entry for the given week.
+   */
   markFightOfWeek(week: number, fightId: string) {
     const label = 'Fight of the Week';
     const hall = LoreArchive.allHall().filter((h) => !(h.label === label && h.week === week));
@@ -68,6 +80,9 @@ export const LoreArchive = {
     saveArray(KEY_HALL, hall);
   },
 
+  /**
+   * Records or replaces the Fight of the Tournament hall entry for the given week.
+   */
   markFightOfTournament(week: number, fightId: string) {
     const label = 'Fight of the Tournament';
     const hall = LoreArchive.allHall().filter((h) => !(h.label === label && h.week === week));

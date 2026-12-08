@@ -84,7 +84,9 @@ function UnscoutedPanel({
     <div className="bg-white/[0.02] border border-white/5 p-6 flex items-center justify-between gap-4 group/scout">
       <div className="flex items-center gap-3 opacity-40">
         <Info className="h-4 w-4" />
-        <span className="text-[10px] font-black uppercase tracking-[0.15em]">Potential Unknown</span>
+        <span className="text-[10px] font-black uppercase tracking-[0.15em]">
+          Potential Unknown
+        </span>
       </div>
       <div className="flex items-center gap-2">
         {SCOUT_QUALITIES.map((quality) => {

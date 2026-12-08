@@ -56,7 +56,9 @@ describe('dominant-player supply — slow-tier ratchet (1.4)', () => {
     { timeout: 600_000 },
     async () => {
       const tracker = createOfferFunnelTracker();
-      const initialState = injectEliteRoster(populateInitialWorld(createFreshState('12345'), 12345));
+      const initialState = injectEliteRoster(
+        populateInitialWorld(createFreshState('12345'), 12345)
+      );
       await runSimulation({
         weeks: 52,
         seed: 12345,

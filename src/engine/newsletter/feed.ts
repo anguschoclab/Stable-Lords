@@ -115,6 +115,9 @@ function computeTopMovers(
  * week's cards directly to `generateIssue`.
  */
 export const NewsletterFeed = {
+  /**
+   * Builds one weekly newsletter issue, including fight-of-the-week, top movers, and per-style rollups.
+   */
   generateIssue(week: number, fights: FightCard[]): NewsletterIssue {
     let bestId: string | null = null;
     let best = -1;

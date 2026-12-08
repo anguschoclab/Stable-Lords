@@ -30,6 +30,9 @@ export const bashingAttack: StyleStrategy = {
     late: BA_TEMPO_LATE,
     enduranceMult: BA_ENDURANCE_MULT,
   },
+  /**
+   * Computes Bashing Attack's momentum damage, streak accuracy, and Total Parry counter bonuses.
+   */
   getPassive: (ctx, m) => {
     const momentumDmg = Math.min(
       BA_PASSIVE_MOMENTUM_DMG_CAP + m.bonus,
@@ -48,6 +51,9 @@ export const bashingAttack: StyleStrategy = {
         ctx.consecutiveHits >= BA_PASSIVE_STREAK_HITS,
     };
   },
+  /**
+   * Computes Bashing Attack's momentum-scaled kill pressure and extended finish window.
+   */
   getKillMechanic: (ctx) => {
     const momentum = Math.min(BA_KILL_MOMENTUM_CAP, ctx.consecutiveHits);
     return {
@@ -61,6 +67,9 @@ export const bashingAttack: StyleStrategy = {
       killNarrative: 'unleashes the full weight of their momentum in a crushing final blow!',
     };
   },
+  /**
+   * Computes Bashing Attack's mobility and riposte anti-synergies, including player-facing warnings.
+   */
   getAntiSynergy: (off, def) => {
     let offMult = 1,
       defMult = 1,

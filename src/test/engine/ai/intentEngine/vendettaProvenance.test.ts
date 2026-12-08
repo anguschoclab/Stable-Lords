@@ -109,8 +109,11 @@ describe('pickWeeklyIntent — provenance capture wiring', () => {
     const { rival, state } = pickerCtx(false);
     // Genuine dominance texture (composite = rank*0.5 + fame*0.3 + form*0.2):
     // #1 of 10, rich stable vs a modest rival field, recent wins.
-    const entries: Record<string, unknown> = { w1: { overallRank: 1, classRank: 1, compositeScore: 100 } };
-    for (let i = 2; i <= 10; i++) entries[`d${i}`] = { overallRank: i, classRank: i, compositeScore: 100 - i };
+    const entries: Record<string, unknown> = {
+      w1: { overallRank: 1, classRank: 1, compositeScore: 100 },
+    };
+    for (let i = 2; i <= 10; i++)
+      entries[`d${i}`] = { overallRank: i, classRank: i, compositeScore: 100 - i };
     state.realmRankings = entries as never;
     state.roster = [{ id: 'w1', status: 'Active' }] as never;
     state.rivals = [
@@ -118,13 +121,23 @@ describe('pickWeeklyIntent — provenance capture wiring', () => {
       { id: 'rF1', fame: 100, roster: [], owner: { id: 'o1' } },
     ] as never;
     state.arenaHistory = [4, 3, 2].map((week) => ({
-      id: `pf_${week}`, week, absoluteWeek: week,
-      warriorIdA: 'w1', warriorIdD: 'rw-x', stableIdA: 'p1', stableIdD: 'rF0',
-      winner: 'A', by: 'KO',
+      id: `pf_${week}`,
+      week,
+      absoluteWeek: week,
+      warriorIdA: 'w1',
+      warriorIdD: 'rw-x',
+      stableIdA: 'p1',
+      stableIdD: 'rF0',
+      winner: 'A',
+      by: 'KO',
     })) as never;
     state.fame = 400;
     const probe: { vendettaProvenance?: string } = {};
-    const intent = pickWeeklyIntent(rival, state, { seed: 1, rng: scriptRng(0.01) as never, probe: probe as never });
+    const intent = pickWeeklyIntent(rival, state, {
+      seed: 1,
+      rng: scriptRng(0.01) as never,
+      probe: probe as never,
+    });
     expect(intent).toBe('VENDETTA');
     expect(probe.vendettaProvenance).toBe('dominance');
   });
@@ -132,7 +145,11 @@ describe('pickWeeklyIntent — provenance capture wiring', () => {
   it('reports grudge provenance when the grudge roll fires first', () => {
     const { rival, state } = pickerCtx(true);
     const probe: { vendettaProvenance?: string } = {};
-    const intent = pickWeeklyIntent(rival, state, { seed: 1, rng: scriptRng(0.01) as never, probe: probe as never });
+    const intent = pickWeeklyIntent(rival, state, {
+      seed: 1,
+      rng: scriptRng(0.01) as never,
+      probe: probe as never,
+    });
     expect(intent).toBe('VENDETTA');
     expect(probe.vendettaProvenance).toBe('grudge');
   });
@@ -140,8 +157,11 @@ describe('pickWeeklyIntent — provenance capture wiring', () => {
   it('leaves the probe untouched when no vendetta fires', () => {
     const { rival, state } = pickerCtx(false);
     const probe: { vendettaProvenance?: string } = {};
-    pickWeeklyIntent(rival, state, { seed: 1, rng: scriptRng(0.99) as never, probe: probe as never });
+    pickWeeklyIntent(rival, state, {
+      seed: 1,
+      rng: scriptRng(0.99) as never,
+      probe: probe as never,
+    });
     expect(probe.vendettaProvenance).toBeUndefined();
   });
 });
-

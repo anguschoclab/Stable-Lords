@@ -87,10 +87,6 @@ export interface ProgressionState {
 /**
  * Defines the shape of deferred bout log.
  */
-
-/**
- * Defines the shape of deferred bout log.
- */
 export interface DeferredBoutLog {
   year: number;
   season: number;

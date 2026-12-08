@@ -8,7 +8,7 @@ import { filterActive } from '@/utils/roster';
 import { fightEquivalentsOf } from '@/engine/warrior/careerUpdate';
 
 /** Aggregated roster career stats the tier rules evaluate. */
-export interface TierStats {
+interface TierStats {
   totalWins: number;
   totalKills: number;
   totalFights: number;

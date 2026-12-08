@@ -1,5 +1,9 @@
 import { FightingStyle } from '@/types/shared.types';
-import { AB_SHELL_GAP_ATT_MAX, AB_SHELL_GAP_DF_DIVISOR, AB_SHELL_GAP_PARRY_BYPASS_MAX } from '@/constants/combat/combat';
+import {
+  AB_SHELL_GAP_ATT_MAX,
+  AB_SHELL_GAP_DF_DIVISOR,
+  AB_SHELL_GAP_PARRY_BYPASS_MAX,
+} from '@/constants/combat/combat';
 import type { FighterState } from './types';
 
 /**

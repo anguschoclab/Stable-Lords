@@ -13,11 +13,6 @@ interface WarriorCardProps {
 }
 
 /**
- * Render the WarriorCard component.
- * @param - { warrior, is selected, can select, on click }.
- */
-
-/**
  * Render the trait tooltip content for a warrior's trait.
  * @param trait - The trait id to look up in TRAIT_DATA.
  */

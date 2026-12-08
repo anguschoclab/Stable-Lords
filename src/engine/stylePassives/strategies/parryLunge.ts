@@ -19,6 +19,9 @@ export const parryLunge: StyleStrategy = {
     late: PL_TEMPO_LATE,
     enduranceMult: PL_ENDURANCE_MULT,
   },
+  /**
+   * Computes Parry Lunge's counter-ready attack, parry, and initiative bonuses.
+   */
   getPassive: (ctx, m) => {
     const counterReady = ctx.hitsTaken > ctx.hitsLanded;
     return {
@@ -30,6 +33,9 @@ export const parryLunge: StyleStrategy = {
       hasPassiveNarrative: counterReady,
     };
   },
+  /**
+   * Computes Parry Lunge's baseline kill mechanics for exploiting defensive gaps.
+   */
   getKillMechanic: () => ({
     killBonus: 0,
     decBonus: 0,
@@ -37,5 +43,8 @@ export const parryLunge: StyleStrategy = {
     killWindowHpMult: PL_KILL_WINDOW_HP_MULT,
     killNarrative: 'exploits a gap in the defense to strike home!',
   }),
+  /**
+   * Reports no offensive or defensive tactic anti-synergy for Parry Lunge.
+   */
   getAntiSynergy: () => ({ offMult: 1, defMult: 1 }),
 };

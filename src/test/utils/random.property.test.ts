@@ -17,7 +17,10 @@ const NUM_RUNS = 50;
 
 /** realistic roll() ranges: ordered pairs within engine-plausible magnitudes */
 const rangeArb = fc
-  .tuple(fc.integer({ min: -(2 ** 31), max: 2 ** 31 }), fc.integer({ min: -(2 ** 31), max: 2 ** 31 }))
+  .tuple(
+    fc.integer({ min: -(2 ** 31), max: 2 ** 31 }),
+    fc.integer({ min: -(2 ** 31), max: 2 ** 31 })
+  )
   .map(([a, b]): [number, number] => (a <= b ? [a, b] : [b, a]));
 
 const seedArb = fc.integer({ min: 0, max: 0xffffffff });
@@ -37,7 +40,7 @@ describe('SeededRNG properties', () => {
           expect(v).toBeLessThan(1);
         }
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -52,7 +55,7 @@ describe('SeededRNG properties', () => {
           expect(v).toBeLessThanOrEqual(max);
         }
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -64,7 +67,7 @@ describe('SeededRNG properties', () => {
         const rng2 = new SeededRNG(seed);
         for (let i = 0; i < 10; i++) expect(rng2.chance(1)).toBe(true);
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -73,7 +76,7 @@ describe('SeededRNG properties', () => {
       fc.property(seedArb, (seed) => {
         expect(stream(new SeededRNG(seed), 20)).toEqual(stream(new SeededRNG(seed), 20));
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -85,7 +88,7 @@ describe('SeededRNG properties', () => {
         const clone = rng.clone();
         expect(stream(clone, 15)).toEqual(stream(rng, 15));
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -95,7 +98,7 @@ describe('SeededRNG properties', () => {
         const rng = new SeededRNG(seed);
         for (let i = 0; i < 10; i++) expect(arr).toContain(rng.pick(arr));
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
     expect(() => new SeededRNG(1).pick([])).toThrow();
   });
@@ -110,7 +113,7 @@ describe('SeededRNG properties', () => {
         expect(out.length).toBe(arr.length);
         expect([...out].sort((x, y) => x - y)).toEqual([...arr].sort((x, y) => x - y));
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -126,7 +129,7 @@ describe('SeededRNG properties', () => {
           ids.add(id);
         }
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 });
@@ -135,7 +138,7 @@ describe('rollWeighted properties', () => {
   const weightsArb = fc.dictionary(
     fc.string({ minLength: 1, maxLength: 8 }).filter((s) => s !== '__proto__'),
     fc.integer({ min: 0, max: 100 }),
-    { minKeys: 1, maxKeys: 8 },
+    { minKeys: 1, maxKeys: 8 }
   );
 
   it('always returns a key of the weight map', () => {
@@ -145,20 +148,24 @@ describe('rollWeighted properties', () => {
         const key = rollWeighted(weights, rng);
         expect(Object.keys(weights)).toContain(key);
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 
   it('falls back to the first key when total weight is zero', () => {
     fc.assert(
-      fc.property(seedArb, fc.array(fc.string({ minLength: 1, maxLength: 8 }), { minLength: 1, maxLength: 5 }), (seed, keys) => {
-        const unique = [...new Set(keys)].filter((k) => k !== '__proto__');
-        if (unique.length === 0) return;
-        const weights = Object.fromEntries(unique.map((k) => [k, 0]));
-        const rng = new SeededRNG(seed);
-        expect(rollWeighted(weights, rng)).toBe(Object.keys(weights)[0]);
-      }),
-      { numRuns: NUM_RUNS },
+      fc.property(
+        seedArb,
+        fc.array(fc.string({ minLength: 1, maxLength: 8 }), { minLength: 1, maxLength: 5 }),
+        (seed, keys) => {
+          const unique = [...new Set(keys)].filter((k) => k !== '__proto__');
+          if (unique.length === 0) return;
+          const weights = Object.fromEntries(unique.map((k) => [k, 0]));
+          const rng = new SeededRNG(seed);
+          expect(rollWeighted(weights, rng)).toBe(Object.keys(weights)[0]);
+        }
+      ),
+      { numRuns: NUM_RUNS }
     );
   });
 
@@ -177,7 +184,7 @@ describe('hashStr properties', () => {
         expect(a).toBeLessThanOrEqual(0xffffffff);
         expect(Number.isInteger(a)).toBe(true);
       }),
-      { numRuns: NUM_RUNS },
+      { numRuns: NUM_RUNS }
     );
   });
 });

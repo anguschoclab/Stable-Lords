@@ -44,7 +44,7 @@ export function generateSeasonalTiers(
       season: season,
       rng: rng,
       year: state.year ?? 1,
-    rankings: state.realmRankings,
+      rankings: state.realmRankings,
     });
     tournaments.push(tournament);
   });

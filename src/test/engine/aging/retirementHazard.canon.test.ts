@@ -98,16 +98,22 @@ describe('retirement hazard shape — seasonal accrual (item 10a)', () => {
     // cases must not fight weeks of bouts past MAX waiting for a boundary.
     const rng = { next: () => 0.999 };
     expect(
-      checkForcedRetirement(WARRIOR_AGING.FORCED_RETIREMENT_MAX, false, rng as never, 'probe').retired
+      checkForcedRetirement(WARRIOR_AGING.FORCED_RETIREMENT_MAX, false, rng as never, 'probe')
+        .retired
     ).toBe(true);
     expect(
-      checkForcedRetirement(WARRIOR_AGING.FORCED_RETIREMENT_MAX, false, rng as never, 'probe', { isSeasonBoundary: true }).retired
+      checkForcedRetirement(WARRIOR_AGING.FORCED_RETIREMENT_MAX, false, rng as never, 'probe', {
+        isSeasonBoundary: true,
+      }).retired
     ).toBe(true);
   });
 
   it('champion deference ports to the seasonal roll — the crown still keeps veterans fighting', () => {
     const rng = { next: () => 0.0 };
-    const r = checkForcedRetirement(31, false, rng as never, 'probe', { isChampion: true, isSeasonBoundary: true });
+    const r = checkForcedRetirement(31, false, rng as never, 'probe', {
+      isChampion: true,
+      isSeasonBoundary: true,
+    });
     expect(r.retired).toBe(false);
   });
 });

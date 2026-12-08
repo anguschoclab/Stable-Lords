@@ -19,7 +19,11 @@ import { computeMetaDrift, computeMetaDriftByWeeks } from '@/engine/analytics/me
 import { FightingStyle, type FightSummary, type FightId, type WarriorId } from '@/types/game';
 
 let seq = 0;
-function makeFight(week: number, winnerStyle: FightingStyle, loserStyle: FightingStyle): FightSummary {
+function makeFight(
+  week: number,
+  winnerStyle: FightingStyle,
+  loserStyle: FightingStyle
+): FightSummary {
   seq++;
   return {
     id: `f${seq}` as FightId,
@@ -39,7 +43,8 @@ describe('computeMetaDriftByWeeks (item 6c-window)', () => {
   it('includes all fights inside the N-week window regardless of bout count', () => {
     // 30 ST wins in week 9 — more than the old 20-bout tail would hold.
     const history: FightSummary[] = [];
-    for (let i = 0; i < 30; i++) history.push(makeFight(9, FightingStyle.StrikingAttack, FightingStyle.AimedBlow));
+    for (let i = 0; i < 30; i++)
+      history.push(makeFight(9, FightingStyle.StrikingAttack, FightingStyle.AimedBlow));
     const meta = computeMetaDriftByWeeks(history, 10, 2);
     expect(meta[FightingStyle.StrikingAttack]).toBe(10);
     expect(meta[FightingStyle.AimedBlow]).toBe(-10);
@@ -48,9 +53,11 @@ describe('computeMetaDriftByWeeks (item 6c-window)', () => {
   it('excludes fights older than the window', () => {
     const history: FightSummary[] = [];
     // Ancient history: SL dominant in weeks 1-3.
-    for (let i = 0; i < 10; i++) history.push(makeFight(1, FightingStyle.SlashingAttack, FightingStyle.AimedBlow));
+    for (let i = 0; i < 10; i++)
+      history.push(makeFight(1, FightingStyle.SlashingAttack, FightingStyle.AimedBlow));
     // Recent: ST dominant in week 9.
-    for (let i = 0; i < 10; i++) history.push(makeFight(9, FightingStyle.StrikingAttack, FightingStyle.AimedBlow));
+    for (let i = 0; i < 10; i++)
+      history.push(makeFight(9, FightingStyle.StrikingAttack, FightingStyle.AimedBlow));
     const meta = computeMetaDriftByWeeks(history, 10, 2);
     // SL's ancient dominance must not appear in a 2-week window.
     expect(meta[FightingStyle.SlashingAttack]).toBe(0);
@@ -65,7 +72,8 @@ describe('computeMetaDriftByWeeks (item 6c-window)', () => {
       history.push(makeFight(8, FightingStyle.StrikingAttack, FightingStyle.AimedBlow));
       history.push(makeFight(8, FightingStyle.AimedBlow, FightingStyle.StrikingAttack));
     }
-    for (let i = 0; i < 6; i++) history.push(makeFight(9, FightingStyle.StrikingAttack, FightingStyle.AimedBlow));
+    for (let i = 0; i < 6; i++)
+      history.push(makeFight(9, FightingStyle.StrikingAttack, FightingStyle.AimedBlow));
     const tail = computeMetaDrift(history, 20);
     const weeks = computeMetaDriftByWeeks(history, 10, 3);
     // The tail overweights the fluke burst; the week window keeps the

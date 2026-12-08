@@ -108,10 +108,19 @@ type HypeBiasFn = (a: Warrior, b: Warrior, hype: number) => number;
  */
 export const PERSONALITY_HYPE_BIAS: Record<PromoterPersonality, HypeBiasFn> = {
   // -10% hype for crowd-pleasing blowouts (they pay more but generate less organic hype)
+  /**
+   * Discounts hype for Greedy promoters because crowd-pleasing blowouts monetize well but spread poorly.
+   */
   Greedy: (_a, _b, hype) => hype * 0.9,
   // +10% hype for competitive matches
+  /**
+   * Boosts hype for closely matched fighters, reflecting Honorable promoters' preference for fair contests.
+   */
   Honorable: (a, b, hype) => (Math.abs(a.fame - b.fame) < 50 ? hype * 1.1 : hype),
   // +25 hype for kill warriors; +20% on injury-risk pairings
+  /**
+   * Raises hype for proven killers and further inflates pairings carrying injury risk.
+   */
   Sadistic: (a, b, hype) => {
     let h = hype;
     if (a.career.kills > 2 || b.career.kills > 2) h += 25;
@@ -119,6 +128,9 @@ export const PERSONALITY_HYPE_BIAS: Record<PromoterPersonality, HypeBiasFn> = {
     return h;
   },
   // +15 hype for fame; +10% when both have showy styles
+  /**
+   * Raises hype for famous fighters and showy-style pairings.
+   */
   Flashy: (a, b, hype) => {
     let h = hype;
     if (a.fame > 100 || b.fame > 100) h += 15;
@@ -126,5 +138,8 @@ export const PERSONALITY_HYPE_BIAS: Record<PromoterPersonality, HypeBiasFn> = {
     return h;
   },
   // Stable, moderate hype — no change
+  /**
+   * Leaves hype unchanged for Corporate promoters' stable, moderate presentation.
+   */
   Corporate: (_a, _b, hype) => hype,
 };

@@ -41,7 +41,7 @@ zero — ctx fields not passed).
 Exact-preserving levers:
 
 - Per-member bound: `clamp((bonus*25 + fameTerm + aWR*20)/20, −5, 5) +
-  biases` ≥ true member score (wrTerm ≤ aWR*20; fameTerm is exact per
+biases` ≥ true member score (wrTerm ≤ aWR*20; fameTerm is exact per
   member). Skip the call when bound ≤ running max.
 - Total early-exit: when `matchupModifier` reaches the current bucket's
   bound, no later member/bucket can beat it → return immediately.

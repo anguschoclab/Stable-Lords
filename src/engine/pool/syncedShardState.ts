@@ -69,7 +69,7 @@ export type ShardAdvancePayload =
  * Worker's persistent shard state: the pristine input replica (`synced`)
  * plus the mutable working copy (`work`) built from it at weekStart.
  */
-export interface SyncedShardStore {
+interface SyncedShardStore {
   synced?: GameState;
   work?: GameState;
   stage: ShardSyncStage;

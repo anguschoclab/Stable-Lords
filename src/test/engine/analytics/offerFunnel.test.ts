@@ -143,7 +143,11 @@ describe('createOfferFunnelTracker', () => {
       responses: { pw1: 'Accepted', rw1: 'Declined' } as never,
       responseNotes: { rw1: 'outclassed-significantly' } as never,
     };
-    tracker.observe({ ...state, absoluteWeek: 115, boutOffers: { ['o2' as BoutOfferId]: declined } } as GameState);
+    tracker.observe({
+      ...state,
+      absoluteWeek: 115,
+      boutOffers: { ['o2' as BoutOfferId]: declined },
+    } as GameState);
 
     const s = tracker.summary();
     expect(s.bands.Neutral.outcomes.rejected).toBe(1);
@@ -250,7 +254,9 @@ describe('createOfferFunnelTracker', () => {
     // makes before/after supply measurement meaningless: the split must
     // isolate real cross-stable supply from the noise channel.
     const pw2 = makeWarrior({ id: 'pw2' as WarriorId, fame: 90 });
-    const { state } = funnelWorld({ roster: [makeWarrior({ id: 'pw1' as WarriorId, fame: 100 }), pw2] });
+    const { state } = funnelWorld({
+      roster: [makeWarrior({ id: 'pw1' as WarriorId, fame: 100 }), pw2],
+    });
     const tracker = createOfferFunnelTracker();
 
     const intra = makeBoutOffer({

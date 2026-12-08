@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
+import { format as prettierFormat, resolveConfig as resolvePrettierConfig } from 'prettier';
 
 import type { PortraitSpec } from './planMatrix';
 import type { AvatarCatalog } from '@/types/avatar.types';
@@ -36,9 +37,7 @@ async function main(): Promise<void> {
   const specs = JSON.parse(readFileSync(LEDGER_PATH, 'utf-8')) as PortraitSpec[];
 
   mkdirSync(PORTRAITS_DIR, { recursive: true });
-  const raw = existsSync(RAW_DIR)
-    ? readdirSync(RAW_DIR).filter((f) => f.endsWith('.png'))
-    : [];
+  const raw = existsSync(RAW_DIR) ? readdirSync(RAW_DIR).filter((f) => f.endsWith('.png')) : [];
 
   let converted = 0;
   for (const file of raw) {
@@ -73,7 +72,14 @@ async function main(): Promise<void> {
       tags: s.tags,
     }));
   manifest.categories.portraits = entries;
-  writeFileSync(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
+  writeFileSync(
+    MANIFEST_PATH,
+    await prettierFormat(JSON.stringify(manifest, null, 2), {
+      ...(await resolvePrettierConfig(MANIFEST_PATH)),
+      parser: 'json',
+      filepath: MANIFEST_PATH,
+    })
+  );
 
   // Coverage report — cells under 3 entries are flagged for a re-run.
   const counts = new Map<string, number>();

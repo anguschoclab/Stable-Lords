@@ -21,6 +21,9 @@ export const lungingAttack: StyleStrategy = {
     late: LU_TEMPO_LATE,
     enduranceMult: LU_ENDURANCE_MULT,
   },
+  /**
+   * Computes Lunging Attack's opening initiative and mid/late accuracy bonuses.
+   */
   getPassive: (ctx, m) => {
     const isFirst = ctx.exchange === 0;
     return {
@@ -31,6 +34,9 @@ export const lungingAttack: StyleStrategy = {
       hasPassiveNarrative: isFirst,
     };
   },
+  /**
+   * Computes Lunging Attack's opening-phase kill pressure.
+   */
   getKillMechanic: (ctx) => ({
     killBonus: ctx.phase === 'OPENING' ? LU_KILL_OPENING_BONUS : 0,
     decBonus: ctx.phase === 'OPENING' ? LU_KILL_OPENING_DEC : 0,
@@ -38,6 +44,9 @@ export const lungingAttack: StyleStrategy = {
     killWindowHpMult: LU_KILL_WINDOW_HP_MULT,
     killNarrative: 'springs forward with a sudden, lethal thrust!',
   }),
+  /**
+   * Computes Lunging Attack's bashing and parry anti-synergies, including player-facing warnings.
+   */
   getAntiSynergy: (off, def) => {
     let offMult = 1,
       defMult = 1,

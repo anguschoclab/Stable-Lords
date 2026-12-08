@@ -17,16 +17,10 @@
  *   is 0.875, nearly full: the anti-cliff evidence this migration exists for.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  makeGameState,
-  resetFixtureIds,
-} from '@/test/_fixtures/factories';
+import { makeGameState, resetFixtureIds } from '@/test/_fixtures/factories';
 import { FightingStyle } from '@/types/shared.types';
 import { computePlayerThreatScore } from '@/engine/ai/memory/perceptionSnapshot';
-import {
-  evalBoutOffer,
-  playerBoundScenario,
-} from '@/test/_fixtures/competitionWorker';
+import { evalBoutOffer, playerBoundScenario } from '@/test/_fixtures/competitionWorker';
 import type { GameState } from '@/types/state.types';
 import type { RankingEntry } from '@/types/state.types';
 
@@ -38,7 +32,11 @@ function rankingsAt(topId: string, rank: number): Record<string, RankingEntry> {
   let slot = 1;
   for (let i = 1; i <= 10; i++) {
     const id = i === rank ? topId : `dummy-${i}`;
-    entries[id] = { overallRank: slot, classRank: slot, compositeScore: 100 - slot } as RankingEntry;
+    entries[id] = {
+      overallRank: slot,
+      classRank: slot,
+      compositeScore: 100 - slot,
+    } as RankingEntry;
     slot++;
   }
   return entries;
@@ -69,9 +67,7 @@ describe('matchup skepticism — continuous ramp', () => {
     const state = scoreState('pw1', 3);
     expect(computePlayerThreatScore(state)).toBeCloseTo(0.45, 5);
     const { warrior, opponent, rival, offer } = methodicalCoinFlip();
-    expect(
-      evalBoutOffer({ offer, rival, warrior, opponent, state })
-    ).toBe('Declined');
+    expect(evalBoutOffer({ offer, rival, warrior, opponent, state })).toBe('Declined');
   });
 
   it('score 0.55 — still the Moderate band — already carries near-full skepticism', () => {
@@ -80,18 +76,14 @@ describe('matchup skepticism — continuous ramp', () => {
     const state = scoreState('pw1', 1);
     expect(computePlayerThreatScore(state)).toBeCloseTo(0.55, 5);
     const { warrior, opponent, rival, offer } = methodicalCoinFlip();
-    expect(
-      evalBoutOffer({ offer, rival, warrior, opponent, state })
-    ).toBe('Declined');
+    expect(evalBoutOffer({ offer, rival, warrior, opponent, state })).toBe('Declined');
   });
 
   it('an unranked player (score ≤ 0.2) keeps the legacy Neutral floor — accepted', () => {
     const state = makeGameState({ week: 5, absoluteWeek: 5, roster: [], realmRankings: {} });
     expect(computePlayerThreatScore(state)).toBeLessThanOrEqual(0.2);
     const { warrior, opponent, rival, offer } = methodicalCoinFlip();
-    expect(
-      evalBoutOffer({ offer, rival, warrior, opponent, state })
-    ).not.toBe('Declined');
+    expect(evalBoutOffer({ offer, rival, warrior, opponent, state })).not.toBe('Declined');
   });
 });
 
@@ -113,16 +105,12 @@ describe('purse squeeze — continuous tightness', () => {
     // → 60 clears it → no counter.
     const state = scoreState('pw1', 3);
     const { warrior, opponent, rival, offer } = purseScenario();
-    expect(
-      evalBoutOffer({ offer, rival, warrior, opponent, state })
-    ).toMatch(/Countered/);
+    expect(evalBoutOffer({ offer, rival, warrior, opponent, state })).toMatch(/Countered/);
   });
 
   it('an unranked player leaves the wide margin — 60g purse accepted', () => {
     const state = makeGameState({ week: 5, absoluteWeek: 5, roster: [], realmRankings: {} });
     const { warrior, opponent, rival, offer } = purseScenario();
-    expect(
-      evalBoutOffer({ offer, rival, warrior, opponent, state })
-    ).not.toMatch(/Countered/);
+    expect(evalBoutOffer({ offer, rival, warrior, opponent, state })).not.toMatch(/Countered/);
   });
 });

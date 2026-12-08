@@ -11,14 +11,20 @@ import { hashStr } from '@/utils/random';
 import { CHALLENGE_CLASS_PRECEDENCE, type ChallengeClaim } from './types';
 import type { WarriorId } from '@/types/shared.types';
 
-export interface ClaimWorldWarrior {
+/**
+ * Minimal warrior view required for deterministic challenge-claim resolution.
+ */
+interface ClaimWorldWarrior {
   id: WarriorId;
   stableId: string;
   score: number;
   bookable: boolean;
 }
 
-export interface ResolveClaimsArgs {
+/**
+ * Inputs for one deterministic week of challenge-claim resolution.
+ */
+interface ResolveClaimsArgs {
   claims: ChallengeClaim[];
   week: number;
   warriors: ClaimWorldWarrior[];
@@ -26,13 +32,19 @@ export interface ResolveClaimsArgs {
   recentPairs: Set<string>;
 }
 
+/**
+ * A winning claim paired with the target and the stablemate who fulfills it.
+ */
 export interface ClaimBooking {
   targetId: WarriorId;
   fulfillerId: WarriorId;
   claim: ChallengeClaim;
 }
 
-export interface ResolveClaimsResult {
+/**
+ * Resolution output split into booked pairings and claims that lapsed unfulfilled.
+ */
+interface ResolveClaimsResult {
   bookings: ClaimBooking[];
   lapsed: ChallengeClaim[];
 }
@@ -46,6 +58,11 @@ function stableTiebreak(stableId: string, week: number): number {
   return hashStr(`${stableId}::${week}`);
 }
 
+/**
+ * Resolves competing challenge claims into deterministic bookings and lapses.
+ * Canon class precedence is applied first, then challenge ordinal, then a week-rotated
+ * stable hash; no RNG is consumed.
+ */
 export function resolveChallengeClaims(args: ResolveClaimsArgs): ResolveClaimsResult {
   const { claims, week, warriors, recentPairs } = args;
   const bookings: ClaimBooking[] = [];

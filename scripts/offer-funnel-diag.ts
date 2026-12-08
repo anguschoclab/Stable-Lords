@@ -94,13 +94,18 @@ function printSummary(scenario: string, seed: number, s: FunnelSummary): void {
     );
     logger.log(
       `  outcomes=${JSON.stringify(b.outcomes)} rivalResponses=${JSON.stringify(b.rivalResponses)}` +
-      `
+        `
   split: intra=${b.intraOffersCreated} cross=${b.crossOffersCreated} ` +
-      `crossOutcomes=${JSON.stringify(b.crossOutcomes)} intraFights=${b.intraFights}`
+        `crossOutcomes=${JSON.stringify(b.crossOutcomes)} intraFights=${b.intraFights}`
     );
     const reasons = Object.entries(b.rivalReasons).sort((a, z) => z[1] - a[1]);
     if (reasons.length > 0) {
-      logger.log(`  top decline reasons: ${reasons.slice(0, 6).map(([r, n]) => `${r}×${n}`).join(' ')}`);
+      logger.log(
+        `  top decline reasons: ${reasons
+          .slice(0, 6)
+          .map(([r, n]) => `${r}×${n}`)
+          .join(' ')}`
+      );
     }
     const deltas = [...b.opponentFameDeltas].sort((a, z) => a - z);
     logger.log(

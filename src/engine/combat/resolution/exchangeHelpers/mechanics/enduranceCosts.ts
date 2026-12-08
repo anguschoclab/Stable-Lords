@@ -9,7 +9,11 @@ import { enduranceCost } from '../../../mechanics/combatFatigue';
 import { twoHandedParryEnduranceMult } from '../../../mechanics/weaponStats';
 import { PSYCH_STATE_MODS } from '../../../mechanics/conditionEngine';
 import { getEnduranceMult } from '@/engine/stylePassives';
-import { DEFENDER_ENDURANCE_DISCOUNT, EXHAUSTION_STOP_HP_RATIO, TP_ATTACKER_ENDURANCE_TAX } from '@/constants/combat';
+import {
+  DEFENDER_ENDURANCE_DISCOUNT,
+  EXHAUSTION_STOP_HP_RATIO,
+  TP_ATTACKER_ENDURANCE_TAX,
+} from '@/constants/combat';
 import { getItemById } from '@/data/equipment/equipment.utils';
 import { rollWillCheck } from '../../../mechanics/willChecks';
 import { applyEnduranceRecovery } from './enduranceRecovery';

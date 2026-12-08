@@ -310,12 +310,6 @@ function prestigeUpkeep(input: StableEconomyInput): number {
 }
 
 /**
- * Compute a projected breakdown for the current state (before advancing).
- *
- * @param input - The stable economy input (GameState or AI rival subset)
- * @returns A detailed breakdown of income and expenses
- */
-/**
  * League-subsidy effective scale: the caller's population-pressure scale
  * multiplied by the wealth fade. Wealth phasing (Phase 5.0 adjudication):
  * full below the treasury floor, linear fade to zero at the ceiling — the
@@ -336,6 +330,10 @@ function leagueSubsidyScale(input: StableEconomyInput): number {
   return Math.min(1, Math.max(0, input.stipendScale ?? 0)) * wealthFade;
 }
 
+/**
+ * Computes a projected weekly breakdown for the stable before advancement.
+ * The result separates itemized income and expenses and derives totals plus net cash flow.
+ */
 export function computeWeeklyBreakdown(input: StableEconomyInput): WeeklyBreakdown {
   const purses = sumFightPurses(input);
   const income = buildIncome(input, purses);

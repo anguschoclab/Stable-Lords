@@ -13,6 +13,7 @@ import { buildContenderIndex } from '@/engine/championship/arenaChampionship';
 import { estimateThreat } from '@/engine/ai/memory/intelDossier';
 import { resolveWarriorOwner } from '@/engine/core/warriorOwnership';
 import { boutOfferAbsoluteWeek } from '@/engine/core/absoluteWeek';
+import { clamp01, mapRange } from '@/utils/math';
 
 /** How threatening the player's best-ranked warrior is vs the world field. */
 export type PlayerThreatLevel = 'Dominant' | 'Moderate' | 'Neutral';
@@ -78,7 +79,7 @@ export function computePlayerThreatScore(state: GameState): number {
     const share = playerFame / totalFame;
     const parity = 1 / stableCount;
     const ratio = share / parity;
-    fameComponent = Math.min(1, Math.max(0, (ratio - 1) / THREAT_FAME_SPAN));
+    fameComponent = clamp01((ratio - 1) / THREAT_FAME_SPAN);
   }
 
   // Recent-form component — decisive win rate over the window, neutral 0.5
@@ -102,10 +103,9 @@ export function computePlayerThreatScore(state: GameState): number {
     THREAT_WEIGHT_RANK * rankComponent +
     THREAT_WEIGHT_FAME * fameComponent +
     THREAT_WEIGHT_FORM * formComponent;
-  return Math.min(1, Math.max(0, score));
+  return clamp01(score);
 }
 
-/** Projects the continuous threat score onto the legacy band ladder. */
 /**
  * Continuous dominance pressure — the shared normalization every migrated
  * consumer scales with: zero at or below score 0.2, saturated at the Dominant
@@ -113,9 +113,13 @@ export function computePlayerThreatScore(state: GameState): number {
  * off the band step-function without inventing their own scalings.
  */
 export function dominancePressure(score: number): number {
-  return Math.max(0, Math.min(1, (score - 0.2) / 0.4));
+  return mapRange(score, 0.2, THREAT_DOMINANT_SCORE, 0, 1);
 }
 
+/**
+ * Projects the continuous threat score onto the legacy Neutral/Moderate/Dominant
+ * band ladder consumed by older rival-AI decision texture.
+ */
 export function threatLevelFromScore(score: number): PlayerThreatLevel {
   if (score >= THREAT_DOMINANT_SCORE) return 'Dominant';
   if (score >= THREAT_MODERATE_SCORE) return 'Moderate';
@@ -130,7 +134,6 @@ export function threatLevelFromScore(score: number): PlayerThreatLevel {
 export function computePlayerThreatLevel(state: GameState): PlayerThreatLevel {
   return threatLevelFromScore(computePlayerThreatScore(state));
 }
-
 
 /** The shared read-only world view consumed by every rival's agent context. */
 export interface PerceptionSnapshot {

@@ -82,17 +82,30 @@ describe('opposition resistance (PR reads attacks through the opposed check)', (
     // craft. oppResist must not leak into dodge checks.
     let idx = 0;
     const rng = () => ((idx++ * 40503) % 100000) / 100000;
-    const def = { skills: { DEF: 10, PAR: 10 }, legHits: 0, armHits: 0, committed: false } as FighterState;
+    const def = {
+      skills: { DEF: 10, PAR: 10 },
+      legHits: 0,
+      armHits: 0,
+      committed: false,
+    } as FighterState;
     const attacker = { skills: { ATT: 12 } } as FighterState;
     const dodge = (passive: object) => {
       idx = 0;
       return performDefenseCheck({
-        rng, def, curDefOE: 5, matchup: 0, fat: 0,
+        rng,
+        def,
+        curDefOE: 5,
+        matchup: 0,
+        fat: 0,
         curDefMods: mods as never,
         curPassD: { defBonus: 0, parBonus: 0, ...passive } as never,
-        curBiasDef: 0, overDef: 0, isDodge: true,
-        curAntiSynDef: antiSyn as never, curOffMods: mods as never,
-        ctx: undefined, attacker,
+        curBiasDef: 0,
+        overDef: 0,
+        isDodge: true,
+        curAntiSynDef: antiSyn as never,
+        curOffMods: mods as never,
+        ctx: undefined,
+        attacker,
       }).success;
     };
     // Same seed sequence: if oppResist leaked into dodge, results could diverge.

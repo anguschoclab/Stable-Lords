@@ -56,18 +56,22 @@ describe('PhaseShiftEditor (item 5 final field)', () => {
   it('remove drops the row — and the last removal clears to undefined', () => {
     const onPlanChange = vi.fn();
     render(
-      <PhaseShiftEditor plan={{ ...basePlan, phaseShiftOn: [oneShift] }} onPlanChange={onPlanChange} />
+      <PhaseShiftEditor
+        plan={{ ...basePlan, phaseShiftOn: [oneShift] }}
+        onPlanChange={onPlanChange}
+      />
     );
     fireEvent.click(screen.getByRole('button', { name: /remove shift/i }));
-    expect(onPlanChange).toHaveBeenCalledWith(
-      expect.objectContaining({ phaseShiftOn: undefined })
-    );
+    expect(onPlanChange).toHaveBeenCalledWith(expect.objectContaining({ phaseShiftOn: undefined }));
   });
 
   it('switching the when-read preserves the rest of the row', () => {
     const onPlanChange = vi.fn();
     render(
-      <PhaseShiftEditor plan={{ ...basePlan, phaseShiftOn: [oneShift] }} onPlanChange={onPlanChange} />
+      <PhaseShiftEditor
+        plan={{ ...basePlan, phaseShiftOn: [oneShift] }}
+        onPlanChange={onPlanChange}
+      />
     );
     fireEvent.click(screen.getByRole('button', { name: /hp behind/i }));
     expect(onPlanChange).toHaveBeenCalledWith(
@@ -80,7 +84,10 @@ describe('PhaseShiftEditor (item 5 final field)', () => {
   it('switching the phase boundary preserves the rest of the row', () => {
     const onPlanChange = vi.fn();
     render(
-      <PhaseShiftEditor plan={{ ...basePlan, phaseShiftOn: [oneShift] }} onPlanChange={onPlanChange} />
+      <PhaseShiftEditor
+        plan={{ ...basePlan, phaseShiftOn: [oneShift] }}
+        onPlanChange={onPlanChange}
+      />
     );
     fireEvent.click(screen.getByRole('button', { name: 'mid' }));
     expect(onPlanChange).toHaveBeenCalledWith(
@@ -91,12 +98,11 @@ describe('PhaseShiftEditor (item 5 final field)', () => {
   });
 
   it('multiple rows edit independently', () => {
-    const two = [
-      oneShift,
-      { at: 'mid' as const, when: 'HP_AHEAD' as const, OE: 3, AL: 7 },
-    ];
+    const two = [oneShift, { at: 'mid' as const, when: 'HP_AHEAD' as const, OE: 3, AL: 7 }];
     const onPlanChange = vi.fn();
-    render(<PhaseShiftEditor plan={{ ...basePlan, phaseShiftOn: two }} onPlanChange={onPlanChange} />);
+    render(
+      <PhaseShiftEditor plan={{ ...basePlan, phaseShiftOn: two }} onPlanChange={onPlanChange} />
+    );
     const removeButtons = screen.getAllByRole('button', { name: /remove shift/i });
     expect(removeButtons).toHaveLength(2);
     fireEvent.click(removeButtons[0]!);

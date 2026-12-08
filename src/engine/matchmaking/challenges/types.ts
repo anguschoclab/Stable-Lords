@@ -12,8 +12,14 @@
  */
 import type { WarriorId } from '@/types/shared.types';
 
-export type ChallengeClass = 'da' | 'bloodfeud' | 'tournament-victor' | 'normal';
+/**
+ * Canon precedence bucket for a challenge claim.
+ */
+type ChallengeClass = 'da' | 'bloodfeud' | 'tournament-victor' | 'normal';
 
+/**
+ * Stable-level claim on a target warrior, carrying the metadata needed for canon precedence ordering.
+ */
 export interface ChallengeClaim {
   /** Stable-level challenger — matches the existing UX where the player
    *  marks targets for the stable rather than warrior-to-warrior pairing. */

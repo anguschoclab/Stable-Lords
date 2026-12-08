@@ -57,9 +57,7 @@ describe('AgencyControls (item 5 flat fields)', () => {
     const onPlanChange = vi.fn();
     render(<AgencyControls plan={{ ...basePlan, protect: 'Head' }} onPlanChange={onPlanChange} />);
     fireEvent.click(screen.getByRole('button', { name: /no protect/i }));
-    expect(onPlanChange).toHaveBeenCalledWith(
-      expect.objectContaining({ protect: undefined })
-    );
+    expect(onPlanChange).toHaveBeenCalledWith(expect.objectContaining({ protect: undefined }));
   });
 
   it('writes aggressionBias through the slider keyboard interaction', () => {

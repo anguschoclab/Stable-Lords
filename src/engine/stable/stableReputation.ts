@@ -9,10 +9,6 @@ import { isActive } from '@/engine/warrior/warriorStatus';
 /**
  * Defines the shape of stable reputation.
  */
-
-/**
- * Defines the shape of stable reputation.
- */
 export type StableReputationInput = Pick<
   GameState,
   | 'roster'

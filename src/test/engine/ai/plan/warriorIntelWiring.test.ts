@@ -22,12 +22,7 @@ import { describe, it, expect } from 'vitest';
 import { persistNPCPlans } from '@/engine/ai/plan/agentPlan';
 import { getNPCPlan } from '@/engine/bout/services/boutResolution';
 import { getAIPlan } from '@/engine/matchmaking/tournamentSelection/utils';
-import {
-  makeGameState,
-  makeRival,
-  makeWarrior,
-  makeSignedOffer,
-} from '@/test/_fixtures/factories';
+import { makeGameState, makeRival, makeWarrior, makeSignedOffer } from '@/test/_fixtures/factories';
 import type { Warrior } from '@/types/warrior.types';
 import type { RivalStableData } from '@/types/state.types';
 
@@ -94,7 +89,11 @@ describe('warrior-intel production wiring (3.3-VERIFY)', () => {
       control.oppW.id as string
     );
 
-    const updatedT = persistNPCPlans([treatment.rival, treatment.oppRival], [offerT], treatment.state);
+    const updatedT = persistNPCPlans(
+      [treatment.rival, treatment.oppRival],
+      [offerT],
+      treatment.state
+    );
     const updatedC = persistNPCPlans([control.rival, control.oppRival], [offerC], control.state);
     const planT = updatedT.find((r) => r.id === treatment.rival.id)!.roster[0]!.plan;
     const planC = updatedC.find((r) => r.id === control.rival.id)!.roster[0]!.plan;

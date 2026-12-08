@@ -20,7 +20,7 @@ const FATIGUE_DECAY = 25;
 /**
  * Args for tickStableHealth.
  */
-export interface TickStableHealthArgs {
+interface TickStableHealthArgs {
   warriors: Warrior[];
   /** Warrior ids on a 'recovery' assignment this week — they get the
    *  accelerated (1 + healingBonus) heal on top of the baseline tick. */
@@ -32,7 +32,7 @@ export interface TickStableHealthArgs {
 /**
  * Per-roster result produced by tickStableHealth.
  */
-export interface TickStableHealthResult {
+interface TickStableHealthResult {
   /** Updated roster — same references for warriors nothing changed on. */
   warriors: Warrior[];
   /** Warrior id → names of injuries that finished healing this week. */

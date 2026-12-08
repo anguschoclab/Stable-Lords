@@ -311,7 +311,11 @@ describe('bout-week-keyed commitment (direction-B starvation fix)', () => {
       purse: 100,
       responses: { w1: 'Pending', 'opp-2': 'Pending' } as never,
     });
-    const state = makeState([high, conflict], [rival], [makeOpponent('opp-1'), makeOpponent('opp-2')]);
+    const state = makeState(
+      [high, conflict],
+      [rival],
+      [makeOpponent('opp-1'), makeOpponent('opp-2')]
+    );
     const result = processAllRivalsBoutOffers(state, [rival]);
     const out = result.boutOffers as Record<string, BoutOffer>;
     expect(out['o-high']?.responses?.['w1' as WarriorId]).toBe('Accepted');

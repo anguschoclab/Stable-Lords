@@ -32,12 +32,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-
-const ROOT = path.resolve(import.meta.dirname, '..');
-const SRC = path.join(ROOT, 'src');
-const OUT_DIR = path.join(ROOT, 'scripts', 'out');
-const OUT_FILE = path.join(OUT_DIR, 'ui-audit.json');
+import { ROOT, SRC, walk, rel, writeReport, isMain } from './lib/scanLib.mjs';
 
 const SCAN_DIRS = ['components', 'pages', 'hooks'];
 // Files/paths where raw literals are legitimately data-driven paint, not tokens.
@@ -50,18 +45,6 @@ const PAINT_ALLOWLIST = [
 ];
 const RNG_ALLOWLIST = [/utils\/random\.ts/, /engine\/core\/rng\//, /AudioManager/];
 
-function walk(dir, out = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const p = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
-      walk(p, out);
-    } else if (/\.tsx?$/.test(entry.name)) out.push(p);
-  }
-  return out;
-}
-
-const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
 const allowlisted = (r, list) => list.some((re) => re.test(r));
 
 const HEX_RE = /#[0-9a-fA-F]{3,8}\b/;
@@ -275,8 +258,7 @@ export function collectUiAudit() {
 function main() {
   const { findings, filesAffected, byFile } = collectUiAudit();
 
-  fs.mkdirSync(OUT_DIR, { recursive: true });
-  fs.writeFileSync(OUT_FILE, JSON.stringify({ findings, filesAffected }, null, 2));
+  writeReport('ui-audit.json', { findings, filesAffected });
 
   console.log('=== UI audit summary (classified) ===');
   for (const [cls, rows] of Object.entries(findings)) {
@@ -289,7 +271,6 @@ function main() {
     const classes = [...new Set(rows.map((x) => x.class))].join(',');
     console.log(`  ${String(rows.length).padStart(3)}  ${f}  [${classes}]`);
   }
-  console.log(`\nwrote ${rel(OUT_FILE)}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+if (isMain(import.meta.url)) main();

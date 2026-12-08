@@ -17,6 +17,9 @@ import { pathToFileURL } from 'node:url';
 /** Repo root — scripts/lib is two levels below it. */
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
+/** Production source root. */
+export const SRC = path.join(ROOT, 'src');
+
 /** Recursively collect .ts/.tsx files under dir (skips node_modules + dotdirs). */
 export function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

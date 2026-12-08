@@ -16,6 +16,9 @@ import { toast } from 'sonner';
 import { recruitFromPool } from './recruitActions/recruitSigning';
 import { customCreate, refreshPool } from './recruitActions/recruitPoolOps';
 
+/**
+ * Player-supplied identity and build data for a custom-created recruit.
+ */
 export interface CustomCreateData {
   name: string;
   style: FightingStyle;
@@ -89,8 +92,7 @@ export function useRecruitActions({
   );
 
   const handleCustomCreate = useCallback(
-    (data: CustomCreateData) =>
-      customCreate({ rosterFull, setState, deductFunds, navigate }, data),
+    (data: CustomCreateData) => customCreate({ rosterFull, setState, deductFunds, navigate }, data),
     [setState, navigate, rosterFull, deductFunds]
   );
 

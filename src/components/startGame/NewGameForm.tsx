@@ -101,22 +101,6 @@ function IdentityFields(
   );
 }
 
-/**
- * New game form.
- * @param  - {
-  owner name,
-  set owner name,
-  stable name,
-  set stable name,
-  player crest,
-  set player crest,
-  backstory id,
-  set backstory id,
-  on back,
-  on submit,
-  can create,
-}.
- */
 /** The lacquered-oak card frame with the gold thread divider. */
 function FormShell({ onBack, children }: { onBack: () => void; children: React.ReactNode }) {
   return (

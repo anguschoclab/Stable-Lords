@@ -11,7 +11,7 @@ The recruit-page "Scout Potential" action charges a hardcoded `25` in three plac
 - ✅ **Confirmed**: no import cycle — `recruitScouting.ts` may import `getScoutAttributeVariance`/`ScoutQuality` from `@/engine/scouting/scouting` (precedent: `intelWorker.ts` does exactly this); `scouting.ts` may import `@/constants/economy` (precedent: 15+ engine files).
 - ✅ **Confirmed**: no e2e spec or doc hardcodes the recruit-scout `25G` label — no doc/e2e updates required.
 - ➕ **Added (validation finding)**: `BONUS_COST = 50` is module-private at `recruitSigning.ts:18` while `ScoutMarket.tsx:118` hardcodes `w.cost + 50` and the toast at `recruitSigning.ts:65` hardcodes `50g` — same drift class; fixed in scope.
-- ⚠ **Noted, out of scope**: `REFRESH_COST = 50` is *duplicated* across `src/engine/recruitment/recruitment/types.ts:129` and `src/constants/recruitment/recruitment.ts:25` — pre-existing drift, flag only (bigger barrel-convention cleanup, not this change).
+- ⚠ **Noted, out of scope**: `REFRESH_COST = 50` is _duplicated_ across `src/engine/recruitment/recruitment/types.ts:129` and `src/constants/recruitment/recruitment.ts:25` — pre-existing drift, flag only (bigger barrel-convention cleanup, not this change).
 - ⚠ **Corrected**: `RecruitCard` does not currently import `canTransact`/`getScoutCost` — both need the `eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import` pattern (same as `NoReportState.tsx`, `ScoutMarket.tsx`).
 
 ## Phase 1 — Tests first (write all, run, confirm RED)
@@ -48,7 +48,7 @@ Then run `bun x vitest run src/test/engine/recruitScouting.test.ts src/test/page
 ### 1. `src/engine/scouting/scouting.ts` — revive the dead constant
 
 - `import { SCOUT_COST as BASE_SCOUT_COST } from '@/constants/economy'` (alias required — collides with the local record name).
-- `const SCOUT_COST: Record<ScoutQuality, number> = { Basic: BASE_SCOUT_COST, Detailed: 50, Expert: 100 }` — `getScoutCost('Basic')` still returns 25; behavior unchanged. Note: Basic-tier price for *both* recruit and opponent scouting now shares this constant — documented intent of `economy.ts` ("parity between Player and AI economic calculations").
+- `const SCOUT_COST: Record<ScoutQuality, number> = { Basic: BASE_SCOUT_COST, Detailed: 50, Expert: 100 }` — `getScoutCost('Basic')` still returns 25; behavior unchanged. Note: Basic-tier price for _both_ recruit and opponent scouting now shares this constant — documented intent of `economy.ts` ("parity between Player and AI economic calculations").
 
 ### 2. `src/engine/recruitment/recruitScouting.ts` — tier-scaled reveal
 

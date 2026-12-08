@@ -48,9 +48,7 @@ interface RivalFightPlanOpts {
  */
 function perceivedMetaForPlanning(rival: RivalStableData, state: GameState) {
   const lag =
-    rival.owner.personality === 'Methodical'
-      ? 0
-      : 1 + (hashStr(`${rival.owner.id}|meta-lag`) % 2);
+    rival.owner.personality === 'Methodical' ? 0 : 1 + (hashStr(`${rival.owner.id}|meta-lag`) % 2);
   if (lag === 0) return state.cachedMetaDrift;
   return state.cachedLaggedMeta?.[lag] ?? state.cachedMetaDrift;
 }

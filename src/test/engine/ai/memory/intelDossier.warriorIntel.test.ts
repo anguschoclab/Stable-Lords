@@ -9,7 +9,11 @@
  * observed evicted first.
  */
 import { describe, it, expect } from 'vitest';
-import { updateDossiers, deriveWarriorIntel, WARRIOR_INTEL_CAP } from '@/engine/ai/memory/intelDossier';
+import {
+  updateDossiers,
+  deriveWarriorIntel,
+  WARRIOR_INTEL_CAP,
+} from '@/engine/ai/memory/intelDossier';
 import { AIAgentMemorySchema } from '@/schemas/economySchemas';
 import { selfVsOppState } from '@/test/_fixtures/intelDossier';
 import { makeWarrior, makeFightSummary, makeRival } from '@/test/_fixtures/factories';
@@ -21,7 +25,12 @@ describe('deriveWarriorIntel — the visible read', () => {
     const w = makeWarrior({
       id: 'w1' as WarriorId,
       attributes: { ST: 20, CN: 10, SZ: 10, WT: 15, WL: 10, SP: 10, DF: 10 },
-      equipment: { weapon: 'broadsword', armor: 'APL', shield: 'large_shield', helm: 'full_helm' } as never,
+      equipment: {
+        weapon: 'broadsword',
+        armor: 'APL',
+        shield: 'large_shield',
+        helm: 'full_helm',
+      } as never,
     });
     const intel = deriveWarriorIntel(w, 5);
     expect(intel.style).toBe(w.style);
@@ -67,7 +76,10 @@ describe('updateDossiers — per-warrior intel folding', () => {
         makeWarrior({ id: `ow${i}` as WarriorId })
       ),
     });
-    const self = makeRival({ id: 'self-1' as StableId, roster: [makeWarrior({ id: 'rw1' as WarriorId })] });
+    const self = makeRival({
+      id: 'self-1' as StableId,
+      roster: [makeWarrior({ id: 'rw1' as WarriorId })],
+    });
     // One fight per opposing warrior — all observed this week.
     const fights = manyOpp.roster.map((w) =>
       makeFightSummary({
@@ -103,7 +115,12 @@ describe('warrior intel — serialization survival', () => {
           estimatedThreat: 0.5,
           recordVs: { w: 0, l: 0, k: 0 },
           warriorIntel: {
-            ow1: { style: 'TOTAL PARRY', topAttrs: ['ST', 'CN'], encumbranceTier: 'HEAVY', lastSeenWeek: 5 },
+            ow1: {
+              style: 'TOTAL PARRY',
+              topAttrs: ['ST', 'CN'],
+              encumbranceTier: 'HEAVY',
+              lastSeenWeek: 5,
+            },
           },
         },
       },

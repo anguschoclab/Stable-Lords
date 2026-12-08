@@ -11,9 +11,12 @@ import type { ChallengeClaim } from './types';
 import { deriveAbsoluteWeek } from '@/engine/core/absoluteWeek';
 
 /** One season in weeks — the v1 victor-reign window (adjudicable, see plan). */
-export const VICTOR_REIGN_WEEKS = 13;
+const VICTOR_REIGN_WEEKS = 13;
 
-export interface DeriveClaimsArgs {
+/**
+ * Inputs needed to derive one week of player challenge claims.
+ */
+interface DeriveClaimsArgs {
   week: number;
   playerStableId: string;
   playerChallenges: string[];
@@ -60,7 +63,10 @@ export function deriveClaims(args: DeriveClaimsArgs): ChallengeClaim[] {
   return claims;
 }
 
-export interface VictorEntitlement {
+/**
+ * Recorded entitlement texture for a warrior still inside their tournament-victor reign.
+ */
+interface VictorEntitlement {
   warriorId: string;
   stableId: string | undefined;
   tournamentId: string;

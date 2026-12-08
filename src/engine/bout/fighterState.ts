@@ -1,6 +1,5 @@
 import { FightingStyle, type BaseSkills } from '@/types/shared.types';
 import { SKILL_DR_KNEE, SKILL_DR_RATE } from '@/constants/combat';
-export { SKILL_DR_KNEE, SKILL_DR_RATE };
 import { type Warrior } from '@/types/warrior.types';
 import { type FightPlan } from '@/types/combat.types';
 import { type Trainer } from '@/types/state.types';

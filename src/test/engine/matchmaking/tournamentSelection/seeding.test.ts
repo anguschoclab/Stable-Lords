@@ -25,7 +25,12 @@ function field(n: number): Warrior[] {
   const warriors: Warrior[] = [];
   for (let i = 0; i < n; i++) {
     warriors.push(
-      makeTournamentWarrior(`w${i + 1}`, `Seed ${i + 1}`, FightingStyle.StrikingAttack, 'stable-x' as never)
+      makeTournamentWarrior(
+        `w${i + 1}`,
+        `Seed ${i + 1}`,
+        FightingStyle.StrikingAttack,
+        'stable-x' as never
+      )
     );
   }
   return warriors;
@@ -33,14 +38,20 @@ function field(n: number): Warrior[] {
 
 /** w1 is the realm's #1, w2 #2, ... — rankings in the shape buildTournament reads. */
 function rankingsFor(n: number) {
-  const entries: Record<string, { overallRank: number; classRank: number; compositeScore: number }> = {};
+  const entries: Record<
+    string,
+    { overallRank: number; classRank: number; compositeScore: number }
+  > = {};
   for (let i = 0; i < n; i++) {
     entries[`w${i + 1}`] = { overallRank: i + 1, classRank: i + 1, compositeScore: 200 - i };
   }
   return entries;
 }
 
-function roundOf(tourney: { bracket: { round: number; warriorIdA: unknown; warriorIdD: unknown }[] }, round: number) {
+function roundOf(
+  tourney: { bracket: { round: number; warriorIdA: unknown; warriorIdD: unknown }[] },
+  round: number
+) {
   return tourney.bracket.filter((b) => b.round === round);
 }
 
@@ -59,15 +70,14 @@ describe('bracket seeding — canonical positions (adjudicated canon)', () => {
     } as never);
     const r1 = roundOf(tourney, 1);
     const half = r1.length / 2;
-    const idxOf = (id: string) =>
-      r1.findIndex((b) => b.warriorIdA === id || b.warriorIdD === id);
+    const idxOf = (id: string) => r1.findIndex((b) => b.warriorIdA === id || b.warriorIdD === id);
     const s1 = idxOf('w1');
     const s2 = idxOf('w2');
     expect(s1).toBeGreaterThanOrEqual(0);
     expect(s2).toBeGreaterThanOrEqual(0);
     // Opposite halves: one in the first half of the round-1 bout list, the
     // other in the second — they cannot meet before the final.
-    expect((s1 < half) !== (s2 < half)).toBe(true);
+    expect(s1 < half !== s2 < half).toBe(true);
   });
 
   it('no two top-8 seeds meet in round 1 of a 64 field', () => {
@@ -154,7 +164,9 @@ describe('bracket seeding — canonical positions (adjudicated canon)', () => {
     }
     // every entrant still placed — the padding never drops real warriors
     const placed = new Set(
-      tourney.bracket.flatMap((b) => [b.warriorIdA as string, b.warriorIdD as string]).filter((x) => x !== 'bye')
+      tourney.bracket
+        .flatMap((b) => [b.warriorIdA as string, b.warriorIdD as string])
+        .filter((x) => x !== 'bye')
     );
     for (const w of warriors) expect(placed.has(w.id as string)).toBe(true);
   });

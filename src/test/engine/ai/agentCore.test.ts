@@ -199,10 +199,7 @@ describe('agentCore — computePlayerThreatLevel', () => {
     const state = {
       ...createMockState({
         roster: [{ id: 'w1' as any, status: 'Active' } as any],
-        rivals: [
-          { id: 'rF0', fame: 100 } as any,
-          { id: 'rF1', fame: 100 } as any,
-        ],
+        rivals: [{ id: 'rF0', fame: 100 } as any, { id: 'rF1', fame: 100 } as any],
         realmRankings: {
           w1: { overallRank: 1, classRank: 1, compositeScore: 100 },
           w2: { overallRank: 2, classRank: 2, compositeScore: 90 },

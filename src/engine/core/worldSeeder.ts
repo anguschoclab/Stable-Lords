@@ -14,10 +14,6 @@ import { generatePromoters } from '@/engine/promoters/promoterGenerator';
 import { WORLD_RIVAL_FLOOR, PROMOTERS_PER_STABLE, PROMOTER_COUNT_MIN } from '@/constants/world';
 import { computeRecruitPoolSize } from '@/engine/recruitment/recruitment';
 
-/**
- * Seed the world with initial rivals, recruits, and a starter player roster.
- * Bypasses the FTUE for headless simulation.
- */
 /** Opening player roster — 4 balanced warriors across the classic styles.
  *  Extracted from populateInitialWorld; consumes `rngService` in the exact
  *  order the inline block did (determinism-critical). */
@@ -51,6 +47,10 @@ function mintOpeningPlayerRoster(rngService: IRNGService, usedNames: Set<string>
   });
 }
 
+/**
+ * Seeds the world with initial rivals, recruits, promoters, and a starter player roster.
+ * Bypasses the FTUE for headless simulation while preserving seeded RNG draw order.
+ */
 export function populateInitialWorld(state: GameState, seed: number, rng?: IRNGService): GameState {
   const rngService = resolveRng(rng, seed);
   const usedNames = new Set<string>();
@@ -63,9 +63,7 @@ export function populateInitialWorld(state: GameState, seed: number, rng?: IRNGS
   // with rookies AND veterans instead of a uniform rookie blob. Dedicated
   // rng stream (seed+4) — no existing stream's consumption order changes.
   const ageRng = new SeededRNG(seed + 4);
-  const mintAges = Array.from({ length: WORLD_RIVAL_FLOOR }, () =>
-    Math.floor(ageRng.next() * 41)
-  );
+  const mintAges = Array.from({ length: WORLD_RIVAL_FLOOR }, () => Math.floor(ageRng.next() * 41));
   const rivals = generateRivalStables(WORLD_RIVAL_FLOOR, seed + 1, 0, undefined, {
     difficulty: state.worldOptions?.difficulty,
     mintAges,

@@ -55,6 +55,10 @@ const rosterRemovals = (state: GameState, value: WarriorId[]) => {
   state.roster = removeFromRoster(state.roster, value);
 };
 
+/**
+ * Applies roster additions in place, deduplicating warrior ids against every known
+ * collection and clamping additions to the active roster cap.
+ */
 const rosterAdditions = (state: GameState, value: Warrior[]) => {
   if (value.length === 0) return;
   // The funnel is the gatekeeper — impacts are the last line of defense:

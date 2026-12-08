@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T14:14:33.823Z",
+  "generatedAt": "2026-12-08T13:45:03.962Z",
   "isolated": [
     "src/test/_setup/bunViCompat.test.ts",
     "src/test/_setup/setup.regression.test.ts",
@@ -233,6 +233,7 @@
     "src/test/engine/sim/_seedProbe.slow.test.ts",
     "src/test/engine/sim/determinism.slow.test.ts",
     "src/test/engine/sim/harnessTruncation.slow.test.ts",
+    "src/test/engine/sim/worldCompetence.integration.slow.test.ts",
     "src/test/engine/sim/worldLiveness.integration.slow.test.ts",
     "src/test/engine/storage/archiveWorkerProxy.test.ts",
     "src/test/engine/storage/electronArchive.test.ts",

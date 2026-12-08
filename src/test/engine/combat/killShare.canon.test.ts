@@ -28,7 +28,12 @@ const OFFENSIVE = [
   FightingStyle.StrikingAttack,
 ];
 const STD = { ST: 15, CN: 15, SZ: 15, WT: 15, WL: 15, SP: 15, DF: 15 };
-const ROUNDS = 15;
+// 15 rounds left the canon pin hostage to binomial noise (7–14 kills per
+// ~130-win style sample; adjacent style shares overlapped by <1pp). 50 rounds
+// costs only ~2s in this headless harness and gives ~65–138 kills per
+// ~400–500-win sample — enough for the ordering assertions below to measure
+// style separation rather than seed artifacts.
+const ROUNDS = 50;
 
 /** Kills dealt / wins per style, every style seeing every other style ROUNDS times. */
 function killShares() {
@@ -99,8 +104,8 @@ describe('per-style kill-share differentiation (canon lethality)', () => {
     const sorted = [...STYLES].sort((a, b) => (share[a] ?? 0) - (share[b] ?? 0));
     // Noise-robust form: walls in the bottom half. Strict-bottom proved
     // unstable — post riposte-attack-check, PL's counter-driven kill power
-    // (counters can miss now) reads below TP's attrition-window kills, and
-    // 7-vs-14 kill counts on ~130-win samples are noise-prone either way.
+    // (counters can miss now) reads below TP's attrition-window kills. The
+    // 50-round sample keeps that ordering measurement out of the noise band.
     const bottomHalf = new Set(sorted.slice(0, 5));
     for (const wall of [FightingStyle.TotalParry, FightingStyle.WallOfSteel]) {
       expect(bottomHalf.has(wall), `${wall} in bottom half`).toBe(true);
@@ -122,8 +127,8 @@ describe('per-style kill-share differentiation (canon lethality)', () => {
   it('offensive styles kill at a higher share than both walls (noise-robust form)', () => {
     // 2026-12 re-pin — noise-robust form of the strict ordering. The strict
     // every-offensive-above-both-walls form proved statistically unsupportable
-    // at this harness's sample size: 7–14 kill counts on ~130-win samples
-    // carry ±2–4pp noise, and the pin sat on a knife-edge that tripped on
+    // at the old 15-round sample size: 7–14 kill counts on ~130-win samples
+    // carried ±2–4pp noise, and the pin sat on a knife-edge that tripped on
     // TWO independent deliberate wall improvements (shell-absorb experiment,
     // TP+2-vs-WS matrix edge) at 0.7pp margins — deep inside noise. The canon
     // signal (walls don't kill; ordering preserved) is carried by the

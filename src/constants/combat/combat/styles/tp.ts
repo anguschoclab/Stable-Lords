@@ -43,7 +43,7 @@ export const TP_TEMPO_OPENING = -1;
 export const TP_TEMPO_MID = 1;
 export const TP_TEMPO_LATE = 1;
 /** Total Parry endurance burn rate (1.0 = baseline) — the shell is cheap to hold. */
-export const TP_ENDURANCE_MULT = 0.9;
+export const TP_ENDURANCE_MULT = 0.92;
 
 // ─── Scumming tax ───────────────────────────────────────────────────────────
 /** Total Parry scumming tax (item 7, lever a'): multiplier on the ATTACKER's

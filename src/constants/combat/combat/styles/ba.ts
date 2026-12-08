@@ -8,6 +8,10 @@ export const BA_PARDEGRADE_ON_BLOCK = 0.5;
 export const BA_PARDEGRADE_CAP = 5;
 
 // ─── Passive ────────────────────────────────────────────────────────────────
+/** Bashing Attack passive: heavy-frame blocking bonus. The style cannot dodge or
+ *  riposte well; its defense is the big weapon/shield absorbing blows. World-only
+ *  in practice because fixture plans do not lean on the parry branch. */
+export const BA_PASSIVE_PAR = 5;
 /** Bashing Attack passive: momentum damage — min(baseCap + mastery bonus, hits/div). */
 export const BA_PASSIVE_MOMENTUM_DMG_CAP = 2;
 export const BA_PASSIVE_MOMENTUM_DMG_DIV = 2;

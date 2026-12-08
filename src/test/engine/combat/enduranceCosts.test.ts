@@ -229,7 +229,7 @@ describe('applyEnduranceCosts — surfaceMod.enduranceMult', () => {
 // ─── Full multiplicative chain ────────────────────────────────────────────────
 
 describe('applyEnduranceCosts — full multiplicative chain', () => {
-  it('style enduranceMult applies: TP (0.9) drains less than PR (1.04)', () => {
+  it('style enduranceMult applies: TP drains less than PR', () => {
     const tp = run({ fAStyle: FightingStyle.TotalParry, fAWeaponPenalty: 10, fDWeaponPenalty: 10 });
     const pr = run({
       fAStyle: FightingStyle.ParryRiposte,

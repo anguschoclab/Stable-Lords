@@ -24,9 +24,11 @@ export const PR_LOW_KD_RIPOSTE_PENALTY = 2;
 // ─── Passive ────────────────────────────────────────────────────────────────
 /** Parry-Riposte passive: opening-phase ATT drag — the style gives up the first exchange. */
 export const PR_PASSIVE_OPENING_ATT = -1;
-/** Parry-Riposte passive: flat parry and base riposte bonuses. */
-export const PR_PASSIVE_PAR = 4;
-export const PR_PASSIVE_RIP = 2;
+/** Parry-Riposte passive: flat parry and base riposte bonuses. Kept small so
+ *  developed-world riposte craft comes from skills and reads rather than a flat
+ *  shell bonus; the fixture is re-ratcheted through STYLE_PENALTIES. */
+export const PR_PASSIVE_PAR = 1;
+export const PR_PASSIVE_RIP = 1;
 /** Parry-Riposte passive: extra riposte once prior ripostes reach the streak. */
 export const PR_PASSIVE_RIP_STREAK_ADD = 1;
 export const PR_PASSIVE_RIP_STREAK_COUNT = 2;

@@ -2,6 +2,7 @@ import { FightingStyle } from '@/types/shared.types';
 import type { StyleStrategy } from '../types';
 import { EMPTY_PASSIVE, scale } from './shared';
 import {
+  BA_PASSIVE_PAR,
   BA_PASSIVE_MOMENTUM_DMG_CAP,
   BA_PASSIVE_MOMENTUM_DMG_DIV,
   BA_PASSIVE_STREAK_ATT,
@@ -42,6 +43,7 @@ export const bashingAttack: StyleStrategy = {
     return {
       ...EMPTY_PASSIVE,
       mastery: m.tier,
+      parBonus: BA_PASSIVE_PAR,
       dmgBonus: scale(momentumDmg, m) + (vsTP ? BA_PASSIVE_VS_TP_DMG : 0),
       attBonus:
         scale(ctx.consecutiveHits >= BA_PASSIVE_STREAK_HITS ? BA_PASSIVE_STREAK_ATT : 0, m) +

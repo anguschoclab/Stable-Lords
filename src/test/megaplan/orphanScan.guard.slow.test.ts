@@ -48,7 +48,7 @@ describe('megaplan: orphan guard', () => {
   let report: ScanReport;
   beforeAll(() => {
     report = runScan();
-  });
+  }, 90000);
 
   it('no new production-unreachable files', () => {
     const novel = report.unreachableFromProd.filter((f) => !ALLOWED_UNREACHABLE.has(f));

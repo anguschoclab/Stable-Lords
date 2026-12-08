@@ -63,6 +63,6 @@ describe('Avatar — portrait mode (V32)', () => {
   it('frames the portrait in the entity primary color', () => {
     const { container } = render(<Avatar portrait={portraitData()} size="md" />);
     const wrapper = container.firstChild as HTMLElement;
-    expect(wrapper.style.boxShadow).toContain('#6b7280');
+    expect(wrapper.style.boxShadow).toMatch(/#6b7280|rgb\(107,\s*114,\s*128\)/);
   });
 });

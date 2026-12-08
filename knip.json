@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/knip@6.37.0/schema.json",
+  "$schema": "https://unpkg.com/knip@6.49.0/schema.json",
   // Entry points knip can't infer: string-path references and ad-hoc runners.
   "entry": [
     // Referenced by electron/main.ts via path.join(__dirname, 'preload.js').

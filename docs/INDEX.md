@@ -51,6 +51,7 @@ UI design system:
 ## Engineering
 
 - [`testing.md`](engineering/testing.md) — test layout, tiers, and conventions
+- [`dependency-policy.md`](engineering/dependency-policy.md) — runtime/toolchain pins, release-age cooldown, Dependabot grouping, and audit exceptions
 - [`rng-policy.md`](engineering/rng-policy.md) — `Math.random` ban + seeded-RNG rules
 - [`mac-setup.md`](engineering/mac-setup.md) — Mac setup guide
 - [`pipeline-audit.md`](engineering/pipeline-audit.md) — time-advancement systems audit (guarded by `v14PipelineDocs`)

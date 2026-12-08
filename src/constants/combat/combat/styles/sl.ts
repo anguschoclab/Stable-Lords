@@ -16,6 +16,16 @@ export const SL_PASSIVE_FLURRY_HITS = 4;
 export const SL_PASSIVE_PAR = 1;
 export const SL_PASSIVE_ATT = 1;
 
+/** Flurry parry-bypass cap — the overwhelming-sequence ceiling. Mirrors
+ *  the AB shell-gap bypass cap: calibrated so the channel dents shell
+ *  matchups without touching parity defenses (which never trigger it). */
+export const SL_FLURRY_BYPASS_MAX = 4;
+/** INI divisor for the flurry bypass — the overwhelming quality of the
+ *  multi-angle sequence is TEMPO, not brute force. SL carries an INI
+ *  floor (11) precisely because initiative is the slasher's lifeline,
+ *  so the channel is live in the world where it matters. */
+export const SL_FLURRY_BYPASS_INI_DIVISOR = 12;
+
 // ─── Kill mechanic ──────────────────────────────────────────────────────────
 /** Slashing Attack kill mechanic: flurry kill bonus at the hits threshold. */
 export const SL_KILL_FLURRY_BONUS = 0.06;

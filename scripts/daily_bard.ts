@@ -1,6 +1,6 @@
 import { promises as fs } from 'fs';
 import path from 'path';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
 
 import { logger } from '@/utils/logger';
@@ -135,13 +135,9 @@ export function resolveNarrativeArray(
 
 export const DRY_RUN = process.env.DRY_RUN === 'true';
 
-let model: ReturnType<GoogleGenerativeAI['getGenerativeModel']> | null = null;
+let genAI: GoogleGenAI | null = null;
 if (!DRY_RUN && process.env.GEMINI_API_KEY) {
-  const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-  model = genAI.getGenerativeModel({
-    model: 'gemini-3-flash',
-    generationConfig: { responseMimeType: 'application/json' },
-  });
+  genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 }
 
 /**
@@ -213,7 +209,7 @@ export function fetch_narrative_deficits(data: ValidatedJSON): string[] {
 }
 
 /**
- * Calls Gemini 1.5 Flash to generate new templates for a specific deficit path.
+ * Calls Gemini Flash to generate new templates for a specific deficit path.
  */
 export async function request_bardic_inspiration(
   deficitPath: string,
@@ -238,12 +234,14 @@ TIER DEFINITIONS:
 Format your response as a JSON object with a single key "new_templates" which is an array of 5 unique strings.
 Context: You are writing for ${deficitPath}. ${context}`;
 
-  if (!DRY_RUN && model) {
+  if (!DRY_RUN && genAI) {
     try {
-      const result = await model.generateContent(
-        `${systemPrompt}\n\nGenerate 3 new templates for ${deficitPath}.`
-      );
-      return result.response.text();
+      const result = await genAI.models.generateContent({
+        model: 'gemini-3-flash',
+        contents: `${systemPrompt}\n\nGenerate 3 new templates for ${deficitPath}.`,
+        config: { responseMimeType: 'application/json' },
+      });
+      return result.text ?? '{}';
     } catch (error: unknown) {
       logger.error('Gemini API Error:', error instanceof Error ? error.message : String(error));
       return '{}';

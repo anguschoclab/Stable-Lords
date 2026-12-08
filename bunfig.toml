@@ -2,6 +2,10 @@
 # regardless of a developer's global ~/.npmrc (e.g. corporate artifactory mirrors).
 [install]
 registry = "https://registry.npmjs.org"
+# Supply-chain cooldown: freshly published npm releases are invisible to
+# installs/updates until they have existed for seven days. Emergency security
+# fixes can still be installed explicitly with --minimum-release-age=0.
+minimumReleaseAge = "7d"
 
 [test]
 # bunViPolyfill MUST precede bun-setup: setup.ts calls vi.unmock at top level,

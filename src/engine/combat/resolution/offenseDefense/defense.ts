@@ -23,6 +23,7 @@ import {
 import { getZonePenalty } from '../../mechanics/distanceResolution';
 import { accumulateGuardBreak } from '../guardBreak';
 import { aimedBlowParryBypass } from '../aimedBlow';
+import { slashingFlurryBypass } from '../slashingFlurry';
 import { getStyleWeatherModifier } from '@/constants/arena';
 import { FightingStyle } from '@/types/shared.types';
 import { styleRiposteBonus } from '../styleRiposteBonus';
@@ -168,7 +169,8 @@ function computeExtraDefPenalty(s: OffenseDefenseCtx): number {
     s.defDynTraitPar -
     s.defDynTraitDef +
     (def.parDegrade ?? 0) +
-    aimedBlowParryBypass(att, def)
+    aimedBlowParryBypass(att, def) +
+    slashingFlurryBypass(att, def)
   );
 }
 

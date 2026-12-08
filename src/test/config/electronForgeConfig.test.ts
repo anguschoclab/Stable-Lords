@@ -32,9 +32,11 @@ describe('electron-forge config accessibility', () => {
     }
   });
 
-  it('@google/generative-ai is in devDependencies, not dependencies', () => {
+  it('@google/genai is in devDependencies, not dependencies; the legacy SDK stays removed', () => {
+    expect(packageJson.dependencies).not.toHaveProperty('@google/genai');
+    expect(packageJson.devDependencies).toHaveProperty('@google/genai');
     expect(packageJson.dependencies).not.toHaveProperty('@google/generative-ai');
-    expect(packageJson.devDependencies).toHaveProperty('@google/generative-ai');
+    expect(packageJson.devDependencies).not.toHaveProperty('@google/generative-ai');
   });
 
   it('@testing-library/dom is in devDependencies, not dependencies', () => {

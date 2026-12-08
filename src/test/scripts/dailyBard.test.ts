@@ -46,14 +46,14 @@ beforeEach(() => {
   mockWriteFile = vi.spyOn(fsPromises, 'writeFile');
 });
 
-// Mock @google/generative-ai
-vi.mock('@google/generative-ai', () => ({
-  GoogleGenerativeAI: vi.fn().mockImplementation(() => ({
-    getGenerativeModel: vi.fn().mockReturnValue({
+// Mock @google/genai
+vi.mock('@google/genai', () => ({
+  GoogleGenAI: vi.fn().mockImplementation(() => ({
+    models: {
       generateContent: vi.fn().mockResolvedValue({
-        response: { text: () => '{"new_templates":["%A hits %D with %W in the %BP."]}' },
+        text: '{"new_templates":["%A hits %D with %W in the %BP."]}',
       }),
-    }),
+    },
   })),
 }));
 

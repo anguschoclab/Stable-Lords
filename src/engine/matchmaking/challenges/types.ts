@@ -5,10 +5,10 @@
  * DA warriors → bloodfeuds → tournament-victor challenges →
  * normal challenges (first, then second) → random.
  *
- * v1 is OBSERVABILITY-ONLY: claims are derived and recorded, nothing is
- * enforced yet — the ordering resolution lands in C3 against observed
- * claim texture. Semantics documented here are therefore recording
- * semantics; they sharpen before enforcement, never after.
+ * v1 enforcement covers player normal/bloodfeud claims through
+ * `resolveChallengeClaims` + `PromoterPass`. Tournament-victor persistence
+ * exists, but victor-directed targeting does not yet mint claims; DA stays
+ * vacuous until an arena-champion anchor exists.
  */
 import type { WarriorId } from '@/types/shared.types';
 

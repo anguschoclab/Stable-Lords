@@ -12,6 +12,19 @@
 - 🔵 **DUPLICATE** — functionally equivalent logic ships elsewhere.
 - ⚪ **PASS-THROUGH** — pure re-export/config surface; contains no logic.
 
+## Section A — Genuine orphans: integrate or delete
+
+*None flagged.*
+
+## Section B — Over-exports: zero external references (unexport candidates)
+
+All 🟣 **unique code that is already live** — used inside its own module by live siblings — but no file outside references it, not even tests. The code stays; only the `export` keyword goes. (Typecheck after; TS4058 may force a keep on types in live signatures.)
+
+| Symbol(s) | File | Notes |
+| --- | --- | --- |
+| `bandOf` | `src/engine/ai/plan/strategyLab.ts` | banding helpers for the strategy-memory grid — used by `recordPlanOutcome`, `pickStrategyTarget` |
+| `cellKey` | `src/engine/ai/plan/strategyLab.ts` | banding helpers for the strategy-memory grid — used by `recordPlanOutcome`, `pickStrategyTarget` |
+
 ## Duplication — alternate flows sharing an orphan's name
 
 The same symbol name is declared in other production files. `@score` is token-level body similarity: **identical** ≥0.9 (true duplicate — delete loses nothing), **divergent** 0.3–0.9 (alternate flow — the orphan carries its own semantics), **distinct** <0.3 (name collision only).
@@ -23,11 +36,7 @@ The same symbol name is declared in other production files. `@score` is token-le
 | `computeHP` | `src/engine/warrior/skillCalc.ts` | C | `src/data/terrabloodCharts.ts` @0.13 **distinct** |
 | `stableStats` | `src/hooks/useScoutingStableComparison.ts` | C | `src/pages/arenaHub/useArenaHubData.ts` @0.2 **distinct** |
 
-## Section A — Genuine orphans: integrate or delete
-
-*None flagged.*
-
-### Test-only lifecycle hooks 🟣 **UNIQUE** *(test infra — keep)*
+## Test-only lifecycle hooks 🟣 **UNIQUE** *(test infra — keep)*
 
 The only reset paths for module-level state between tests — product-dead but test-alive; deleting them breaks test isolation.
 
@@ -58,15 +67,6 @@ The only reset paths for module-level state between tests — product-dead but t
   (the bout path uses `warriorStateUpdater.ts` via `recordHandler.ts`)
   but `careerUpdate.test.ts` exercises it directly. **Recommendation:**
   **keep** — deleting breaks the career-update spec. |
-
-## Section B — Over-exports: zero external references (unexport candidates)
-
-All 🟣 **unique code that is already live** — used inside its own module by live siblings — but no file outside references it, not even tests. The code stays; only the `export` keyword goes. (Typecheck after; TS4058 may force a keep on types in live signatures.)
-
-| Symbol(s) | File | Notes |
-| --- | --- | --- |
-| `bandOf` | `src/engine/ai/plan/strategyLab.ts` | banding helpers for the strategy-memory grid — used by `recordPlanOutcome`, `pickStrategyTarget` |
-| `cellKey` | `src/engine/ai/plan/strategyLab.ts` | banding helpers for the strategy-memory grid — used by `recordPlanOutcome`, `pickStrategyTarget` |
 
 ## Section C — Test-visible exports: live code, no action needed
 

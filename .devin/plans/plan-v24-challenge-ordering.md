@@ -1,9 +1,9 @@
 # V24-F1/F4 — Canon challenge-ordering campaign (implementation-ready design)
 
-Opened 2026-12-04. Status: DESIGN — implementation deferred to a fresh session
-with full budget (campaign-scale: the claim model does not exist today).
-Mirrors the parallel campaign's item-10 discipline: do not start pipeline
-migrations late in a session.
+Opened 2026-12-04. Status: PARTIALLY LANDED — claim derivation, victor
+persistence, and PromoterPass enforcement for player normal/bloodfeud claims
+are live. Residual work: victor-directed targeting (TV claims), the C4
+funnel/determinism verification, and any future DA-anchor decision.
 
 ## Canon (M1, terrablood-canon-claims)
 

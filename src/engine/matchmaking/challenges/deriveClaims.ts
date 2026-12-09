@@ -2,8 +2,8 @@
  * deriveClaims — observability-first claim derivation (V24-F1 phase C2).
  *
  * Pure: reads the existing challenge/feud/victor state shapes and produces
- * the canon M1 claim records. Nothing consumes these for enforcement yet —
- * C3 designs the ordering resolution against the texture this records.
+ * the canon M1 claim records consumed by `PromoterPass` enforcement.
+ * Victor entitlements remain recording-only until victor-directed targeting exists.
  */
 import type { BloodfeudMark } from '@/types/state/gameState';
 import type { WarriorId } from '@/types/shared.types';

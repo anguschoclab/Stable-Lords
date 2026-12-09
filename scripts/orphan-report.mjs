@@ -629,32 +629,11 @@ export function generateOrphanReport(report, bucketsArg) {
         .map((f) => `\`${f.file}\` @${f.similarity} **${f.verdict}**`)
         .join('<br>'),
     ]);
-  if (flowRows.length) {
-    push("## Duplication — alternate flows sharing an orphan's name", '');
-    push(
-      'The same symbol name is declared in other production files. `@score` is token-level body similarity: **identical** ≥0.9 (true duplicate — delete loses nothing), **divergent** 0.3–0.9 (alternate flow — the orphan carries its own semantics), **distinct** <0.3 (name collision only).',
-      ''
-    );
-    table(['Symbol', 'Orphan file', 'Class', 'Alternate flow(s)'], flowRows);
-  }
-
   push('## Section A — Genuine orphans: integrate or delete', '');
   if (!sectionA.length) push('*None flagged.*', '');
   for (const { d, ann } of sectionA) {
     push(`### \`${d.symbol}\` — ${ann.title} ${ann.uniq}`, '');
     push(`- **File:** \`${d.file}\``, `- ${ann.body}`, '');
-  }
-
-  if (keepHooks.length) {
-    push('### Test-only lifecycle hooks 🟣 **UNIQUE** *(test infra — keep)*', '');
-    push(
-      'The only reset paths for module-level state between tests — product-dead but test-alive; deleting them breaks test isolation.',
-      ''
-    );
-    table(
-      ['Symbol', 'File', 'Verdict'],
-      keepHooks.map(({ d, ann }) => [`\`${d.symbol}\``, `\`${d.file}\``, ann.body])
-    );
   }
 
   push('## Section B — Over-exports: zero external references (unexport candidates)', '');
@@ -672,6 +651,27 @@ export function generateOrphanReport(report, bucketsArg) {
         SECTION_B_NOTES[d.file] || 'internal-use over-export',
       ])
     );
+
+  if (flowRows.length) {
+    push("## Duplication — alternate flows sharing an orphan's name", '');
+    push(
+      'The same symbol name is declared in other production files. `@score` is token-level body similarity: **identical** ≥0.9 (true duplicate — delete loses nothing), **divergent** 0.3–0.9 (alternate flow — the orphan carries its own semantics), **distinct** <0.3 (name collision only).',
+      ''
+    );
+    table(['Symbol', 'Orphan file', 'Class', 'Alternate flow(s)'], flowRows);
+  }
+
+  if (keepHooks.length) {
+    push('## Test-only lifecycle hooks 🟣 **UNIQUE** *(test infra — keep)*', '');
+    push(
+      'The only reset paths for module-level state between tests — product-dead but test-alive; deleting them breaks test isolation.',
+      ''
+    );
+    table(
+      ['Symbol', 'File', 'Verdict'],
+      keepHooks.map(({ d, ann }) => [`\`${d.symbol}\``, `\`${d.file}\``, ann.body])
+    );
+  }
 
   push('## Section C — Test-visible exports: live code, no action needed', '');
   push(

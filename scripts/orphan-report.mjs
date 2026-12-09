@@ -39,71 +39,6 @@ const UNIQ = {
 };
 
 const ANNOTATIONS = {
-  'src/engine/warrior/careerUpdate.ts::updateWarriorAfterBout': {
-    section: 'A',
-    uniq: UNIQ.uniqueSuperseded,
-    title: 'legacy post-bout updater',
-    body: [
-      '**What it is:** A "legacy-compatible function matching the signature of the',
-      'original `updateWarriorAfterBout`" (its own docstring). Wraps',
-      '`calculateCareerUpdate` + `applyCareerUpdate` + `flashyFlair`.',
-      '**Uniqueness:** not a pure duplicate — compared to the live',
-      '`warriorStateUpdater.ts` twin (`wasKilled` = killer, fatigue resets for the',
-      'killer, caller-computed fame deltas), this path treats `wasKilled` as the',
-      "*victim* (`isVictim` → `status: 'Dead'`, fatigue resets for the dead),",
-      'auto-computes fame +1 win/+3 kill, rolls epithet for any non-victim, and',
-      'overwrites `status` — semantics the current bout model deliberately moved',
-      'out (death status lives in `mortalityHandler`).',
-      '**Why orphaned:** production uses `warriorStateUpdater.ts` (via',
-      '`recordHandler.ts`) and `updateWarriorFromBoutOutcome` for tournaments;',
-      'only `src/test/engine/warrior/careerUpdate.test.ts` calls this wrapper.',
-      '**Recommendation:** **delete** — two same-named functions with divergent',
-      'semantics in neighboring modules is a footgun, not a fallback.',
-    ].join('\n  '),
-  },
-  'src/utils/math.ts::clamp01': {
-    section: 'A',
-    uniq: UNIQ.uniqueTrivial,
-    title: 'unused clamp-to-[0,1] helper',
-    body: [
-      '**Uniqueness:** sole *shared* implementation, but the behavior already',
-      'exists inline at 3 production sites (`AudioManager.ts` ×2,',
-      '`economy/weeklyBreakdown.ts`) using `Math.min(1, Math.max(0, …))`.',
-      '**Recommendation:** **delete or integrate** — either drop it or migrate',
-      'the 3 inline sites so it stops flagging.',
-    ].join('\n  '),
-  },
-  'src/utils/math.ts::lerp': {
-    section: 'A',
-    uniq: UNIQ.uniqueTrivial,
-    title: 'unused linear-interpolation helper',
-    body: [
-      '**Uniqueness:** the only `lerp` implementation — called solely by',
-      '`mapRange` (also orphaned) and tests. **Recommendation:** **delete**',
-      '(~15 lines + spec).',
-    ].join('\n  '),
-  },
-  'src/utils/math.ts::mapRange': {
-    section: 'A',
-    uniq: UNIQ.uniqueTrivial,
-    title: 'unused range-remap helper',
-    body: [
-      '**Uniqueness:** the only `mapRange` implementation — called solely by',
-      'tests. **Recommendation:** **delete** (~15 lines + spec).',
-    ].join('\n  '),
-  },
-  'src/engine/matchmaking/tournamentSelection.ts::TOURNAMENT_TIERS': {
-    section: 'A',
-    uniq: UNIQ.passThrough,
-    title: 'redundant re-export',
-    body: [
-      '**Uniqueness:** zero code — a one-line re-export of the constant in',
-      '`./tournamentSelection/core`; the real consumer',
-      '(`engine/advisor/tournamentAdvisor.ts`) deep-imports from `core` anyway.',
-      '**Recommendation:** **delete the re-export** (1 line) or route the',
-      'advisor through it — either direction is cheap.',
-    ].join('\n  '),
-  },
   'src/data/arenas/index.ts::resetArenaRegistry': {
     section: 'KEEP',
     uniq: UNIQ.unique,
@@ -178,18 +113,13 @@ const ANNOTATIONS = {
       '— deleting forces consumers onto a deep import.',
     ].join('\n  '),
   },
-  'src/engine/ai/plan/strategyLab.ts::RhythmBand': { section: 'B' },
   'src/engine/ai/plan/strategyLab.ts::bandOf': { section: 'B' },
   'src/engine/ai/plan/strategyLab.ts::cellKey': { section: 'B' },
-  'src/engine/ai/plan/strategyLab.ts::StrategyTarget': { section: 'B' },
-  'src/engine/warrior/designReview.ts::DesignReviewItem': { section: 'B' },
 };
 
 const SECTION_B_NOTES = {
   'src/engine/ai/plan/strategyLab.ts':
     'banding helpers for the strategy-memory grid — used by `recordPlanOutcome`, `pickStrategyTarget`',
-  'src/engine/warrior/designReview.ts':
-    'internal row type — used by `reviewWarriorDesign` (~22 uses)',
 };
 
 // ─── File collection (mirrors orphan-scan.mjs) ───────────────────────────────

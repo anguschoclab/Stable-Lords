@@ -84,9 +84,9 @@ export const MATCHUP_MATRIX: number[][] = [
   [-1, 0, -1, -1, -1, 0, -1, -1, -1, 0], // BA
   [-2, 1, 0, 0, 0, -1, -1, -1, 0, 0], // LU
   [-1, 1, 0, 0, 1, 1, 0, -1, 1, 1], // PL
-  [-1, 1, 1, 0, 0, 0, -1, 1, 1, 1], // PR
+  [-1, 1, 1, 0, 0, 0, 0, 1, 1, 1], // PR — vs SL zeroed: antisymmetric pair
   [-1, 0, 1, -1, 0, 0, 0, 1, 1, 2], // PS — +1 vs TP: calibration against the defensive-mirror hard-lock (item 7; dose-measured, keeps TP canon-favored ~71%)
-  [-2, 1, 1, 0, 1, 0, 0, -1, -1, 1], // SL
+  [-2, 1, 1, 0, 0, 0, 0, -1, -1, 1], // SL — vs PR zeroed: canon PR counters volume attackers, and the +1 compounded with SL's kill-window texture past the 80% hard-counter ceiling post-V22-D3
   [0, 1, 1, 1, -1, -1, 1, 0, 1, -1], // ST
   [-1, 1, 0, -1, 0, -1, 1, -1, 0, 2], // TP — +2 vs WS: canon scumming edge (item 7, dose-calibrated parity); −1 vs PS: antisymmetric pair
   [-3, 1, 0, -1, 0, -1, -1, 1, -2, 0], // WS — −2 vs TP: antisymmetric pair

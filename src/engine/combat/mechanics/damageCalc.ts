@@ -14,7 +14,7 @@ import { LOCATION_DAMAGE_MULT, LOCATION_KILL_MULT, type HitLocation } from './hi
 import { clamp } from '@/utils/math';
 
 /** Args for the canon hit-damage roll — see computeHitDamage. */
-export interface HitDamageArgs {
+interface HitDamageArgs {
   /** Attacker strength — the canon additive damage base. */
   st: number;
   /** Effective damage class (1–9). Integer part selects the class dice band;

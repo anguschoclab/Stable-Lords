@@ -26,13 +26,14 @@ describe('getMatchupBonus', () => {
     ).toBeDefined();
   });
 
-  it('gives Slashing Attack the edge over Parry-Riposte — canon "pretty tough" for rippers', () => {
-    expect(
-      getMatchupBonus(FightingStyle.SlashingAttack, FightingStyle.ParryRiposte)
-    ).toBeGreaterThan(0);
-    expect(getMatchupBonus(FightingStyle.ParryRiposte, FightingStyle.SlashingAttack)).toBeLessThan(
-      0
-    );
+  it('neutralizes the SL/PR matrix cell — canon edge carried by mechanics post-V22-D3', () => {
+    // Canon: slashers are "pretty tough" for rippers. Pre-D3 the +1/−1 matrix
+    // pair encoded that edge; post-D3 the decisive-damage mechanics carry it
+    // on their own (fixture SL-vs-PR 65% at matrix 0 — favored, not degenerate),
+    // and the +1 compounded past the 80% hard-counter ceiling. The matrix cell
+    // is deliberately zeroed; the canon direction is an outcome property.
+    expect(getMatchupBonus(FightingStyle.SlashingAttack, FightingStyle.ParryRiposte)).toBe(0);
+    expect(getMatchupBonus(FightingStyle.ParryRiposte, FightingStyle.SlashingAttack)).toBe(0);
   });
 });
 

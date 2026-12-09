@@ -91,9 +91,11 @@ Rewriting the damage scale invalidates **every** combat baseline:
     tune via documented surfaces FIRST (KILL_WINDOW scale is emergent-check, not
     canon — retuning it to restore kill rate is legitimate); damage params are
     canon and stay fixed. Record adjudications in
-    `docs/engineering/terrablood-canon-claims.md` C15 row → resolved.
-- **Phase 4**: spec-driven docs — `damageCalc.ts` docstring, V22 LEDGER C15 →
-  RESOLVED, BACKLOG §C row → §E.
+    `docs/engineering/terrablood-canon-claims.md` as a resolved combat-canon row
+    tracking archived V22 finding C15.
+- **Phase 4**: spec-driven docs — `damageCalc.ts` docstring, BACKLOG §C row → §E.
+  The archived V22 ledger stays verbatim per the frozen-archive rule; its C15
+  resolution is recorded in the living backlog/canon-claims register instead.
 
 ## V31 — 80/20 style-popularity matchup invariant (post-D3)
 
@@ -137,11 +139,14 @@ Rewriting the damage scale invalidates **every** combat baseline:
       `attacker.derived.damage` reachable; `weaponDamageBonus` (weaponStats.ts:39)
       is the existing weapon-add slot to merge into weapon variance; AB bypass +
       weather mults compose after soak — keep post-soak layers unchanged.
-- [ ] Phase 1: constants + rework
-- [ ] Phase 2: green battery + legacy spec repair
-- [ ] Phase 3: distribution re-ratchet
-- [ ] Phase 4: docs + backlog close
-- [ ] V31: re-measure cells post-D3 + retune
+- [x] Phase 1: constants + rework — landed in `28369e8d3`
+- [x] Phase 2: green battery + legacy spec repair — landed in `28369e8d3`
+- [x] Phase 3: distribution re-ratchet — landed in `a5cf6f13b`; fresh-world
+      measurement + adjudication logged below
+- [x] Phase 4: docs + backlog close — living backlog/canon-claims registers
+      updated; archived V22 ledger remains frozen history
+- [ ] V31: re-measure cells post-D3 + retune — the direction-A measurement is
+      complete, but the 80/20 invariant campaign remains open
 
 ## Session log — 2026-12-09 (direction A implementation, phases 1–2)
 
@@ -157,7 +162,7 @@ A+C adjudication in plan-9d365900c712131b):
   (canon never published numbers); anchored so a mid fixture warrior's mean
   damage is class-comparable to the old model.
 - `computeHitDamage` reworked: object args `{st, damageClass, weaponId,
-  location}`; class dice + weapon dice rolled in fixed order (class then
+location}`; class dice + weapon dice rolled in fixed order (class then
   weapon, exactly two rng consumptions per hit); canon-capped class 1–9 with
   over-cap/frac excess converting to flat damage so house bonuses never vanish.
 - `applyFlatMitigation` reworked: additive soak = armor weight + helm weight +
@@ -224,9 +229,9 @@ measurement + direction-A certification verdict, fixture/world docs.
 The 1000-week fresh world-diag run (population developed entirely under the
 canon damage model, seed 12345) re-skilled through balance-lab reads:
 
-  TP 62.4  PR 62.1  AB 59.4  PS 50.2  PL 49.4  WS 47.2  ST 37.4  BA 36.3
-  LU 34.9  SL 34.1 — spread 34.1–62.4; world kill 9.8% (in [8,14] band);
-  end causes KO 66.6 / Kill 9.8 / Stoppage 12.4 / Decision 11.1.
+TP 62.4 PR 62.1 AB 59.4 PS 50.2 PL 49.4 WS 47.2 ST 37.4 BA 36.3
+LU 34.9 SL 34.1 — spread 34.1–62.4; world kill 9.8% (in [8,14] band);
+end causes KO 66.6 / Kill 9.8 / Stoppage 12.4 / Decision 11.1.
 
 **The duopoly persists essentially unchanged** (stale-proxy read was TP 64.9/
 PR 61.8). Damage restoration is canon-correct on its own terms — the fixture
@@ -265,7 +270,6 @@ retrofit into V22-D3.
   × parallel load blew the 30s global hook budget — infrastructure, not
   mechanics).
 
-
 ### Fresh-world diagnostic texture (1000wk, seed 12345 — the next campaign's evidence base)
 
 World health long-run is FINE: stables 90 → 198 (max 200), roster fill
@@ -290,7 +294,6 @@ surfaces: (a) defeat-lethality symmetry — cracked shells should die more
 (canon texture: a cracked shell IS the decisive moment), (b) career-length
 economic compounding caps, (c) defensive development curve flattening.
 
-
 ### Phase-3 certification state (mid-reseed checkpoint)
 
 Fixed and verified: SL-PR cell 65% at final constants, fixture kill 21.2%
@@ -312,7 +315,6 @@ resolution.test.ts + balance.slow.test.ts + the two reseeded specs.
 EXCLUDE external-session files: plan-v24-challenge-ordering.md,
 MEGAPLAN_BACKLOG.md, orphan-report.md/mjs, deriveClaims.ts, types.ts.
 
-
 ### Watch item — competence-gradient compression post-D3
 
 The worldCompetence reseed sweep (16 seeds in-spec) found the pass rate
@@ -326,4 +328,3 @@ raise the luck share of weekly results, diluting management-skill
 expression. Not adjudicated this campaign — surfacing as a watch item
 for the next design round alongside the career-longevity asymmetry.
 Seed 11 re-baselined (gradient 1.635, all bars clear) per repo pattern.
-

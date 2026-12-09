@@ -18,9 +18,9 @@ import { describe, it, expect } from 'vitest';
  *   detail pages               → no primary CTA (contextual secondaries only)
  *   lore pages                 → no primary CTA (reading rooms)
  *
- * Landed contract: `PRIMARY_CTA_BY_ROUTE` + `resolvePrimaryCta` in
- * `src/components/layout/primaryCta.ts` — a route→CTA registry keyed on
- * pathname prefixes, consumed via `PrimaryCtaButton`/`useRegisterCtaAction`.
+ * Landed contract: `resolvePrimaryCta` in `src/components/layout/primaryCta.ts`
+ * — a route→CTA resolver keyed on pathname prefixes, consumed via
+ * `PrimaryCtaButton`/`useRegisterCtaAction`.
  */
 // Glob-load keeps a deleted registry a clean assertion red, not a
 // module-resolution crash (v11Dedup precedent).
@@ -32,23 +32,23 @@ async function loadRegistry(): Promise<Record<string, unknown> | null> {
 }
 
 describe('appShell per-route primary CTA (MEGAPLAN-L1)', () => {
-  it('exposes a CTA registry keyed by route prefix', async () => {
+  it('resolves the mandated CTA for each route prefix', async () => {
     const mod = await loadRegistry();
     expect(mod, 'primaryCta registry module missing').not.toBeNull();
-    const { PRIMARY_CTA_BY_ROUTE } = mod! as {
-      PRIMARY_CTA_BY_ROUTE: Record<string, { label: unknown }>;
+    const { resolvePrimaryCta } = mod! as {
+      resolvePrimaryCta: (p: string) => { label: unknown } | null;
     };
-    expect(PRIMARY_CTA_BY_ROUTE['/']).toMatchObject({
+    expect(resolvePrimaryCta('/')).toMatchObject({
       label: expect.stringMatching(/EXECUTE WEEK/i),
     });
-    expect(PRIMARY_CTA_BY_ROUTE['/stable/bouts']).toMatchObject({ label: /BEGIN CYCLE/ });
-    expect(PRIMARY_CTA_BY_ROUTE['/stable/arena']).toMatchObject({ label: /VIEW CARD/ });
-    expect(PRIMARY_CTA_BY_ROUTE['/world/tournaments']).toMatchObject({ label: /ADVANCE BRACKETS/ });
-    expect(PRIMARY_CTA_BY_ROUTE['/stable/training']).toMatchObject({ label: /COMMIT REGIMEN/ });
-    expect(PRIMARY_CTA_BY_ROUTE['/stable/planner']).toMatchObject({ label: /COMMIT REGIMEN/ });
-    expect(PRIMARY_CTA_BY_ROUTE['/stable/recruit']).toMatchObject({ label: /SIGN CONTRACT/ });
-    expect(PRIMARY_CTA_BY_ROUTE['/world/scouting']).toMatchObject({ label: /SIGN CONTRACT/ });
-    expect(PRIMARY_CTA_BY_ROUTE['/stable/offseason']).toMatchObject({ label: /CLOSE SEASON/ });
+    expect(resolvePrimaryCta('/stable/bouts')).toMatchObject({ label: /BEGIN CYCLE/ });
+    expect(resolvePrimaryCta('/stable/arena')).toMatchObject({ label: /VIEW CARD/ });
+    expect(resolvePrimaryCta('/world/tournaments')).toMatchObject({ label: /ADVANCE BRACKETS/ });
+    expect(resolvePrimaryCta('/stable/training')).toMatchObject({ label: /COMMIT REGIMEN/ });
+    expect(resolvePrimaryCta('/stable/planner')).toMatchObject({ label: /COMMIT REGIMEN/ });
+    expect(resolvePrimaryCta('/stable/recruit')).toMatchObject({ label: /SIGN CONTRACT/ });
+    expect(resolvePrimaryCta('/world/scouting')).toMatchObject({ label: /SIGN CONTRACT/ });
+    expect(resolvePrimaryCta('/stable/offseason')).toMatchObject({ label: /CLOSE SEASON/ });
   });
 
   it('resolves detail and lore routes to no primary CTA', async () => {

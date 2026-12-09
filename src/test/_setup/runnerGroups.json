@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T13:45:03.962Z",
+  "generatedAt": "2026-12-09T16:08:20.462Z",
   "isolated": [
     "src/test/_setup/bunViCompat.test.ts",
     "src/test/_setup/setup.regression.test.ts",
@@ -148,6 +148,7 @@
     "src/test/components/warrior/BiometricsTab.test.tsx",
     "src/test/components/warrior/CareerTimeline.test.tsx",
     "src/test/components/warrior/ChronicleTab.test.tsx",
+    "src/test/components/warrior/FavoritesCharting.test.ts",
     "src/test/components/warrior/MissionControlTab.test.tsx",
     "src/test/components/warrior/TrainingCardHeader.test.tsx",
     "src/test/components/warrior/TraitBadge.test.tsx",

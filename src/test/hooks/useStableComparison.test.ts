@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { makeWarrior } from '@/test/_fixtures/factories';
 import { renderHook, act } from '@testing-library/react';
-import { stableStats, useStableComparison } from '@/hooks/useScoutingStableComparison';
+import { useStableComparison } from '@/hooks/useScoutingStableComparison';
 import type { RivalStableData, Warrior, OwnerGrudge } from '@/types/game';
 import { FightingStyle } from '@/types/game';
 import type { StableId, GrudgeId, WarriorId } from '@/types/shared.types';
@@ -66,88 +66,6 @@ function createMockGrudge(
   } as OwnerGrudge;
 }
 
-describe('stableStats', () => {
-  it('returns rosterSize aliased from activeCount', () => {
-    const rival = createMockRival('r1', {
-      roster: [createMockWarrior('w1')],
-    });
-    const result = stableStats(rival);
-    expect(result.rosterSize).toBe(result.activeCount);
-  });
-
-  it('returns avgAttrs aliased from avgAttributes', () => {
-    const rival = createMockRival('r1', {
-      roster: [
-        createMockWarrior('w1', {
-          attributes: { ST: 12, CN: 10, SZ: 10, WT: 10, WL: 10, SP: 10, DF: 10 },
-        }),
-      ],
-    });
-    const result = stableStats(rival);
-    expect(result.avgAttrs).toBe(result.avgAttributes);
-    expect(result.avgAttrs.ST).toBe(12);
-  });
-
-  it('handles empty roster correctly', () => {
-    const rival = createMockRival('r1', { roster: [] });
-    const result = stableStats(rival);
-    expect(result.rosterSize).toBe(0);
-    expect(result.totalWins).toBe(0);
-    expect(result.totalLosses).toBe(0);
-    expect(result.totalKills).toBe(0);
-    expect(result.totalFame).toBe(0);
-    expect(result.avgFame).toBe(0);
-    expect(result.winRate).toBe(0);
-    expect(result.styleCounts).toEqual({});
-    expect(result.topWarrior).toBeNull();
-    expect(result.avgAttrs).toEqual({ ST: 0, CN: 0, SZ: 0, WT: 0, WL: 0, SP: 0, DF: 0 });
-  });
-
-  it('ignores non-active warriors', () => {
-    const rival = createMockRival('r1', {
-      roster: [
-        createMockWarrior('w1', {
-          status: 'Dead',
-          fame: 100,
-          career: { wins: 5, losses: 2, kills: 1 },
-        }),
-        createMockWarrior('w2', {
-          status: 'Retired',
-          fame: 200,
-          career: { wins: 10, losses: 1, kills: 2 },
-        }),
-      ],
-    });
-    const result = stableStats(rival);
-    expect(result.rosterSize).toBe(0);
-    expect(result.totalFame).toBe(0);
-    expect(result.totalWins).toBe(0);
-  });
-
-  it('preserves all base fields from calculateStableStats', () => {
-    const rival = createMockRival('r1', {
-      roster: [
-        createMockWarrior('w1', {
-          fame: 100,
-          career: { wins: 10, losses: 5, kills: 2 },
-          style: FightingStyle.BashingAttack,
-        }),
-      ],
-    });
-    const result = stableStats(rival);
-    expect(result.activeCount).toBe(1);
-    expect(result.totalWins).toBe(10);
-    expect(result.totalLosses).toBe(5);
-    expect(result.totalKills).toBe(2);
-    expect(result.totalFame).toBe(100);
-    expect(result.avgFame).toBe(100);
-    expect(result.winRate).toBe(67);
-    expect(result.styleCounts).toEqual({ [FightingStyle.BashingAttack]: 1 });
-    expect(result.topWarrior).not.toBeNull();
-    expect(result.topWarrior!.id).toBe('w1' as WarriorId);
-  });
-});
-
 describe('useStableComparison', () => {
   beforeEach(() => {
     applyStore();
@@ -177,7 +95,12 @@ describe('useStableComparison', () => {
 
   it('selects rival A and populates statsA', () => {
     const rival1 = createMockRival('r1', {
-      roster: [createMockWarrior('w1', { career: { wins: 5, losses: 3, kills: 1 } })],
+      roster: [
+        createMockWarrior('w1', {
+          career: { wins: 5, losses: 3, kills: 1 },
+          attributes: { ST: 12, CN: 10, SZ: 10, WT: 10, WL: 10, SP: 10, DF: 10 },
+        }),
+      ],
     });
     const rival2 = createMockRival('r2');
     const { result } = renderHook(() => useStableComparison([rival1, rival2]));
@@ -190,7 +113,35 @@ describe('useStableComparison', () => {
     expect(result.current.rivalA).toBe(rival1);
     expect(result.current.statsA).not.toBeNull();
     expect(result.current.statsA!.totalWins).toBe(5);
-    expect(result.current.statsA!.rosterSize).toBe(1);
+    expect(result.current.statsA!.rosterSize).toBe(result.current.statsA!.activeCount);
+    expect(result.current.statsA!.avgAttrs).toBe(result.current.statsA!.avgAttributes);
+    expect(result.current.statsA!.avgAttrs.ST).toBe(12);
+  });
+
+  it('ignores inactive warriors in derived stable stats', () => {
+    const rival1 = createMockRival('r1', {
+      roster: [
+        createMockWarrior('w1', {
+          status: 'Dead',
+          fame: 100,
+          career: { wins: 5, losses: 2, kills: 1 },
+        }),
+        createMockWarrior('w2', {
+          status: 'Retired',
+          fame: 200,
+          career: { wins: 10, losses: 1, kills: 2 },
+        }),
+      ],
+    });
+    const { result } = renderHook(() => useStableComparison([rival1]));
+
+    act(() => {
+      result.current.setIdA('r1');
+    });
+
+    expect(result.current.statsA!.rosterSize).toBe(0);
+    expect(result.current.statsA!.totalFame).toBe(0);
+    expect(result.current.statsA!.totalWins).toBe(0);
   });
 
   it('selects rival B and populates statsB', () => {

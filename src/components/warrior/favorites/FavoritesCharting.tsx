@@ -50,7 +50,7 @@ interface FavoritesChart {
 }
 
 /** Aggregates discovered favorites across the active roster. */
-export function buildFavoritesChart(warriors: Warrior[]): FavoritesChart {
+function buildFavoritesChart(warriors: Warrior[]): FavoritesChart {
   const withFavorites = warriors.filter((w) => isActive(w) && w.favorites);
   const weaponCounts = new Map<string, number>();
   const rhythmBands = new Map<string, number>();

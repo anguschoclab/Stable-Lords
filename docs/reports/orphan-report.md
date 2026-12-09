@@ -4,7 +4,7 @@
 **Scope:** all flagged `src/` exports + unreachable files + nav-hidden routes
 **Purpose:** product-owner triage — decide **integrate** (wire it in), **delete**, or **keep** per orphan.
 
-> **Ratchet status:** 185 src-scoped dead exports — under the 185 ratchet — guard green.
+> **Ratchet status:** 180 src-scoped dead exports — under the 180 ratchet — guard green.
 
 ## Uniqueness tags
 
@@ -20,10 +20,7 @@
 
 All 🟣 **unique code that is already live** — used inside its own module by live siblings — but no file outside references it, not even tests. The code stays; only the `export` keyword goes. (Typecheck after; TS4058 may force a keep on types in live signatures.)
 
-| Symbol(s) | File | Notes |
-| --- | --- | --- |
-| `bandOf` | `src/engine/ai/plan/strategyLab.ts` | banding helpers for the strategy-memory grid — used by `recordPlanOutcome`, `pickStrategyTarget` |
-| `cellKey` | `src/engine/ai/plan/strategyLab.ts` | banding helpers for the strategy-memory grid — used by `recordPlanOutcome`, `pickStrategyTarget` |
+*None flagged.*
 
 ## Duplication — alternate flows sharing an orphan's name
 
@@ -34,7 +31,6 @@ The same symbol name is declared in other production files. `@score` is token-le
 | `WarriorRadarChart` | `src/components/charts/WarriorRadarChart.tsx` | D-lazy | `src/components/warrior/BiometricsTab.tsx` @0.19 **distinct**<br>`src/components/WarriorDossier.tsx` @0.19 **distinct** |
 | `ArchiveConflictError` | `src/engine/storage/electronArchive.ts` | keep | `src/engine/storage/ArchiveConflictError.ts` @0 **distinct** |
 | `computeHP` | `src/engine/warrior/skillCalc.ts` | C | `src/data/terrabloodCharts.ts` @0.13 **distinct** |
-| `stableStats` | `src/hooks/useScoutingStableComparison.ts` | C | `src/pages/arenaHub/useArenaHubData.ts` @0.2 **distinct** |
 
 ## Test-only lifecycle hooks 🟣 **UNIQUE** *(test infra — keep)*
 
@@ -71,22 +67,6 @@ The only reset paths for module-level state between tests — product-dead but t
 ## Section C — Test-visible exports: live code, no action needed
 
 Every symbol below **runs in production** — called inside its own module by a live sibling. The `export` exists so unit/guard tests can pin internals directly (documented house pattern — see the ratchet comments in `orphanScan.guard.slow.test.ts`).
-
-### UI, hooks & state (11)
-
-| Symbol(s) | File | Live via (internal caller) | Alt-flow |
-| --- | --- | --- | --- |
-| `PRIMARY_CTA_BY_ROUTE` | `src/components/layout/primaryCta.ts` | resolvePrimaryCta, resolvePrimaryCtaKey | — |
-| `buildFavoritesChart` | `src/components/warrior/favorites/FavoritesCharting.tsx` | FavoritesCharting | — |
-| `stableStats` | `src/hooks/useScoutingStableComparison.ts` | useStableComparison | distinct |
-| `A11Y_KEY` | `src/lib/a11yPrefs.ts` | loadA11yPrefs, saveA11yPrefs | — |
-| `SfxType *(type)*` | `src/lib/AudioManager.ts` | AudioManager | — |
-| `AudioManager` | `src/lib/AudioManager.ts` | module scope | — |
-| `BIBLE_DOCS` | `src/lib/bibleIndex.ts` | BIBLE_SECTIONS | — |
-| `MOOD_TRAIL_LIMIT` | `src/pages/arenaHub/moodTrail.ts` | buildMoodTrail | — |
-| `BookmarkRow *(type)*` | `src/pages/bookmarks/groupBookmarks.ts` | BookmarkGroups, resolveBookmarkRow | — |
-| `CustomCreateData *(type)*` | `src/pages/Recruit/hooks/useRecruitActions.ts` | useRecruitActions | — |
-| `bookmarkKeySet` | `src/state/slices/bookmarksSlice.ts` | createBookmarksSlice | — |
 
 ### Data & schemas (16)
 
@@ -232,6 +212,19 @@ Every symbol below **runs in production** — called inside its own module by a 
 | `computeDamage` | `src/engine/warrior/skillCalc.ts` | computeDerivedStats | — |
 | `computeDerivedStats` | `src/engine/warrior/skillCalc.ts` | computeWarriorStats | — |
 
+### UI, hooks & state (8)
+
+| Symbol(s) | File | Live via (internal caller) | Alt-flow |
+| --- | --- | --- | --- |
+| `A11Y_KEY` | `src/lib/a11yPrefs.ts` | loadA11yPrefs, saveA11yPrefs | — |
+| `SfxType *(type)*` | `src/lib/AudioManager.ts` | AudioManager | — |
+| `AudioManager` | `src/lib/AudioManager.ts` | module scope | — |
+| `BIBLE_DOCS` | `src/lib/bibleIndex.ts` | BIBLE_SECTIONS | — |
+| `MOOD_TRAIL_LIMIT` | `src/pages/arenaHub/moodTrail.ts` | buildMoodTrail | — |
+| `BookmarkRow *(type)*` | `src/pages/bookmarks/groupBookmarks.ts` | BookmarkGroups, resolveBookmarkRow | — |
+| `CustomCreateData *(type)*` | `src/pages/Recruit/hooks/useRecruitActions.ts` | useRecruitActions | — |
+| `bookmarkKeySet` | `src/state/slices/bookmarksSlice.ts` | createBookmarksSlice | — |
+
 ## Section D — Scanner blind spots: live, no action
 
 ### D1. Lazy-loaded modules — false positives
@@ -317,9 +310,9 @@ Generated-library exports — the components ship their full part API even when 
 | Decision | Items | Unique code at stake |
 | --- | --- | --- |
 | **Delete / integrate** | 0 curated item(s) | see per-item tags above |
-| **Unexport** | 2 export(s) | 🟣 stays — code is live, only `export` goes |
-| **Keep** | 7 test-reset hook(s); 125 test-visible export(s); 51 blind spots | all unique, all live-or-test-infra |
-| **Guard hygiene** | ratchet: 185 / 185 | — |
-| **Duplication** | 4 orphan(s) with same-name alternate flow(s) | 0 identical · 0 divergent · 4 distinct |
+| **Unexport** | 0 export(s) | 🟣 stays — code is live, only `export` goes |
+| **Keep** | 7 test-reset hook(s); 122 test-visible export(s); 51 blind spots | all unique, all live-or-test-infra |
+| **Guard hygiene** | ratchet: 180 / 180 | — |
+| **Duplication** | 3 orphan(s) with same-name alternate flow(s) | 0 identical · 0 divergent · 3 distinct |
 
 *Regenerate with `node scripts/orphan-scan.mjs` (or `node scripts/orphan-report.mjs` against the last JSON). Curated verdicts live in `ANNOTATIONS` at the top of `scripts/orphan-report.mjs`.*

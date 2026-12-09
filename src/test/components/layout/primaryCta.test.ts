@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  PRIMARY_CTA_BY_ROUTE,
   resolvePrimaryCta,
   resolvePrimaryCtaKey,
   useCtaRegistry,
@@ -9,9 +8,10 @@ import {
 describe('primary CTA registry and route resolution', () => {
   it('resolves the longest registered route prefix', () => {
     expect(resolvePrimaryCtaKey('/stable/training/week-3')).toBe('/stable/training');
-    expect(resolvePrimaryCta('/stable/training/week-3')).toEqual(
-      PRIMARY_CTA_BY_ROUTE['/stable/training']
-    );
+    expect(resolvePrimaryCta('/stable/training/week-3')).toEqual({
+      label: 'COMMIT REGIMEN',
+      intent: 'advance',
+    });
   });
 
   it('suppresses CTAs on detail routes with two trailing segments', () => {

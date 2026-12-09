@@ -154,12 +154,18 @@ describe('megaplan: orphan guard', () => {
   // tranche, exported for worker context sharing), CustomCreateData,
   // MOOD_TRAIL_LIMIT. Flagged for the next orphan triage; none were carried
   // by the retired v-stamped specs.
+  // Tightened 185 → 180 (2026-12 orphan pass): unexported five internal-use
+  // symbols whose only external consumers were direct implementation pins —
+  // strategyLab bandOf/cellKey, PRIMARY_CTA_BY_ROUTE, buildFavoritesChart,
+  // and useScoutingStableComparison's stableStats. Their specs now exercise
+  // the public behavior surface instead (recordPlanOutcome, resolvePrimaryCta,
+  // the rendered chart, and useStableComparison).
   it('dead-export count does not grow past the V2 audit level', () => {
     const srcDead = report.deadExports.filter((d: { file: string }) => d.file.startsWith('src/'));
     expect(
       srcDead.length,
-      `dead exports grew past the V2 audit level (${srcDead.length} > 185) — ` +
+      `dead exports grew past the V2 audit level (${srcDead.length} > 180) — ` +
         `wire the new export or remove it:\n${srcDead.map((d: { file: string; symbol: string }) => `  ${d.file} :: ${d.symbol}`).join('\n')}`
-    ).toBeLessThanOrEqual(185);
+    ).toBeLessThanOrEqual(180);
   });
 });

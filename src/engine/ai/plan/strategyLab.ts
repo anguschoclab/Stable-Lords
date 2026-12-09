@@ -21,11 +21,11 @@ const BANDS: RhythmBand[] = ['VL', 'L', 'M', 'H', 'VH'];
 const BAND_MID: Record<RhythmBand, number> = { VL: 2, L: 4, M: 6, H: 8, VH: 10 };
 
 /** Map an OE/AL value (1-10) to its canon rhythm band. */
-export const bandOf = (v: number): RhythmBand =>
+const bandOf = (v: number): RhythmBand =>
   BANDS[Math.min(4, Math.max(0, Math.floor((v - 1) / 2)))] ?? 'VL';
 
 /** Ledger key for a plan — the band pair, e.g. "M/H". */
-export const cellKey = (oe: number, al: number): string => `${bandOf(oe)}/${bandOf(al)}`;
+const cellKey = (oe: number, al: number): string => `${bandOf(oe)}/${bandOf(al)}`;
 
 /** Deep-clone a ledger so outcome recording never mutates the source warrior. */
 export function cloneStrategyMemory(memory: StrategyMemory | undefined): StrategyMemory {

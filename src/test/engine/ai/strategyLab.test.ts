@@ -5,7 +5,7 @@
  * exploiting a loser. Evidence-driven, deterministic.
  */
 import { describe, it, expect } from 'vitest';
-import { pickStrategyTarget, cellKey, bandOf } from '@/engine/ai/plan/strategyLab';
+import { pickStrategyTarget, recordPlanOutcome } from '@/engine/ai/plan/strategyLab';
 import type { StrategyMemory } from '@/types/warrior.types';
 
 const mem = (cells: StrategyMemory['cells']): StrategyMemory => ({ cells });
@@ -54,12 +54,20 @@ describe('pickStrategyTarget — stuck detection', () => {
   });
 });
 
-describe('cellKey/bandOf', () => {
-  it('buckets OE/AL into the canon rhythm bands', () => {
-    expect(bandOf(1)).toBe('VL');
-    expect(bandOf(2)).toBe('VL');
-    expect(bandOf(5)).toBe('M');
-    expect(bandOf(10)).toBe('VH');
-    expect(cellKey(9, 3)).toBe('VH/L');
+describe('plan-cell bucketing', () => {
+  it('records outcomes into the canon rhythm-band cells', () => {
+    const cases: Array<[number, number, string]> = [
+      [1, 1, 'VL/VL'],
+      [2, 3, 'VL/L'],
+      [5, 6, 'M/M'],
+      [9, 3, 'VH/L'],
+      [10, 10, 'VH/VH'],
+    ];
+    for (const [oe, al, key] of cases) {
+      const memory: StrategyMemory = { cells: {} };
+      recordPlanOutcome(memory, oe, al, true);
+      expect(memory.cells[key]).toEqual({ w: 1, l: 0 });
+      expect(Object.keys(memory.cells)).toEqual([key]);
+    }
   });
 });

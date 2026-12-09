@@ -20,7 +20,7 @@ interface PrimaryCtaDef {
   to?: string;
 }
 
-export const PRIMARY_CTA_BY_ROUTE: Record<string, PrimaryCtaDef> = {
+const PRIMARY_CTA_BY_ROUTE: Record<string, PrimaryCtaDef> = {
   // `/` is the title screen (no app shell); `/stable` is the overview the
   // bible's "EXECUTE WEEK N" route maps to in this route table.
   '/': { label: 'EXECUTE WEEK', intent: 'advance' },

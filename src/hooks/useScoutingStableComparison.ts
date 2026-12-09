@@ -10,7 +10,7 @@ import { PERSONALITY_CLASH, PHILOSOPHY_PLAN_MODS } from '@/data/ownerData';
  * @param rival - The rival stable data.
  * @returns The stable statistics including roster size and average attributes.
  */
-export function stableStats(rival: RivalStableData) {
+function stableStats(rival: RivalStableData) {
   const stats = calculateStableStats(rival.roster);
   return {
     ...stats,

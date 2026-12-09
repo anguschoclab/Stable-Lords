@@ -113,13 +113,10 @@ const ANNOTATIONS = {
       '— deleting forces consumers onto a deep import.',
     ].join('\n  '),
   },
-  'src/engine/ai/plan/strategyLab.ts::bandOf': { section: 'B' },
-  'src/engine/ai/plan/strategyLab.ts::cellKey': { section: 'B' },
 };
 
 const SECTION_B_NOTES = {
-  'src/engine/ai/plan/strategyLab.ts':
-    'banding helpers for the strategy-memory grid — used by `recordPlanOutcome`, `pickStrategyTarget`',
+  // File-specific notes for future Section B rows; the generic fallback covers most.
 };
 
 // ─── File collection (mirrors orphan-scan.mjs) ───────────────────────────────

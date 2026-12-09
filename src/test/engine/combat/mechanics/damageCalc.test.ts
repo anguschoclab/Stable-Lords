@@ -4,35 +4,61 @@ import { KILL_WINDOW, KILL_WINDOW_ENDURANCE } from '@/constants/combat';
 
 describe('damageCalc mechanics', () => {
   describe('computeHitDamage', () => {
-    it('computes minimum damage with 0 rng', () => {
-      const rng = vi.fn().mockReturnValue(0.0); // Variance = 0.7
-      expect(computeHitDamage(rng, 10, 'chest')).toBe(12);
-    });
-
-    it('computes maximum damage with 1 rng', () => {
-      const rng = vi.fn().mockReturnValue(1.0); // Variance = 1.3
-      expect(computeHitDamage(rng, 10, 'chest')).toBe(22);
-    });
-
-    it('clamps damage to minimum 1', () => {
+    it('rolls minimum damage with 0 rng (min class/weapon dice)', () => {
       const rng = vi.fn().mockReturnValue(0.0);
-      expect(computeHitDamage(rng, -20, 'chest')).toBe(1);
+      // st 10 + class5 band {2,5} min 2 + weapon 0 = 12; chest x1.2 -> round(14.4) = 14
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'chest' })).toBe(14);
+    });
+
+    it('rolls maximum damage with ~1 rng (max class/weapon dice)', () => {
+      const rng = vi.fn().mockReturnValue(0.999999);
+      // st 10 + class5 max 5 = 15; chest x1.2 -> 18
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'chest' })).toBe(18);
+    });
+
+    it('clamps damage to minimum 1 (canon bounce)', () => {
+      const rng = vi.fn().mockReturnValue(0.0);
+      expect(computeHitDamage(rng, { st: 0, damageClass: 1, location: 'chest' })).toBe(1);
     });
 
     it('falls back to 1.0 locMult if location missing in LOCATION_DAMAGE_MULT', () => {
-      const rng = vi.fn().mockReturnValue(0.5); // Variance = 1.0
-      expect(computeHitDamage(rng, 10, 'unknown' as any)).toBe(14);
+      const rng = vi.fn().mockReturnValue(0.0);
+      // base 12 at x1.0
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'unknown' as any })).toBe(12);
     });
 
-    it('calculates damage correctly for minimum variance (head)', () => {
+    it('applies the head multiplier (x1.5)', () => {
       const minRng = vi.fn().mockReturnValue(0.0);
-      expect(computeHitDamage(minRng, 10, 'head')).toBe(15);
+      // base 12 x1.5 = 18
+      expect(computeHitDamage(minRng, { st: 10, damageClass: 5, location: 'head' })).toBe(18);
     });
 
-    it('uses 1.0 multiplier for unknown or limb locations', () => {
-      const midRng = vi.fn().mockReturnValue(0.5); // variance = 1.0
-      expect(computeHitDamage(midRng, 6, 'left arm')).toBe(10);
-      expect(computeHitDamage(midRng, 6, 'right leg')).toBe(10);
+    it('uses 1.0 multiplier for limb locations', () => {
+      const rng = vi.fn().mockReturnValue(0.0);
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'left arm' })).toBe(12);
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'right leg' })).toBe(12);
+    });
+
+    it('scales the base additively with ST (canon)', () => {
+      const rng = vi.fn().mockReturnValue(0.0);
+      const weak = computeHitDamage(rng, { st: 5, damageClass: 5, location: 'chest' });
+      const strong = computeHitDamage(rng, { st: 20, damageClass: 5, location: 'chest' });
+      // (5+2)x1.2=8.4->8 vs (20+2)x1.2=26.4->26
+      expect(weak).toBe(8);
+      expect(strong).toBe(26);
+    });
+
+    it('adds weapon dice on top (armed beats unarmed at max roll)', () => {
+      const maxRng = vi.fn().mockReturnValue(0.999999);
+      const unarmed = computeHitDamage(maxRng, { st: 10, damageClass: 5, location: 'chest' });
+      const armed = computeHitDamage(maxRng, {
+        st: 10,
+        damageClass: 5,
+        weaponId: 'greatsword',
+        location: 'chest',
+      });
+      // greatsword band {2,6} max 6 -> +6 x1.2 = +7.2 -> +7
+      expect(armed).toBeGreaterThan(unarmed);
     });
   });
 
@@ -452,34 +478,47 @@ describe('damageCalc mechanics', () => {
   // ─── Phase 4: Edge cases & boundary tests ────────────────────────────────────
 
   describe('computeHitDamage edge cases', () => {
-    it('computes damage correctly for damageClass = 0', () => {
-      const rng = vi.fn().mockReturnValue(0.0); // Variance = 0.7
-      // base = 0 + 4 = 4, chest mult = 1.2, variance = 0.7 → round(4 * 1.2 * 0.7) = round(3.36) = 3
-      expect(computeHitDamage(rng, 0, 'chest')).toBe(3);
+    it('rolls class 1 (Little) at the narrow band', () => {
+      const rng = vi.fn().mockReturnValue(0.0);
+      // st 10 + class1 band {0,1} min 0 = 10; chest x1.2 = 12
+      expect(computeHitDamage(rng, { st: 10, damageClass: 1, location: 'chest' })).toBe(12);
     });
 
     it('computes damage correctly for abdomen location (mult = 1.1)', () => {
-      const rng = vi.fn().mockReturnValue(0.0); // Variance = 0.7
-      // base = 10 + 4 = 14, abdomen mult = 1.1, variance = 0.7 → round(14 * 1.1 * 0.7) = round(10.78) = 11
-      expect(computeHitDamage(rng, 10, 'abdomen')).toBe(11);
+      const rng = vi.fn().mockReturnValue(0.0);
+      // base 12 x1.1 = 13.2 -> 13
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'abdomen' })).toBe(13);
     });
 
     it('computes damage correctly for all 7 HitLocation values', () => {
-      const rng = vi.fn().mockReturnValue(0.5); // Variance = 1.0
-      // base = 10 + 4 = 14, variance = 1.0 → round(14 * locMult * 1.0)
-      expect(computeHitDamage(rng, 10, 'head')).toBe(21); // 1.5
-      expect(computeHitDamage(rng, 10, 'chest')).toBe(17); // 1.2
-      expect(computeHitDamage(rng, 10, 'abdomen')).toBe(15); // 1.1
-      expect(computeHitDamage(rng, 10, 'right arm')).toBe(14); // 1.0
-      expect(computeHitDamage(rng, 10, 'left arm')).toBe(14); // 1.0
-      expect(computeHitDamage(rng, 10, 'right leg')).toBe(14); // 1.0
-      expect(computeHitDamage(rng, 10, 'left leg')).toBe(14); // 1.0
+      const rng = vi.fn().mockReturnValue(0.0);
+      // base = st 10 + class5 min 2 = 12, scaled by locMult
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'head' })).toBe(18); // 1.5
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'chest' })).toBe(14); // 1.2
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'abdomen' })).toBe(13); // 1.1
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'right arm' })).toBe(12); // 1.0
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'left arm' })).toBe(12); // 1.0
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'right leg' })).toBe(12); // 1.0
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'left leg' })).toBe(12); // 1.0
     });
 
-    it('scales linearly with high damageClass = 50', () => {
-      const rng = vi.fn().mockReturnValue(0.5); // Variance = 1.0
-      // base = 50 + 4 = 54, chest mult = 1.2, variance = 1.0 → round(54 * 1.2 * 1.0) = round(64.8) = 65
-      expect(computeHitDamage(rng, 50, 'chest')).toBe(65);
+    it('converts over-cap class excess (canon max 9) to flat damage', () => {
+      const rng = vi.fn().mockReturnValue(0.0);
+      // class 50 -> band 9 min 4, flat excess 50-9=41: (10+4+41)x1.2 = 66
+      expect(computeHitDamage(rng, { st: 10, damageClass: 50, location: 'chest' })).toBe(66);
+    });
+
+    it('carries fractional class as flat damage', () => {
+      const rng = vi.fn().mockReturnValue(0.0);
+      // class 4.5 -> band 4 min 1, flat 0.5: (10+1+0.5)x1.2 = 13.8 -> 14
+      expect(computeHitDamage(rng, { st: 10, damageClass: 4.5, location: 'chest' })).toBe(14);
+    });
+
+    it('widens spread as damage class rises (canon ± variance)', () => {
+      const spread = (damageClass: number) =>
+        computeHitDamage(vi.fn().mockReturnValue(0.999999), { st: 12, damageClass, location: 'chest' }) -
+        computeHitDamage(vi.fn().mockReturnValue(0.0), { st: 12, damageClass, location: 'chest' });
+      expect(spread(8)).toBeGreaterThan(spread(1));
     });
   });
 
@@ -734,38 +773,27 @@ describe('damageCalc mechanics', () => {
 
 describe('Damage Calculation', () => {
   describe('computeHitDamage', () => {
-    it('calculates damage based on class, location, and rng', () => {
-      const rng = vi.fn().mockReturnValue(0.5); // mid variance = 1.0
-      // base = 10 + 4 = 14
-      // locMult (chest) = 1.2
-      // variance = 1.0
-      // expected = 14 * 1.2 * 1.0 = 16.8 -> 17
-      expect(computeHitDamage(rng, 10, 'chest')).toBe(17);
+    it('calculates damage from ST + class dice + location', () => {
+      const rng = vi.fn().mockReturnValue(0.5);
+      // st 10 + class5 band {2,5} roll 2+floor(0.5*4)=4 -> base 14, chest x1.2 = 16.8 -> 17
+      expect(computeHitDamage(rng, { st: 10, damageClass: 5, location: 'chest' })).toBe(17);
     });
 
-    it('applies max variance', () => {
-      const rng = vi.fn().mockReturnValue(1.0); // max variance = 1.3
-      // base = 5 + 4 = 9
-      // locMult (head) = 1.5
-      // variance = 1.3
-      // expected = 9 * 1.5 * 1.3 = 17.55 -> 18
-      expect(computeHitDamage(rng, 5, 'head')).toBe(18);
+    it('rolls the top of the class band at max rng', () => {
+      const rng = vi.fn().mockReturnValue(0.999999);
+      // st 5 + class5 max 5 = 10, head x1.5 = 15
+      expect(computeHitDamage(rng, { st: 5, damageClass: 5, location: 'head' })).toBe(15);
     });
 
-    it('applies min variance and defaults missing location mult to 1.0', () => {
-      const rng = vi.fn().mockReturnValue(0.0); // min variance = 0.7
-      // base = 5 + 4 = 9
-      // locMult ('unknown' not possible due to types, but testing default path if needed via cast)
-      // We use an arm location which has 1.0 mult
-      // expected = 9 * 1.0 * 0.7 = 6.3 -> 6
-      expect(computeHitDamage(rng, 5, 'right arm')).toBe(6);
+    it('applies min dice and the 1.0 limb multiplier', () => {
+      const rng = vi.fn().mockReturnValue(0.0);
+      // st 5 + class5 min 2 = 7, arm x1.0 = 7
+      expect(computeHitDamage(rng, { st: 5, damageClass: 5, location: 'right arm' })).toBe(7);
     });
 
-    it('floors at 1 damage', () => {
-      const rng = vi.fn().mockReturnValue(0.0); // min variance = 0.7
-      // damageClass = -10 -> base = -6
-      // expected = max(1, -6 * 1.0 * 0.7) = 1
-      expect(computeHitDamage(rng, -10, 'chest')).toBe(1);
+    it('floors at 1 damage (canon bounce)', () => {
+      const rng = vi.fn().mockReturnValue(0.0);
+      expect(computeHitDamage(rng, { st: 0, damageClass: -10, location: 'chest' })).toBe(1);
     });
   });
 

@@ -465,7 +465,23 @@ describe('simulateFight — equipment modifiers', () => {
           },
         }
       );
-    const wNoShield = makeWarrior('Attacker', FightingStyle.StrikingAttack, { ST: 14 });
+    // V22-D3 fixture: the canon additive soak (base 12 + armor weight) means
+    // mid-ST attackers mostly bounce off ACM+helm regardless of the shield —
+    // the shield's marginal value is only visible when the attacker penetrates,
+    // so the fixture attacker is a canonical heavy hitter (ST 20, greatsword).
+    const wNoShield = makeWarrior(
+      'Attacker',
+      FightingStyle.StrikingAttack,
+      { ST: 20 },
+      {
+        equipment: {
+          weapon: 'greatsword',
+          armor: 'none_armor',
+          helm: 'none_helm',
+          shield: 'none_shield',
+        },
+      }
+    );
 
     // A pure wall has ~no offense, so scoreboard wins are rare — the shield's
     // defensive value shows up as fewer brutal finishes: blows that would KO

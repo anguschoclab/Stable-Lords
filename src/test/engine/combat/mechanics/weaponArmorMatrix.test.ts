@@ -1,120 +1,65 @@
 /**
- * V24-F2 — weapon × armor interaction matrix (full adjudication).
+ * V24-F2 canon armor interactions — additive form (V22-D3).
  *
- * Canon basis for every explicit cell + dtype baseline (documented in
- * src/constants/combat/combat/weaponArmorMatrix.ts):
- *  - reality.com armor texts: ALE "reduces rather than stops"; APL cushions
- *    smashing blows but is readily chopped/punctured; ARM absorbs crushing
- *    blows, disadvantaged vs long thin blades; ASM deflects slashes but has
- *    chinks that smash/pierce; ACM = heavier well-designed ringmail (same
- *    strengths/weaknesses, greater degree); APM weak-spot attackers fare
- *    slightly worse, one weapon (DA) fares well; APA — lighter weapons and
- *    the Mordant longspear bounce, but shells get smashed.
- *  - Assur "Which Weapons vs Which Armors?": bash sweet spot vs ASM, not as
- *    good vs APM/APA; DA surprisingly good vs APA/APM; LO among weapons that
- *    struggle vs APA/APM; slash > bash/lunge overall.
- *  - Jalopy: DA "poor or ineffective at ASM or higher" — reconciled with
- *    Assur as a mid-armor penalty, plate parity.
- *
- * The ARM row was canon-inverted pre-F2 ({slash:0.9, pierce:0.9, bash:1.1}) —
- * crushing (bash) is what ringmail ABSORBS and thin blades (pierce) are its
- * disadvantage. These tests pin the corrected direction.
+ * The multiplicative weapon × armor matrix became additive soak bonuses in
+ * the Pagan-literal damage model (soak = weight + 12 + type + weapon). Same
+ * canon basis, same directionality — documented in
+ * src/constants/combat/combat/damageModel.ts. These specs pin the converted
+ * behavior: penalized weapons penetrate less armor, never more.
  */
 import { describe, it, expect } from 'vitest';
-import { applyArmorTypeMod } from '@/engine/combat/mechanics/weaponArmor';
-import { WEAPON_ARMOR_MATRIX } from '@/constants/combat';
+import { applyFlatMitigation } from '@/engine/combat/mechanics/weaponArmor';
+import { WEAPON_ARMOR_SOAK_BONUS, ARMOR_TYPE_BONUS } from '@/constants/combat';
 
-describe('WEAPON_ARMOR_MATRIX structure', () => {
-  it('is keyed by weapon id → canon armor id → number | "dtype-inherit"', () => {
-    for (const [weaponId, row] of Object.entries(WEAPON_ARMOR_MATRIX)) {
+const through = (dmg: number, armor: string, weapon: string) =>
+  applyFlatMitigation(dmg, armor, undefined, undefined, weapon);
+
+describe('WEAPON_ARMOR_SOAK_BONUS structure', () => {
+  it('is keyed by weapon id → canon armor id → positive integer bonus', () => {
+    for (const [weaponId, row] of Object.entries(WEAPON_ARMOR_SOAK_BONUS)) {
       expect(typeof weaponId).toBe('string');
-      for (const [armorId, cell] of Object.entries(row)) {
+      for (const [armorId, bonus] of Object.entries(row)) {
         expect(armorId).toMatch(/^(none_armor|ALE|APL|ARM|ASM|ACM|APM|APA)$/);
-        expect(typeof cell === 'number' ? cell > 0 : cell === 'dtype-inherit').toBe(true);
+        expect(bonus).toBeGreaterThan(0);
       }
     }
   });
 
-  it('every canon armor id appearing in the matrix is a real armor row', async () => {
-    const { ARMORS } = await import('@/data/equipment/armor');
-    const valid = new Set(ARMORS.map((a) => a.id));
-    for (const row of Object.values(WEAPON_ARMOR_MATRIX)) {
-      for (const armorId of Object.keys(row)) {
-        expect(valid.has(armorId), `matrix armor id ${armorId}`).toBe(true);
+  it('type bonuses are positive-only (a weakness is no bonus, never a reduction)', () => {
+    for (const row of Object.values(ARMOR_TYPE_BONUS)) {
+      for (const bonus of Object.values(row)) {
+        expect(bonus).toBeGreaterThanOrEqual(0);
       }
     }
   });
 });
 
-describe('explicit canon cells (cell factor × armor dtype baseline)', () => {
-  it.each([
-    // Jalopy mid-armor penalty, reconciled with Assur's plate exception
-    ['dagger', 'ASM', 81], // 0.70 × ASM pierce 1.15
-    ['dagger', 'ACM', 81], // 0.70 × ACM pierce 1.15
-    ['dagger', 'APM', 85], // 1.0 × APM pierce 0.85 — plate parity IS the exception
-    ['dagger', 'APA', 80], // 1.0 × APA pierce 0.80
-    // reality.com: lighter weapons bounce off the APA shell
-    ['epee', 'APA', 68], // 0.85 × APA pierce 0.80
-    ['hatchet', 'APA', 68], // 0.85 × APA slash 0.80
-    ['short_sword', 'APA', 68], // 0.85 × APA slash 0.80
-    ['fist', 'APA', 60], // 0.70 × APA bash 0.85 → round(59.5)=60
-    // reality.com: the Mordant longspear bounces off plate armor
-    ['long_spear', 'APA', 56], // 0.70 × APA pierce 0.80
-    // Assur: LO included among weapons that struggle vs APM/APA
-    ['longsword', 'APM', 77], // 0.90 × APM slash 0.85 → round(76.5)=77
-    ['longsword', 'APA', 68], // 0.85 × APA slash 0.80
-  ])('%s vs %s → %d', (weapon, armor, expected) => {
-    expect(applyArmorTypeMod(100, weapon, armor)).toBe(expected);
-  });
-});
-
-describe('dtype-inherit fallthrough', () => {
-  it('weapons without a matrix row use ARMOR_TYPE_MULT by dtype', () => {
-    // scimitar=slash has no matrix row → ASM slash 0.8
-    expect(applyArmorTypeMod(100, 'scimitar', 'ASM')).toBe(80);
-    // battle_axe=slash no row → APM slash 0.85
-    expect(applyArmorTypeMod(100, 'battle_axe', 'APM')).toBe(85);
+describe('explicit canon cells in additive form', () => {
+  it('dagger is poor at scale/chain — less damage through than an unpenalized blade', () => {
+    // dagger pays +2 weapon-specific soak at ASM/ACM; epee (same pierce type)
+    // pays none — the type-controlled comparison isolates the weapon penalty
+    expect(through(100, 'ASM', 'dagger')).toBeLessThan(through(100, 'ASM', 'epee'));
+    expect(through(100, 'ACM', 'dagger')).toBeLessThan(through(100, 'ACM', 'epee'));
   });
 
-  it('a "dtype-inherit" cell resolves to the dtype baseline, not identity', () => {
-    // epee=pierce has an APA cell but inherits elsewhere — e.g. ARM pierce 1.1
-    expect(applyArmorTypeMod(100, 'epee', 'ARM')).toBe(110);
-  });
-});
-
-describe('ARM row — canon-corrected (F2 core fix)', () => {
-  it('ringmail absorbs crushing (bash) damage: bash mult < 1', () => {
-    // mace=bash → ARM bash 0.85 (was inverted 1.1)
-    expect(applyArmorTypeMod(100, 'mace', 'ARM')).toBe(85);
-    expect(applyArmorTypeMod(100, 'maul', 'ARM')).toBeLessThan(100);
+  it('dagger holds parity vs the plate tiers (Assur exception — no extra soak)', () => {
+    // No weapon-specific bonus vs APM/APA — only the shared type baseline applies
+    expect(WEAPON_ARMOR_SOAK_BONUS['dagger']?.['APM'] ?? 0).toBe(0);
+    expect(WEAPON_ARMOR_SOAK_BONUS['dagger']?.['APA'] ?? 0).toBe(0);
   });
 
-  it('ringmail is disadvantaged vs long thin blades: pierce mult > 1', () => {
-    // dagger=pierce → ARM pierce 1.1 (was inverted 0.9)
-    expect(applyArmorTypeMod(100, 'dagger', 'ARM')).toBe(110);
-    expect(applyArmorTypeMod(100, 'epee', 'ARM')).toBe(110);
-    expect(applyArmorTypeMod(100, 'short_spear', 'ARM')).toBe(110);
-  });
-});
-
-describe('identity / edge cases', () => {
-  it('no weapon or no armor → unchanged', () => {
-    expect(applyArmorTypeMod(100, undefined, 'ARM')).toBe(100);
-    expect(applyArmorTypeMod(100, 'longsword', undefined)).toBe(100);
-    expect(applyArmorTypeMod(100, 'longsword', 'none_armor')).toBe(100);
-  });
-
-  it('shield weapons ("none" dtype) skip the armor lookup entirely', () => {
-    for (const shield of ['small_shield', 'medium_shield', 'large_shield']) {
-      expect(applyArmorTypeMod(50, shield, 'APA')).toBe(50);
+  it('light blades bounce off the APA shell (extra soak)', () => {
+    for (const weapon of ['epee', 'hatchet', 'short_sword']) {
+      expect(through(100, 'APA', weapon)).toBeLessThan(through(100, 'APM', weapon));
     }
   });
 
-  it('unknown weapon id → unchanged', () => {
-    expect(applyArmorTypeMod(100, 'magic_sword', 'APA')).toBe(100);
+  it('the Mordant longspear bounces off plate (canon)', () => {
+    expect(WEAPON_ARMOR_SOAK_BONUS['long_spear']?.['APA']).toBeGreaterThan(0);
   });
 
-  it('unknown armor id → dtype table miss → unchanged', () => {
-    expect(applyArmorTypeMod(100, 'longsword', 'mythril')).toBe(100);
+  it('bash penetrates plate best — shells get smashed', () => {
+    // APA type bonuses: slash 2, pierce 2, bash 1 — bash is the weakest defense
+    expect(through(100, 'APA', 'mace')).toBeGreaterThan(through(100, 'APA', 'dagger'));
   });
 });

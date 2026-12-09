@@ -9,7 +9,7 @@
 import { describe, it, expect } from 'vitest';
 import { simulateFight, defaultPlanForWarrior } from '@/engine/simulate';
 import { FightingStyle, type Warrior, type FightPlan } from '@/types/game';
-import { applyArmorTypeMod } from '@/engine/combat/mechanics/combatDamage';
+import { applyFlatMitigation } from '@/engine/combat/mechanics/combatDamage';
 import { styleRiposteBonus } from '@/engine/combat/resolution/resolution';
 import type { FighterState } from '@/engine/combat/resolution/types';
 import { FightingStyle as FS } from '@/types/shared.types';
@@ -44,29 +44,28 @@ function winRate(
 
 describe('AB — inherent called shot (armor bypass)', () => {
   it('AB landed hit vs armored target deals more post-mitigation damage than non-AB with identical stats', () => {
-    // Use applyArmorTypeMod to verify the bypass math: with DF=15, bypass=0.3
-    // AB damage = mitigated + 0.3 * (raw - mitigated)
-    // Non-AB damage = mitigated
-    // So AB > non-AB whenever armor mitigates (raw > mitigated)
-    const rawDamage = 10;
+    // Verify the bypass math against the canon additive soak: with DF=15,
+    // bypass=0.3. AB damage = mitigated + 0.3 * (raw - mitigated); non-AB
+    // damage = mitigated — AB > non-AB whenever armor soaks (raw > mitigated).
+    const rawDamage = 50;
     const weaponId = 'longsword'; // slash
-    const armorId = 'APA'; // cell 0.85 × slash 0.8 = 0.68 → mitigated = 7
+    const armorId = 'APA'; // soak 14+12+slash 2+weapon 1 = 29 → mitigated 21
 
-    const mitigated = applyArmorTypeMod(rawDamage, weaponId, armorId);
-    expect(mitigated).toBe(7); // 10 * 0.68 → round(6.8) = 7
+    const mitigated = applyFlatMitigation(rawDamage, armorId, undefined, undefined, weaponId);
+    expect(mitigated).toBe(21);
 
     // AB with DF=15: bypass = 15/50 = 0.3
     const bypass = Math.max(0, Math.min(0.4, 15 / 50));
     const abDamage = Math.round(mitigated + bypass * (rawDamage - mitigated));
     expect(abDamage).toBeGreaterThan(mitigated);
-    expect(abDamage).toBe(8); // 7 + 0.3 * 3 = 7.9 → 8
+    expect(abDamage).toBe(30); // 21 + 0.3 * 29 = 29.7 → 30
   });
 
   it('AB bypass scales with DF — higher DF yields more bypass', () => {
     const rawDamage = 50;
     const weaponId = 'longsword';
     const armorId = 'APA';
-    const mitigated = applyArmorTypeMod(rawDamage, weaponId, armorId);
+    const mitigated = applyFlatMitigation(rawDamage, armorId, undefined, undefined, weaponId);
 
     // Use rawDamage=50 so the bypass differences survive Math.round
     const bypassDF5 = Math.max(0, Math.min(0.4, 5 / 50));
@@ -89,17 +88,17 @@ describe('AB — inherent called shot (armor bypass)', () => {
   it('AB vs heavy-armor opponent: AB armor counter signature (AB damage advantage scales with armor)', () => {
     // Direct math test: AB's post-mitigation damage advantage over non-AB
     // grows as armor gets heavier. This is the core identity of the mechanic.
-    const rawDamage = 20;
+    const rawDamage = 50;
     const weaponId = 'longsword';
     const bypass = Math.max(0, Math.min(0.4, 15 / 50)); // DF=15
 
-    // Light armor (leather): slash mult = 0.9
-    const lightMitigated = applyArmorTypeMod(rawDamage, weaponId, 'APL');
+    // Light armor (padded leather): soak 4+12 = 16
+    const lightMitigated = applyFlatMitigation(rawDamage, 'APL', undefined, undefined, weaponId);
     const lightAB = Math.round(lightMitigated + bypass * (rawDamage - lightMitigated));
     const lightAdvantage = lightAB - lightMitigated;
 
-    // Heavy armor (plate): slash mult = 0.8
-    const heavyMitigated = applyArmorTypeMod(rawDamage, weaponId, 'APA');
+    // Heavy armor (plate): soak 14+12+2+1 = 29
+    const heavyMitigated = applyFlatMitigation(rawDamage, 'APA', undefined, undefined, weaponId);
     const heavyAB = Math.round(heavyMitigated + bypass * (rawDamage - heavyMitigated));
     const heavyAdvantage = heavyAB - heavyMitigated;
 

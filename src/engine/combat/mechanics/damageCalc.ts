@@ -2,24 +2,56 @@
  * Damage calculation and kill window computation.
  */
 
-import { KILL_WINDOW, KILL_WINDOW_ENDURANCE, DEATH_ROLL } from '@/constants/combat';
+import {
+  KILL_WINDOW,
+  KILL_WINDOW_ENDURANCE,
+  DEATH_ROLL,
+  CLASS_VARIANCE,
+  WEAPON_VARIANCE,
+  type DiceBand,
+} from '@/constants/combat';
 import { LOCATION_DAMAGE_MULT, LOCATION_KILL_MULT, type HitLocation } from './hitLocation';
 import { clamp } from '@/utils/math';
 
-const DAMAGE_BASE_MIN = 4;
-const DAMAGE_VARIANCE_MIN = 0.7;
-const DAMAGE_VARIANCE_MAX = 1.3;
+/** Args for the canon hit-damage roll — see computeHitDamage. */
+export interface HitDamageArgs {
+  /** Attacker strength — the canon additive damage base. */
+  st: number;
+  /** Effective damage class (1–9). Integer part selects the class dice band;
+   *  fractional excess (house damage bonuses) adds as flat damage, so a +1
+   *  bonus either bumps the band or lands as points — never vanishes. */
+  damageClass: number;
+  /** Weapon item id — selects the weapon dice band. Unarmed/unknown → 0. */
+  weaponId?: string;
+  location: HitLocation;
+}
 
-/** Rolled hit damage — damage class plus base, scaled by location and variance. */
-export function computeHitDamage(
-  rng: () => number,
-  damageClass: number,
-  location: HitLocation
-): number {
-  const base = damageClass + DAMAGE_BASE_MIN;
+/** Uniform integer roll over an inclusive band — consumes one rng() call. */
+function rollDiceBand(rng: () => number, band: DiceBand): number {
+  const span = band.max - band.min + 1;
+  return band.min + Math.min(Math.floor(rng() * span), span - 1);
+}
+
+/**
+ * Rolled hit damage — Pagan literal canon model (V22-D3 / C15):
+ * `damage = ST + class-variance + weapon-variance`, scaled by hit location,
+ * bouncing at minimum 1. RNG consumption order is contractually fixed —
+ * class-variance first, weapon-variance second, exactly two rolls per hit —
+ * so seeded streams stay aligned whether or not the band is degenerate.
+ */
+export function computeHitDamage(rng: () => number, args: HitDamageArgs): number {
+  const { st, damageClass, weaponId, location } = args;
+  // Class is canon-capped 1–9; any excess over the cap (house damage bonuses
+  // pushing past Unearthly) converts to flat points so bonuses never vanish.
+  const vEff = Math.max(1, damageClass);
+  const intClass = clamp(Math.floor(vEff), 1, 9);
+  const flatBonus = vEff - intClass;
+  const classRoll = rollDiceBand(rng, CLASS_VARIANCE[intClass] ?? { min: 0, max: 0 });
+  const weaponBand = weaponId ? WEAPON_VARIANCE[weaponId] : undefined;
+  const weaponRoll = rollDiceBand(rng, weaponBand ?? { min: 0, max: 0 });
   const locMult = LOCATION_DAMAGE_MULT[location] ?? 1.0;
-  const variance = DAMAGE_VARIANCE_MIN + rng() * (DAMAGE_VARIANCE_MAX - DAMAGE_VARIANCE_MIN);
-  return Math.max(1, Math.round(base * locMult * variance));
+  const raw = (st + classRoll + weaponRoll + flatBonus) * locMult;
+  return Math.max(1, Math.round(raw));
 }
 
 interface CalculateKillWindowArgs {

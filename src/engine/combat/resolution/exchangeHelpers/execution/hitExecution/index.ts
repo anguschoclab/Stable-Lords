@@ -12,7 +12,7 @@ import {
   computeHitDamage,
   rollHitLocation,
   applyProtectMod,
-  applyArmorTypeMod,
+  applyFlatMitigation,
 } from '../../../../mechanics/combatDamage';
 import { COMMIT_HP_THRESHOLD, COMMIT_KILL_DESIRE, DAMAGE_MODEL } from '@/constants/combat';
 import { weaponDamageBonus } from '../../../../mechanics/weaponStats';
@@ -37,14 +37,16 @@ function handleSurvivalStrike(args: HandleSurvivalStrikeArgs): boolean {
   if (!defender.survivalStrike) return false;
   defender.survivalStrike = false;
   const freeRipLoc = rollHitLocation(rng, attTactics.target, attacker.activePlan.protect);
-  let freeRipDmg = computeHitDamage(
-    rng,
-    defender.derived.damage +
+  let freeRipDmg = computeHitDamage(rng, {
+    st: defender.attributes.ST,
+    damageClass:
+      defender.derived.damage +
       (defPassive?.dmgBonus ?? 0) +
       weaponDamageBonus(defender.weaponId, defender.style),
-    freeRipLoc
-  );
-  freeRipDmg = applyArmorTypeMod(freeRipDmg, defender.weaponId, attacker.armorId);
+    weaponId: defender.weaponId,
+    location: freeRipLoc,
+  });
+  freeRipDmg = applyFlatMitigation(freeRipDmg, attacker.armorId, attacker.helmId, undefined, defender.weaponId);
   freeRipDmg = applyProtectMod(freeRipDmg, freeRipLoc, attacker.activePlan.protect);
   if (DAMAGE_MODEL.SCALE !== 1)
     freeRipDmg = Math.max(1, Math.round(freeRipDmg * DAMAGE_MODEL.SCALE));

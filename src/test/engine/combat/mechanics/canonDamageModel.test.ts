@@ -1,17 +1,11 @@
 /**
- * V22-D3 RED battery — Pagan literal damage model (finding C15).
+ * V22-D3 contract battery — Pagan literal damage model (finding C15), LANDED.
  *
  * Canon: damage = ST + class-variance + weapon-variance;
  *        armor soak = weight + 12 + type-bonus; damage ≤1 → bounce (min 1).
  *
- * Pins the *shape* of the rework, not exact constant values — Phase 1 authors
- * the tables; these specs go green as the literal model lands.
- *
- * `it.fails` marks the 10 contract specs that are RED under the current model —
- * the suite stays green meanwhile, and each one flips to a hard failure the
- * moment the literal model lands (the signal to drop `.fails`). The 3 plain
- * `it` pins already hold today and must keep holding after the rework.
- * Plan: .devin/plans/plan-v22d3-v31-campaign.md
+ * Pins the canon contract as implemented — the constants tables live in
+ * src/constants/combat/combat/damageModel.ts. Plan: plan-v22d3-v31-campaign.md
  */
 import { describe, it, expect, vi } from 'vitest';
 import { computeHitDamage as computeHitDamageImpl } from '@/engine/combat/mechanics/damageCalc';
@@ -60,11 +54,11 @@ const maxRng = () => vi.fn().mockReturnValue(0.999999);
 
 describe('Pagan literal damage model (V22-D3 / C15)', () => {
   describe('canon parameter tables', () => {
-    it.fails('SOAK_BASE is the canon flat 12', () => {
+    it('SOAK_BASE is the canon flat 12', () => {
       expect(SOAK_BASE).toBe(12);
     });
 
-    it.fails('CLASS_VARIANCE is keyed by damage class 1-9 with a widening spread', () => {
+    it('CLASS_VARIANCE is keyed by damage class 1-9 with a widening spread', () => {
       for (let cls = 1; cls <= 9; cls++) {
         const band = CLASS_VARIANCE[cls] ?? { min: NaN, max: NaN };
         expect(CLASS_VARIANCE[cls], `class ${cls}`).toBeDefined();
@@ -77,7 +71,7 @@ describe('Pagan literal damage model (V22-D3 / C15)', () => {
       }
     });
 
-    it.fails('WEAPON_VARIANCE has per-weapon non-negative dice bands', () => {
+    it('WEAPON_VARIANCE has per-weapon non-negative dice bands', () => {
       const entries = Object.values(WEAPON_VARIANCE);
       expect(entries.length).toBeGreaterThan(0);
       for (const band of entries) {
@@ -86,7 +80,7 @@ describe('Pagan literal damage model (V22-D3 / C15)', () => {
       }
     });
 
-    it.fails('ARMOR_TYPE_BONUS carries at least one positive type bonus', () => {
+    it('ARMOR_TYPE_BONUS carries at least one positive type bonus', () => {
       const positives = Object.values(ARMOR_TYPE_BONUS).flatMap((row) =>
         Object.values(row).filter((v) => v > 0)
       );
@@ -95,7 +89,7 @@ describe('Pagan literal damage model (V22-D3 / C15)', () => {
   });
 
   describe('computeHitDamage — ST + class-variance + weapon-variance', () => {
-    it.fails('scales the base with warrior ST at fixed class/location', () => {
+    it('scales the base with warrior ST at fixed class/location', () => {
       const weak = computeHitDamage(minRng(), {
         st: 6,
         damageClass: 3,
@@ -110,14 +104,14 @@ describe('Pagan literal damage model (V22-D3 / C15)', () => {
       expect(strong).toBeGreaterThan(weak);
     });
 
-    it.fails('widens the rolled spread as damage class rises', () => {
+    it('widens the rolled spread as damage class rises', () => {
       const spread = (damageClass: number) =>
         computeHitDamage(maxRng(), { st: 12, damageClass, location: 'chest' }) -
         computeHitDamage(minRng(), { st: 12, damageClass, location: 'chest' });
       expect(spread(8)).toBeGreaterThan(spread(1));
     });
 
-    it.fails('adds weapon variance on top of unarmed rolls', () => {
+    it('adds weapon variance on top of unarmed rolls', () => {
       const unarmed = computeHitDamage(maxRng(), {
         st: 12,
         damageClass: 3,
@@ -132,7 +126,7 @@ describe('Pagan literal damage model (V22-D3 / C15)', () => {
       expect(armed).toBeGreaterThanOrEqual(unarmed);
     });
 
-    it.fails('still bounces at min 1 (canon ≤1 → bounce)', () => {
+    it('still bounces at min 1 (canon ≤1 → bounce)', () => {
       expect(
         computeHitDamage(minRng(), {
           st: 0,
@@ -144,14 +138,14 @@ describe('Pagan literal damage model (V22-D3 / C15)', () => {
   });
 
   describe('armor soak — weight + 12 + type-bonus', () => {
-    it.fails('applies the flat base soak even when unarmored', () => {
+    it('applies the flat base soak even when unarmored', () => {
       // Canon: soak = weight(0) + 12 → 30 damage lands 18.
       expect(applyFlatMitigation(30, 'none_armor', 'none_helm')).toBe(18);
     });
 
-    it.fails('soaks armor weight on top of the base', () => {
-      // APA weight 8 → soak 8 + 12 = 20; 30 damage lands 10.
-      expect(applyFlatMitigation(30, 'APA', 'none_helm')).toBe(10);
+    it('soaks armor weight on top of the base', () => {
+      // APA weight 14 → soak 14 + 12 = 26; 30 damage lands 4.
+      expect(applyFlatMitigation(30, 'APA', 'none_helm')).toBe(4);
     });
 
     it('counts worn helm weight toward soak', () => {

@@ -12,7 +12,6 @@ import {
   computeHitDamage,
   rollHitLocation,
   applyProtectMod,
-  applyArmorTypeMod,
   applyFlatMitigation,
   applyShieldZoneMod,
   HIT_LOCATIONS,
@@ -77,15 +76,17 @@ export function computePreArmorDamage(args: ComputePreArmorDamageArgs): {
     if (locIdx > 0) hitLoc = HIT_LOCATIONS[locIdx - 1] as HitLocation;
   }
 
-  let preArmor = computeHitDamage(
-    rng,
-    attacker.derived.damage +
+  let preArmor = computeHitDamage(rng, {
+    st: attacker.attributes.ST,
+    damageClass:
+      attacker.derived.damage +
       attOffMods.dmgBonus +
       attPassive.dmgBonus +
       weaponDamageBonus(attacker.weaponId, attacker.style) +
       (attacker.weaponId === DISARM_UNARMED_WEAPON_ID ? (attacker.unarmedDmgBonus ?? 0) : 0),
-    hitLoc
-  );
+    weaponId: attacker.weaponId,
+    location: hitLoc,
+  });
 
   preArmor += getMomentumDamageBonus(attacker.style, attacker.momentum, defender.style);
   preArmor += getWsAttritionBonus(attacker.style);
@@ -101,15 +102,20 @@ export function computePreArmorDamage(args: ComputePreArmorDamageArgs): {
   return { hitLoc, preArmor };
 }
 
-/** Apply armor matchup mult then flat armor+helm mitigation to raw damage. */
+/** Apply canon additive armor+helm soak to rolled damage (AB bypasses a DF-scaled fraction). */
 export function applyDamageMultipliers(
   preArmor: number,
   attacker: FighterState,
   defender: FighterState,
   ctx: ResolutionContext | undefined
 ): number {
-  const postArmor = applyArmorTypeMod(preArmor, attacker.weaponId, defender.armorId);
-  const postFlat = applyFlatMitigation(postArmor, defender.armorId, defender.helmId);
+  const postFlat = applyFlatMitigation(
+    preArmor,
+    defender.armorId,
+    defender.helmId,
+    undefined,
+    attacker.weaponId
+  );
 
   let rawDamage: number;
   if (attacker.style === FightingStyle.AimedBlow) {

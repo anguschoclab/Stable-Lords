@@ -1,47 +1,37 @@
 /**
- * T7: Damage-pipeline integration tests for flat mitigation.
- * Verifies that applyFlatMitigation is called after applyArmorTypeMod
- * in both hitExecution and riposteExecution, reducing damage by
- * armor + helm mitigation values.
+ * T7: Damage-pipeline integration tests for canon additive soak (V22-D3).
+ * Verifies that applyFlatMitigation applies the full additive soak —
+ * base 12 + armor weight + helm weight + type/weapon bonuses — as the
+ * single armor step in hitExecution/riposteExecution/survivalStrike.
  */
 import { describe, it, expect } from 'vitest';
-import { applyFlatMitigation, applyArmorTypeMod } from '@/engine/combat/mechanics/weaponArmor';
+import { applyFlatMitigation } from '@/engine/combat/mechanics/weaponArmor';
 
-describe('T7: flat mitigation in damage pipeline', () => {
+describe('T7: canon additive soak in the damage pipeline', () => {
   it('applyFlatMitigation is exported from weaponArmor module', () => {
     expect(typeof applyFlatMitigation).toBe('function');
   });
 
-  it('chaining applyArmorTypeMod then applyFlatMitigation gives lower damage than armor type alone', () => {
-    // epee (pierce) vs chainmail: 100 * 1.15 = 115 (thin blades find gaps)
-    // then flat mitigation: chainmail mitigation=6, full_helm mitigation=4 → 115 - 10 = 105
-    const afterType = applyArmorTypeMod(100, 'epee', 'ACM');
-    const afterFlat = applyFlatMitigation(afterType, 'ACM', 'full_helm');
-    expect(afterFlat).toBeLessThanOrEqual(afterType);
-    expect(afterFlat).toBe(105);
+  it('armor weight + helm weight both count toward soak', () => {
+    // ACM weight 10 + full_helm weight 4 + base 12 = soak 26 (no pierce type bonus)
+    expect(applyFlatMitigation(100, 'ACM', 'full_helm', undefined, 'epee')).toBe(74);
   });
 
-  it('flat mitigation applies after armor type mod even when type mod increases damage', () => {
-    // epee (pierce) vs chainmail: 100 * 1.15 = 115 (pierce is weak vs chain)
-    // chainmail mitigation=6, none_helm mitigation=0 → 115 - 6 = 109
-    const afterType = applyArmorTypeMod(100, 'epee', 'ACM');
-    const afterFlat = applyFlatMitigation(afterType, 'ACM', 'none_helm');
-    expect(afterType).toBe(115);
-    expect(afterFlat).toBe(109);
+  it('helmed always soaks more than bare', () => {
+    const bare = applyFlatMitigation(100, 'ACM', 'none_helm', undefined, 'epee');
+    const helmed = applyFlatMitigation(100, 'ACM', 'full_helm', undefined, 'epee');
+    expect(helmed).toBeLessThan(bare);
   });
 
-  it('flat mitigation floors at 1 even when armor type + mitigation would reduce below 0', () => {
-    // dagger (pierce) vs plate_armor: 100 * 0.8 = 80
-    // plate_armor mitigation=10, full_helm mitigation=4 → 80 - 14 = 66
-    // But with low base: 10 * 0.8 = 8, then 8 - 14 = -6 → floored at 1
-    const afterType = applyArmorTypeMod(10, 'dagger', 'APA');
-    const afterFlat = applyFlatMitigation(afterType, 'APA', 'full_helm');
-    expect(afterFlat).toBe(1);
+  it('floors at 1 even when soak exceeds the rolled damage', () => {
+    expect(applyFlatMitigation(10, 'APA', 'full_helm', undefined, 'dagger')).toBe(1);
   });
 
-  it('no mitigation when both armor and helm are none', () => {
-    const afterType = applyArmorTypeMod(100, 'longsword', 'none_armor');
-    const afterFlat = applyFlatMitigation(afterType, 'none_armor', 'none_helm');
-    expect(afterFlat).toBe(afterType);
+  it('unarmored still soaks the canon flat base 12', () => {
+    expect(applyFlatMitigation(100, 'none_armor', 'none_helm', undefined, 'longsword')).toBe(88);
+  });
+
+  it('zero/negative damage stays zero (no hit to soak)', () => {
+    expect(applyFlatMitigation(0, 'APA', 'full_helm')).toBe(0);
   });
 });

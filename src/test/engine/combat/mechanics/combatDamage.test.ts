@@ -4,7 +4,7 @@ import {
   rollHitLocation,
   applyProtectMod,
   computeHitDamage,
-  applyArmorTypeMod,
+  applyFlatMitigation,
   HIT_LOCATIONS,
 } from '@/engine/combat/mechanics/combatDamage';
 import * as combatDamage from '@/engine/combat/mechanics/combatDamage';
@@ -148,89 +148,80 @@ describe('combatDamage engine', () => {
 
   describe('computeHitDamage', () => {
     it('applies head multiplier', () => {
-      const rng = vi.fn().mockReturnValue(0.5); // average variance (0.85 + 0.5 * 0.3 = 1.0)
-      // base = 10 + 4 = 14
-      // locMult = 1.5 (head)
-      // damage = 14 * 1.5 * 1.0 = 21
-      const result = computeHitDamage(rng, 10, 'head');
+      const rng = vi.fn().mockReturnValue(0.5);
+      // st 10 + class5 roll 2+floor(0.5*4)=4 -> base 14, head x1.5 = 21
+      const result = computeHitDamage(rng, { st: 10, damageClass: 5, location: 'head' });
       expect(result).toBe(21);
     });
 
     it('applies chest multiplier', () => {
       const rng = vi.fn().mockReturnValue(0.5);
-      // base = 14
-      // locMult = 1.2 (chest)
-      // damage = 14 * 1.2 * 1.0 = 16.8 -> 17
-      const result = computeHitDamage(rng, 10, 'chest');
+      // base 14 x1.2 = 16.8 -> 17
+      const result = computeHitDamage(rng, { st: 10, damageClass: 5, location: 'chest' });
       expect(result).toBe(17);
     });
 
     it('applies abdomen multiplier', () => {
       const rng = vi.fn().mockReturnValue(0.5);
-      // base = 14
-      // locMult = 1.1 (abdomen)
-      // damage = 14 * 1.1 * 1.0 = 15.4 -> 15
-      const result = computeHitDamage(rng, 10, 'abdomen');
+      // base 14 x1.1 = 15.4 -> 15
+      const result = computeHitDamage(rng, { st: 10, damageClass: 5, location: 'abdomen' });
       expect(result).toBe(15);
     });
 
     it('applies limb multiplier', () => {
       const rng = vi.fn().mockReturnValue(0.5);
-      // base = 14
-      // locMult = 1.0 (limb)
-      // damage = 14 * 1.0 * 1.0 = 14
-      const result = computeHitDamage(rng, 10, 'right arm');
+      // base 14 x1.0 = 14
+      const result = computeHitDamage(rng, { st: 10, damageClass: 5, location: 'right arm' });
       expect(result).toBe(14);
     });
 
-    it('respects variance range', () => {
-      const baseClass = 10;
-
+    it('respects the class dice band range', () => {
       const rngMin = vi.fn().mockReturnValue(0);
-      const resMin = computeHitDamage(rngMin, baseClass, 'right arm');
-      // 14 * 1.0 * 0.70 = 9.8 -> 10
-      expect(resMin).toBe(10);
+      const resMin = computeHitDamage(rngMin, { st: 10, damageClass: 5, location: 'right arm' });
+      // st 10 + min 2 = 12, limb x1.0
+      expect(resMin).toBe(12);
 
       const rngMax = vi.fn().mockReturnValue(0.9999);
-      const resMax = computeHitDamage(rngMax, baseClass, 'right arm');
-      // 14 * 1.0 * 1.30 = 18.2 -> 18
-      expect(resMax).toBe(18);
+      const resMax = computeHitDamage(rngMax, { st: 10, damageClass: 5, location: 'right arm' });
+      // st 10 + max 5 = 15
+      expect(resMax).toBe(15);
     });
 
     it('minimum damage is 1', () => {
       const rng = vi.fn().mockReturnValue(0);
-      const result = computeHitDamage(rng, -10, 'right arm');
-      // base = -10 + 2 = -8
-      // even with negative base, min is 1
+      const result = computeHitDamage(rng, { st: 0, damageClass: -10, location: 'right arm' });
       expect(result).toBe(1);
     });
   });
 
-  describe('applyArmorTypeMod — armor ID corrections (Bug 2)', () => {
+  describe('armor soak — additive type interactions (V22-D3 canon model)', () => {
     it('padded leather resists bash damage', () => {
-      // mace → bash; APL: { bash: 0.9 } → floor(100 * 0.9) = 90
-      expect(applyArmorTypeMod(100, 'mace', 'APL')).toBe(90);
+      // mace -> bash; APL weight 4 + base 12 + bash bonus 1 = soak 17 -> 100-17 = 83
+      expect(applyFlatMitigation(100, 'APL', undefined, undefined, 'mace')).toBe(83);
     });
 
-    it('padded leather is weak to pierce damage', () => {
-      // dagger → pierce; APL: { pierce: 1.05 } → floor(100 * 1.05) = 105
-      expect(applyArmorTypeMod(100, 'dagger', 'APL')).toBe(105);
+    it('padded leather grants no bonus vs pierce damage', () => {
+      // dagger -> pierce; soak 16 -> 84
+      expect(applyFlatMitigation(100, 'APL', undefined, undefined, 'dagger')).toBe(84);
     });
 
     it('plate armor resists slash damage at least as well as platemail', () => {
-      // longsword: 0.9 × APM slash 0.85 → 77; 0.85 × APA slash 0.80 → 68
-      const plateMailResult = applyArmorTypeMod(100, 'longsword', 'APM');
-      const plateArmorResult = applyArmorTypeMod(100, 'longsword', 'APA');
+      // longsword slash vs APM: 12+12+1+weapon 1 = soak 26 -> 74
+      // vs APA: 14+12+2+weapon 1 = soak 29 -> 71
+      const plateMailResult = applyFlatMitigation(100, 'APM', undefined, undefined, 'longsword');
+      const plateArmorResult = applyFlatMitigation(100, 'APA', undefined, undefined, 'longsword');
       expect(plateArmorResult).toBeLessThanOrEqual(plateMailResult);
-      expect(plateArmorResult).toBe(68);
+      expect(plateArmorResult).toBe(71);
     });
 
     it('plate armor resists bash damage least of all (shells smash)', () => {
-      expect(applyArmorTypeMod(100, 'mace', 'APA')).toBe(85);
+      // mace bash vs APA: soak 14+12+1 = 27 -> 73 — more gets through than slash/pierce
+      expect(applyFlatMitigation(100, 'APA', undefined, undefined, 'mace')).toBe(73);
     });
 
-    it('plate_armor resists pierce damage', () => {
-      expect(applyArmorTypeMod(100, 'dagger', 'APA')).toBe(80);
+    it('plate armor resists pierce damage', () => {
+      // dagger pierce vs APA: soak 14+12+2 = 28 -> 72
+      expect(applyFlatMitigation(100, 'APA', undefined, undefined, 'dagger')).toBe(72);
     });
   });
 });
@@ -258,10 +249,6 @@ describe('combatDamage re-exports', () => {
 
   it('exports WEAPON_DAMAGE_TYPE', () => {
     expect(combatDamage.WEAPON_DAMAGE_TYPE).toBeDefined();
-  });
-
-  it('exports applyArmorTypeMod', () => {
-    expect(combatDamage.applyArmorTypeMod).toBeDefined();
   });
 
   it('exports applyFlatMitigation', () => {

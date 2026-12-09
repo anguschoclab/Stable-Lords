@@ -138,11 +138,13 @@ describe('riposte endurance economy', () => {
  * Measured driver of the TP/PR duopoly (plan-9d365900c712131b item 1): TP wins
  * by KO 47% of the time — defensive styles out-KO bashers because the riposte
  * chain is a full-power attack. The unscaled fixture mean for the setup below
- * is 10.69 (measured at mult 1.0, seed grid 1–400×131); the scaled mean must
- * track `RIPOSTE_DAMAGE_MULT` against that baseline.
+ * is 3.32 (measured at mult 1.0, seed grid 1–400×131, re-baselined for the
+ * V22-D3 canon damage model — the additive base-12 soak eats most of a default
+ * fixture fighter's roll); the scaled mean must track `RIPOSTE_DAMAGE_MULT`
+ * against that baseline.
  */
 describe('riposte damage scaling', () => {
-  const FULL_POWER_MEAN = 10.69;
+  const FULL_POWER_MEAN = 3.32;
 
   const meanRiposteDamage = (): number => {
     const vals: number[] = [];

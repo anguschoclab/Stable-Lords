@@ -7,7 +7,7 @@
  *    endurance surcharge; WH/HA/QS/SS are the fast blades.
  */
 import { describe, it, expect } from 'vitest';
-import { applyArmorTypeMod } from '@/engine/combat/mechanics/weaponArmor';
+import { applyFlatMitigation } from '@/engine/combat/mechanics/weaponArmor';
 import {
   getWeaponInitiativeMod,
   lungingKnockdownBonus,
@@ -16,17 +16,23 @@ import {
 import { LUNGE_KNOCKDOWN_BONUS, TWOHANDED_PARRY_ENDURANCE_SURCHARGE } from '@/constants/combat';
 
 describe('dagger vs armor tiers (Jalopy + Assur, reconciled)', () => {
-  it('DA is penalised vs mid armor — worse than the pierce baseline', () => {
-    // pierce baseline vs scale_mail is 1.15 today; canon says DA should be
-    // poor there — the override must land below the dtype baseline.
+  it('DA is penalised vs mid armor — weapon-specific soak on top of the baseline', () => {
+    // Additive canon model: ASM/ACM carry +2 weapon-specific soak vs dagger,
+    // so less damage penetrates than with an unpenalized blade of the same type.
     for (const armor of ['ASM', 'ACM']) {
-      expect(applyArmorTypeMod(100, 'dagger', armor)).toBeLessThan(115);
+      expect(applyFlatMitigation(100, armor, undefined, undefined, 'dagger')).toBeLessThan(
+        applyFlatMitigation(100, armor, undefined, undefined, 'epee')
+      );
     }
   });
 
   it('DA holds up vs the plate tiers (Assur: surprisingly good vs APA/APM)', () => {
+    // No weapon-specific soak vs the plate tiers — the dagger is the
+    // weak-spot weapon, paying only the shared type baseline.
     for (const armor of ['APM', 'APA']) {
-      expect(applyArmorTypeMod(100, 'dagger', armor)).toBeGreaterThanOrEqual(80);
+      expect(applyFlatMitigation(100, armor, undefined, undefined, 'dagger')).toBeGreaterThanOrEqual(
+        applyFlatMitigation(100, armor, undefined, undefined, 'epee')
+      );
     }
   });
 });

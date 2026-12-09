@@ -3,7 +3,7 @@
  */
 
 import { getItemById } from '@/data/equipment/equipment.utils';
-import { WEAPON_ARMOR_MATRIX } from '@/constants/combat';
+import { SOAK_BASE, ARMOR_TYPE_BONUS, WEAPON_ARMOR_SOAK_BONUS } from '@/constants/combat';
 
 type DamageType = 'slash' | 'bash' | 'pierce' | 'none';
 
@@ -34,46 +34,28 @@ export const WEAPON_DAMAGE_TYPE: Record<string, DamageType> = {
 };
 
 /**
- * Canon weapon-damage-type baseline per armor id — see
- * src/constants/combat/combat/weaponArmorMatrix.ts for the adjudication
- * rationale. ARM pre-F2 was canon-inverted (bash bonus + pierce resist vs
- * the documented crushing-absorb / thin-blade-weak profile).
+ * Armor soak — Pagan literal canon model (V22-D3 / C15):
+ * `soak = armor weight + helm weight + 12 + armor's type bonus (+ weapon-
+ * specific matrix bonus)`, subtracted flat from the rolled damage. The
+ * type/weapon bonuses are positive-only by canon construction, so typing
+ * never reduces soak. Damage ≤ 0 stays 0 (no hit); a landed hit that
+ * penetrates nothing bounces at minimum 1.
  */
-const ARMOR_TYPE_MULT: Record<string, Partial<Record<DamageType, number>>> = {
-  none_armor: {},
-  ALE: { slash: 0.9, pierce: 1.05 },
-  APL: { bash: 0.9, slash: 1.05, pierce: 1.05 },
-  ARM: { bash: 0.85, pierce: 1.1 },
-  ASM: { slash: 0.8, bash: 1.1, pierce: 1.15 },
-  ACM: { bash: 0.8, pierce: 1.15 },
-  APM: { slash: 0.85, bash: 0.85, pierce: 0.85 },
-  APA: { slash: 0.8, bash: 0.85, pierce: 0.8 },
-};
-
-/**
- * Damage scaled by the weapon × armor interaction. Weapon-specific matrix
- * cells compose on top of the armor's damage-type baseline; everything
- * else falls through to ARMOR_TYPE_MULT (then 1.0).
- */
-export function applyArmorTypeMod(damage: number, weaponId?: string, armorId?: string): number {
-  if (!weaponId || !armorId) return damage;
-  const dtype = WEAPON_DAMAGE_TYPE[weaponId];
-  if (!dtype || dtype === 'none') return damage;
-  const cell = WEAPON_ARMOR_MATRIX[weaponId]?.[armorId];
-  const weaponFactor = typeof cell === 'number' ? cell : 1.0;
-  const dtypeMult = ARMOR_TYPE_MULT[armorId]?.[dtype] ?? 1.0;
-  return Math.round(damage * weaponFactor * dtypeMult);
-}
-
-/**
- * Applies flat damage mitigation from armor and helm.
- * Stacks armor.mitigation + helm.mitigation additively, then subtracts from damage.
- * Floors at 1 for positive damage, 0 stays 0.
- */
-export function applyFlatMitigation(damage: number, armorId?: string, helmId?: string): number {
+export function applyFlatMitigation(
+  damage: number,
+  armorId?: string,
+  helmId?: string,
+  damageType?: string,
+  weaponId?: string
+): number {
   if (damage <= 0) return 0;
   const armorItem = armorId ? getItemById(armorId) : undefined;
   const helmItem = helmId ? getItemById(helmId) : undefined;
-  const totalMitigation = (armorItem?.mitigation ?? 0) + (helmItem?.mitigation ?? 0);
-  return Math.max(1, damage - totalMitigation);
+  const dtype = damageType ?? (weaponId ? WEAPON_DAMAGE_TYPE[weaponId] : undefined);
+  const typeBonus =
+    (dtype && armorId ? ARMOR_TYPE_BONUS[armorId]?.[dtype as 'slash' | 'bash' | 'pierce'] : 0) ?? 0;
+  const weaponBonus = (weaponId && armorId ? WEAPON_ARMOR_SOAK_BONUS[weaponId]?.[armorId] : 0) ?? 0;
+  const soak =
+    SOAK_BASE + (armorItem?.weight ?? 0) + (helmItem?.weight ?? 0) + typeBonus + weaponBonus;
+  return Math.max(1, damage - soak);
 }

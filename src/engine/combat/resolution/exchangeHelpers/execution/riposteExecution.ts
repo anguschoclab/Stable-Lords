@@ -9,7 +9,6 @@ import {
   computeHitDamage,
   rollHitLocation,
   applyProtectMod,
-  applyArmorTypeMod,
   applyFlatMitigation,
 } from '../../../mechanics/combatDamage';
 import { weaponDamageBonus } from '../../../mechanics/weaponStats';
@@ -65,15 +64,16 @@ export function executeRiposte(args: ExecuteRiposteArgs) {
   }
 
   const ripLoc = rollHitLocation(rng, defTactics.target, attacker.activePlan.protect);
-  let ripDmgRaw = computeHitDamage(
-    rng,
-    defender.derived.damage +
+  let ripDmgRaw = computeHitDamage(rng, {
+    st: defender.attributes.ST,
+    damageClass:
+      defender.derived.damage +
       defPassive.dmgBonus +
       weaponDamageBonus(defender.weaponId, defender.style),
-    ripLoc
-  );
-  ripDmgRaw = applyArmorTypeMod(ripDmgRaw, defender.weaponId, attacker.armorId);
-  ripDmgRaw = applyFlatMitigation(ripDmgRaw, attacker.armorId, attacker.helmId);
+    weaponId: defender.weaponId,
+    location: ripLoc,
+  });
+  ripDmgRaw = applyFlatMitigation(ripDmgRaw, attacker.armorId, attacker.helmId, undefined, defender.weaponId);
   ripDmgRaw = Math.round(ripDmgRaw * RIPOSTE_DAMAGE_MULT * specialtyRiposteMult);
   const ripDmgRaw2 = applyProtectMod(ripDmgRaw, ripLoc, attacker.activePlan.protect);
   // Master damage scale (DAMAGE_MODEL.SCALE) applies to ripostes as it does

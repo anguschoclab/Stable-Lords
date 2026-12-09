@@ -152,10 +152,11 @@ describe('exchangeLog — endDeltas telemetry', () => {
   });
 
   it("captures an arena endurance_drain in the firing exchange's endDeltas", () => {
-    // the_gallows_tree + seed 11: shadow_tendrils (drain 5 both) fires —
+    // the_gallows_tree + seed 2: shadow_tendrils (drain 5 both) fires —
     // deterministic, verified via ARENA_SHADOW_TENDRILS. (Re-seeded post-F2
-    // for the corrected armor-type matrix trajectory.)
-    const outcome = bout('the_gallows_tree', 11);
+    // for the corrected armor-type matrix trajectory; re-seeded 11→2 for
+    // the V22-D3 canon damage model re-roll.)
+    const outcome = bout('the_gallows_tree', 2);
     const entry = (outcome.exchangeLog ?? []).find((e) =>
       e.reasonCodes?.includes('ARENA_SHADOW_TENDRILS')
     );

@@ -142,3 +142,43 @@ Rewriting the damage scale invalidates **every** combat baseline:
 - [ ] Phase 3: distribution re-ratchet
 - [ ] Phase 4: docs + backlog close
 - [ ] V31: re-measure cells post-D3 + retune
+
+## Session log — 2026-12-09 (direction A implementation, phases 1–2)
+
+**Phase 1 + 2 landed in working tree** (measurement-driven, per user direction
+A+C adjudication in plan-9d365900c712131b):
+
+- Tables authored in `src/constants/combat/combat/damageModel.ts`:
+  SOAK_BASE=12 (Pagan canon), CLASS_VARIANCE 1–9 widening bands,
+  WEAPON_VARIANCE per-weapon keyed to weight, ARMOR_TYPE_BONUS positive-only
+  additive conversion of the old multiplicative ARMOR_TYPE_MULT,
+  WEAPON_ARMOR_SOAK_BONUS additive conversion of the V24-F2 matrix cells.
+  Derivation documented in-file: canon-STRUCTURED, magnitudes house-derived
+  (canon never published numbers); anchored so a mid fixture warrior's mean
+  damage is class-comparable to the old model.
+- `computeHitDamage` reworked: object args `{st, damageClass, weaponId,
+  location}`; class dice + weapon dice rolled in fixed order (class then
+  weapon, exactly two rng consumptions per hit); canon-capped class 1–9 with
+  over-cap/frac excess converting to flat damage so house bonuses never vanish.
+- `applyFlatMitigation` reworked: additive soak = armor weight + helm weight +
+  12 + type bonus + weapon-specific bonus. `applyArmorTypeMod` and the
+  multiplicative WEAPON_ARMOR_MATRIX deleted (canon content preserved in
+  additive form + derivation comments).
+- Behavior note: survival-strike path now faces the same canon soak as other
+  hits (previously skipped flat mitigation entirely — inconsistency, not
+  canon).
+- Call sites updated: hitExecution/damage.ts, hitExecution/index.ts,
+  riposteExecution.ts. AB armor-bypass mechanic unchanged — it now bypasses
+  a DF-scaled fraction of the additive soak.
+- RED battery flipped green (`canonDamageModel.test.ts` — `.fails` dropped,
+  APA arithmetic corrected to real weight 14: soak 26, 30 dmg → 4).
+- Old damage specs rewritten to the new contract (damageCalc, combatDamage,
+  weaponArmor, weaponArmorMatrix, weaponArmor.canon, flatMitigationPipeline,
+  styleWinConditions) — invariants preserved, exact-number pins recomputed.
+- type-check green at this point.
+
+**Phase 3 (re-ratchet) NOT started** — expected blast radius: kill windows,
+kill rate, bout length, fixture/world cells, endurance pacing. Fast-suite
+behavioral fallout being assessed at session end. KILL_WINDOW scale is the
+sanctioned emergent-tuning surface; canon tables are not.
+

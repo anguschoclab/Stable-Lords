@@ -5,7 +5,7 @@ import type { CombatEvent } from '@/types/combat.types';
 import type { FighterState } from '../../types';
 import { FightingStyle } from '@/types/shared.types';
 import type { ResolutionContext } from '../../types';
-import { enduranceCost } from '../../../mechanics/combatFatigue';
+import { enduranceCost, wornMassEnduranceDrain } from '../../../mechanics/combatFatigue';
 import { twoHandedParryEnduranceMult } from '../../../mechanics/weaponStats';
 import { PSYCH_STATE_MODS } from '../../../mechanics/conditionEngine';
 import { getEnduranceMult } from '@/engine/stylePassives';
@@ -69,7 +69,8 @@ export function applyEnduranceCosts(args: ApplyEnduranceCostsArgs) {
       attEquipEndMult *
       arenaEndMult *
       (aGoesFirst ? psychEndMultA : psychEndMultD) *
-      traitEndMultAtt
+      traitEndMultAtt +
+      wornMassEnduranceDrain(att.armorId, att.helmId, att.shieldId)
   );
 
   def.endurance -= Math.max(
@@ -83,7 +84,8 @@ export function applyEnduranceCosts(args: ApplyEnduranceCostsArgs) {
         defEquipEndMult *
         arenaEndMult *
         (aGoesFirst ? psychEndMultD : psychEndMultA) *
-        traitEndMultDef
+        traitEndMultDef +
+        wornMassEnduranceDrain(def.armorId, def.helmId, def.shieldId)
     )
   );
 

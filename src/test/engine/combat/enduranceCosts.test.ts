@@ -4,7 +4,7 @@ import type { FighterState } from '@/engine/combat/resolution/types';
 import { FightingStyle } from '@/types/shared.types';
 import type { WeatherType, PsychState } from '@/types/shared.types';
 import type { CombatEvent } from '@/types/combat.types';
-import { enduranceCost } from '@/engine/combat/mechanics/combatFatigue';
+import { enduranceCost, wornMassEnduranceDrain } from '@/engine/combat/mechanics/combatFatigue';
 import { getEnduranceMult } from '@/engine/stylePassives';
 import { DEFENDER_ENDURANCE_DISCOUNT } from '@/constants/combat';
 import { makeFighterState, makeResolutionContext } from '@/test/_fixtures/factories';
@@ -33,6 +33,9 @@ interface DrainOpts {
   psychMult: number;
   traitMult: number;
   equipEndMult: number;
+  armorId?: string;
+  helmId?: string;
+  shieldId?: string;
 }
 
 function expectedAttDrain(o: DrainOpts): number {
@@ -44,7 +47,8 @@ function expectedAttDrain(o: DrainOpts): number {
       o.equipEndMult *
       o.arenaEndMult *
       o.psychMult *
-      o.traitMult
+      o.traitMult +
+      wornMassEnduranceDrain(o.armorId, o.helmId, o.shieldId)
   );
 }
 
@@ -60,7 +64,8 @@ function expectedDefDrain(o: DrainOpts): number {
         o.equipEndMult *
         o.arenaEndMult *
         o.psychMult *
-        o.traitMult
+        o.traitMult +
+        wornMassEnduranceDrain(o.armorId, o.helmId, o.shieldId)
     )
   );
 }
@@ -553,7 +558,7 @@ describe('applyEnduranceCosts — armor/helm enduranceCostMod', () => {
     const armored = run({ fAWeaponPenalty: 10, fDWeaponPenalty: 10, fAArmorId: 'ACM' });
     const baseDrain = 1000 - base.fA.endurance;
     const armoredDrain = 1000 - armored.fA.endurance;
-    const attExp = expectedAttDrain({ ...BASE, equipEndMult: 1.8 });
+    const attExp = expectedAttDrain({ ...BASE, equipEndMult: 1.8, armorId: 'ACM' });
     expect(armoredDrain).toBe(attExp);
     expect(armoredDrain).toBeGreaterThan(baseDrain);
   });
@@ -575,7 +580,7 @@ describe('applyEnduranceCosts — armor/helm enduranceCostMod', () => {
       fAArmorId: 'ACM',
       fAHelmId: 'full_helm',
     });
-    const attExp = expectedAttDrain({ ...BASE, equipEndMult: 1.8 * 1.2 });
+    const attExp = expectedAttDrain({ ...BASE, equipEndMult: 1.8 * 1.2, armorId: 'ACM', helmId: 'full_helm' });
     expect(1000 - r.fA.endurance).toBe(attExp);
   });
 
@@ -599,7 +604,7 @@ describe('applyEnduranceCosts — armor/helm enduranceCostMod', () => {
     });
     const baseDefDrain = 1000 - base.fD.endurance;
     const armoredDefDrain = 1000 - armored.fD.endurance;
-    const defExp = expectedDefDrain({ ...BASE, equipEndMult: 2.0 });
+    const defExp = expectedDefDrain({ ...BASE, equipEndMult: 2.0, armorId: 'APM' });
     expect(armoredDefDrain).toBe(defExp);
     expect(armoredDefDrain).toBeGreaterThan(baseDefDrain);
   });

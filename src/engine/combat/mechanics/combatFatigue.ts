@@ -4,6 +4,8 @@
  */
 
 import { getWeatherEffect } from './weatherEffects';
+import { getItemById } from '@/data/equipment';
+import { ARMOR_WORN_ENDURANCE_COEFF } from '@/constants/combat';
 import type { WeatherType } from '@/types/shared.types';
 
 // Endurance scaling — tuned so OE=5/AL=5 fighters with END≈25 reach the
@@ -21,6 +23,26 @@ const FATIGUE_HEAVY_THRESHOLD = 0.25;
 // Fatigue penalties (reduced to avoid disproportionately punishing aggressive styles)
 const FATIGUE_MODERATE_PENALTY = -4;
 const FATIGUE_HEAVY_PENALTY = -8;
+
+/**
+ * Canon armor endurance drain (Assur, "Parry and Carry"): flat per-exchange
+ * cost scaled by worn mass — armor + helm + shield. ACTIVITY-INDEPENDENT by
+ * design: plate is heavy even when you stand still, which is precisely the
+ * canon scum counterbalance (the scum-breaker out-endures the shell; the
+ * shell collapses and gets cracked). The encumbrance tier multiplier cannot
+ * express this — it scales the activity-driven base cost, which is near-zero
+ * for exactly the low-OE shells that wear the heaviest armor (measured in
+ * the world: 78% of TPs in full plate, out-enduring glass cannons).
+ * Unknown/missing items contribute zero.
+ */
+export function wornMassEnduranceDrain(
+  armorId?: string | null,
+  helmId?: string | null,
+  shieldId?: string | null
+): number {
+  const w = (id?: string | null) => (id ? (getItemById(id)?.weight ?? 0) : 0);
+  return (w(armorId) + w(helmId) + w(shieldId)) * ARMOR_WORN_ENDURANCE_COEFF;
+}
 
 /**
  * Endurance cost.

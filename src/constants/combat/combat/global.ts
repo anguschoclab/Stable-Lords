@@ -185,6 +185,16 @@ export const SKILL_DR_RATE = 0.15;
  *  independent dice. Without it, attacker skill never opposes defender skill
  *  and deep shells saturate regardless of attacker investment (measured:
  *  master-vs-novice penetration gap 1.5pp pre-fix). */
+/** Canon armor endurance drain coefficient (Assur, "Parry and Carry" — the
+ *  endurance drain is the real cost of armor). Flat per-exchange cost per
+ *  point of worn mass (armor + helm + shield), activity-INDEPENDENT: plate
+ *  exhausts even a stationary defender — the canon scum counterbalance.
+ *  The encumbrance multiplier cannot express this: it scales the
+ *  activity-driven base, which is near-zero for the low-OE shells that
+ *  wear the heaviest armor (measured: 78% of world TPs in full plate,
+ *  out-enduring glass cannons). Dose-calibrated on both surfaces. */
+export const ARMOR_WORN_ENDURANCE_COEFF = 0.1;
+
 export const OPPOSE_SKILL_COEFF = 0.25;
 
 // ─── Kill Desire = Patience ──────────────────────────────────────────────

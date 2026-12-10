@@ -34,12 +34,14 @@ const computeHitDamage = computeHitDamageImpl as unknown as (
   args: CanonHitArgs
 ) => number;
 
-const applyFlatMitigation = applyFlatMitigationImpl as unknown as (
-  damage: number,
-  armorId?: string,
-  helmId?: string,
-  damageType?: string
-) => number;
+const applyFlatMitigation = applyFlatMitigationImpl as unknown as (args: {
+  damage: number;
+  armorId?: string;
+  helmId?: string;
+  damageType?: string;
+  weaponId?: string;
+  location?: string;
+}) => number;
 
 const { SOAK_BASE, CLASS_VARIANCE, WEAPON_VARIANCE, ARMOR_TYPE_BONUS } =
   combatConstants as unknown as {
@@ -140,28 +142,28 @@ describe('Pagan literal damage model (V22-D3 / C15)', () => {
   describe('armor soak — weight + 12 + type-bonus', () => {
     it('applies the flat base soak even when unarmored', () => {
       // Canon: soak = weight(0) + 12 → 30 damage lands 18.
-      expect(applyFlatMitigation(30, 'none_armor', 'none_helm')).toBe(18);
+      expect(applyFlatMitigation({ damage: 30, armorId: 'none_armor', helmId: 'none_helm' })).toBe(18);
     });
 
     it('soaks armor weight on top of the base', () => {
       // APA weight 14 → soak 14 + 12 = 26; 30 damage lands 4.
-      expect(applyFlatMitigation(30, 'APA', 'none_helm')).toBe(4);
+      expect(applyFlatMitigation({ damage: 30, armorId: 'APA', helmId: 'none_helm' })).toBe(4);
     });
 
     it('counts worn helm weight toward soak', () => {
-      const bare = applyFlatMitigation(40, 'ALE', 'none_helm');
-      const helmed = applyFlatMitigation(40, 'ALE', 'full_helm');
+      const bare = applyFlatMitigation({ damage: 40, armorId: 'ALE', helmId: 'none_helm' });
+      const helmed = applyFlatMitigation({ damage: 40, armorId: 'ALE', helmId: 'full_helm' });
       expect(helmed).toBeLessThan(bare);
     });
 
     it('treats type-bonus as additional soak — never reduces it', () => {
-      const base = applyFlatMitigation(40, 'APA', 'none_helm');
-      const typed = applyFlatMitigation(40, 'APA', 'none_helm', 'crush');
+      const base = applyFlatMitigation({ damage: 40, armorId: 'APA', helmId: 'none_helm' });
+      const typed = applyFlatMitigation({ damage: 40, armorId: 'APA', helmId: 'none_helm', damageType: 'crush' });
       expect(typed).toBeLessThanOrEqual(base);
     });
 
     it('still bounces post-soak hits at min 1', () => {
-      expect(applyFlatMitigation(5, 'APA', 'full_helm')).toBe(1);
+      expect(applyFlatMitigation({ damage: 5, armorId: 'APA', helmId: 'full_helm' })).toBe(1);
     });
   });
 });

@@ -46,7 +46,7 @@ function handleSurvivalStrike(args: HandleSurvivalStrikeArgs): boolean {
     weaponId: defender.weaponId,
     location: freeRipLoc,
   });
-  freeRipDmg = applyFlatMitigation(freeRipDmg, attacker.armorId, attacker.helmId, undefined, defender.weaponId);
+  freeRipDmg = applyFlatMitigation({ damage: freeRipDmg, armorId: attacker.armorId, helmId: attacker.helmId, weaponId: defender.weaponId, location: freeRipLoc });
   freeRipDmg = applyProtectMod(freeRipDmg, freeRipLoc, attacker.activePlan.protect);
   if (DAMAGE_MODEL.SCALE !== 1)
     freeRipDmg = Math.max(1, Math.round(freeRipDmg * DAMAGE_MODEL.SCALE));
@@ -170,7 +170,7 @@ export function executeHit(args: ExecuteHitArgs) {
     attOffMods: attOffMods,
     attPassive: attPassive,
   });
-  const rawDamagePreCrit = applyDamageMultipliers(preArmor, attacker, defender, ctx);
+  const rawDamagePreCrit = applyDamageMultipliers(preArmor, attacker, defender, ctx, hitLoc);
   const { damage, rawDamage } = applyHitAndCounters({
     events: events,
     rng: rng,

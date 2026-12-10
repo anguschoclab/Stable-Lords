@@ -14,24 +14,24 @@ describe('T7: canon additive soak in the damage pipeline', () => {
 
   it('armor weight + helm weight both count toward soak', () => {
     // ACM weight 10 + full_helm weight 4 + base 12 = soak 26 (no pierce type bonus)
-    expect(applyFlatMitigation(100, 'ACM', 'full_helm', undefined, 'epee')).toBe(74);
+    expect(applyFlatMitigation({ damage: 100, armorId: 'ACM', helmId: 'full_helm', weaponId: 'epee' })).toBe(74);
   });
 
   it('helmed always soaks more than bare', () => {
-    const bare = applyFlatMitigation(100, 'ACM', 'none_helm', undefined, 'epee');
-    const helmed = applyFlatMitigation(100, 'ACM', 'full_helm', undefined, 'epee');
+    const bare = applyFlatMitigation({ damage: 100, armorId: 'ACM', helmId: 'none_helm', weaponId: 'epee' });
+    const helmed = applyFlatMitigation({ damage: 100, armorId: 'ACM', helmId: 'full_helm', weaponId: 'epee' });
     expect(helmed).toBeLessThan(bare);
   });
 
   it('floors at 1 even when soak exceeds the rolled damage', () => {
-    expect(applyFlatMitigation(10, 'APA', 'full_helm', undefined, 'dagger')).toBe(1);
+    expect(applyFlatMitigation({ damage: 10, armorId: 'APA', helmId: 'full_helm', weaponId: 'dagger' })).toBe(1);
   });
 
   it('unarmored still soaks the canon flat base 12', () => {
-    expect(applyFlatMitigation(100, 'none_armor', 'none_helm', undefined, 'longsword')).toBe(88);
+    expect(applyFlatMitigation({ damage: 100, armorId: 'none_armor', helmId: 'none_helm', weaponId: 'longsword' })).toBe(88);
   });
 
   it('zero/negative damage stays zero (no hit to soak)', () => {
-    expect(applyFlatMitigation(0, 'APA', 'full_helm')).toBe(0);
+    expect(applyFlatMitigation({ damage: 0, armorId: 'APA', helmId: 'full_helm' })).toBe(0);
   });
 });

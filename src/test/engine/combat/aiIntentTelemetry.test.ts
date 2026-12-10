@@ -120,9 +120,13 @@ describe('AI_INTENT telemetry', () => {
   });
 
   it('records intent transitions — lopsided bouts surface FINISH and SURVIVE', () => {
-    // Lopsided bout: strong attacker with a kill-hungry plan vs a frail
-    // defender. Individual seeds may KO in one exchange, so sweep a fixed
-    // seed range — every run is deterministic, so the union is stable.
+    // Lopsided bout: strong attacker with a kill-hungry plan vs an
+    // outclassed defender. The defender keeps a normal HP pool (SZ/CN 15)
+    // so it survives into the wounded-but-alive band where intent
+    // transitions happen — post-V22-D3 decisive damage one-shots truly
+    // frail bodies before either side re-evaluates. Individual seeds may
+    // still end fast, so sweep a fixed seed range — every run is
+    // deterministic, so the union is stable.
     const union = new Set<string>();
     for (let seed = 1; seed <= 12; seed++) {
       const A = makeWarrior({
@@ -137,7 +141,7 @@ describe('AI_INTENT telemetry', () => {
         id: undefined,
         name: 'PREY',
         style: FightingStyle.TotalParry,
-        attrs: { ST: 5, CN: 5, SZ: 5, WT: 5, WL: 5, SP: 5, DF: 5 },
+        attrs: { ST: 5, CN: 15, SZ: 15, WT: 5, WL: 5, SP: 5, DF: 5 },
         overrides: undefined,
         rng: new SeededRNG(4),
       });

@@ -328,3 +328,72 @@ raise the luck share of weekly results, diluting management-skill
 expression. Not adjudicated this campaign — surfacing as a watch item
 for the next design round alongside the career-longevity asymmetry.
 Seed 11 re-baselined (gradient 1.635, all bars clear) per repo pattern.
+
+
+## V22-D3b — location-aware soak + duopoly mechanism hunt (2026-12-09, second session)
+
+Investigation chain (each step measured, falsifications documented):
+
+1. **Career-longevity confirmed in population**: TP avg 26.0 fights/career,
+   PR 18.9 vs SL 9.5 / ST 9.5 / BA 9.3. HP builds: TP 46.4 / WS 46.6 vs
+   SL 32.0 / ST 35.4. Armor: TP 78% APA full plate vs SL 98% APL leather.
+2. **Fatigue path FALSIFIED**: 0% of fighters in 240 world fights hit even
+   the moderate fatigue threshold — not a dose problem (coeff 0.05→0.10
+   changed nothing; reverted). Root cause structural: fights end in 4-8
+   exchanges (median), far too fast for endurance to matter. The wornMass
+   drain arithmetic works (−2 net/beat plate turtle in unit test) but the
+   fight system never reaches it. Dead end unless fights lengthen — do
+   NOT pursue fatigue tuning as the duopoly lever.
+3. **Riposte damage FALSIFIED as binding constraint**: RIPOSTE_DAMAGE_MULT
+   0.7→0.5 moved aggressive win rates 0-2pp (reverted). Shells don't win
+   through counter damage volume.
+4. **MECHANISM PINNED**: shells beat aggressive styles by KO (67-79% of
+   endings) in 2.5-3.9 minute fights — canon-perverse (scum should win
+   decisions). The fight is a one-way ratchet: light weapons vs plate soak
+   bounce for 1 (structurally zero progress), while any shell hit on naked
+   glass is permanent damage. Soak was total because applyFlatMitigation
+   applied full armor+helm soak to EVERY location — contradicting the
+   canon equipment spec (§6.1: "helm mitigation if hit location is head").
+
+**Landed — V22-D3b location-aware soak**: armor covers chest/abdomen,
+helm covers head, limbs (4/7 locations) soak base-12 only. RED battery in
+locationSoak.canon.test.ts; applyFlatMitigation takes location param;
+3 call sites wired (hitExecution damage+survival strike, riposteExecution).
+Battery green.
+
+**Measured effect (probe-shell-wins, n=120/cell)**: penetration improved
+marginally — most cells +1-5pp (BA/LU-vs-PR +5pp, SL/ST-vs-TP +1-3pp) but
+ST-vs-PR −3pp (noise range ±3pp). Fights SHORTENED (minutes 3.3→2.3) and
+KO rates ROSE (67→78-84%) — the fix cuts both ways: naked glass also dies
+faster. **First layer still dominates**: shells' defensive skills prevent
+most hits from landing at all; soak only matters for hits that land.
+Canon-correct on its own merits regardless — kept. The duopoly needs a
+hit-rate-layer lever next.
+
+Open questions for next lever: (a) is the hit-rate asymmetry canon-correct
+in degree? (b) AB targeting interaction — AB already viable, location soak
+may overshoot it; (c) head hits now only helm-soaked with 1.5 dmg mult and
+6.0 kill mult — watch headhunter lethality spike in kill rates.
+
+## V22-D3b landing fallout — test adjudications (session 3 tail)
+
+paramBudget ratchet forced `applyFlatMitigation` to a single options-object
+signature (~70 call sites codemodded across engine+tests). Four fast-suite
+behavioral failures adjudicated — ALL legitimate re-rolls/fixture premises,
+no engine regressions:
+
+1. `disarm.test.ts` reseeded 51→177 / 614→19 (scan of 400 seeds; 177 carries
+   both disarm-no-rearm and fist-pool narratives).
+2. `aiIntentTelemetry` FINISH/SURVIVE — fixture premise broke: frail prey
+   (SZ5/CN5) now dies in one decisive hit, never occupying the
+   wounded-but-alive band where intents transition. Redesigned prey to
+   SZ15/CN15 (normal HP pool, still outclassed) — documented in test.
+3. `combat.test.ts` endurance mirror — seed 42 is the lone outlier in 30
+   (29/30 hold: aggressive mirrors end by Kill/KO in 1-2min). Reseeded 42→7
+   with scan evidence in comment.
+
+Watch item: max-aggression mirrors CAN reach 10-minute Decisions (seed 42) —
+endurance economy still never binds; the exhaustion-design doc comment and
+the world evidence (0% exhaustion endings) both stand. Endurance rework
+remains a candidate future lever for the shell-economy campaign.
+

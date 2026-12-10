@@ -107,15 +107,16 @@ export function applyDamageMultipliers(
   preArmor: number,
   attacker: FighterState,
   defender: FighterState,
-  ctx: ResolutionContext | undefined
+  ctx: ResolutionContext | undefined,
+  hitLoc?: HitLocation
 ): number {
-  const postFlat = applyFlatMitigation(
-    preArmor,
-    defender.armorId,
-    defender.helmId,
-    undefined,
-    attacker.weaponId
-  );
+  const postFlat = applyFlatMitigation({
+    damage: preArmor,
+    armorId: defender.armorId,
+    helmId: defender.helmId,
+    weaponId: attacker.weaponId,
+    location: hitLoc,
+  });
 
   let rawDamage: number;
   if (attacker.style === FightingStyle.AimedBlow) {

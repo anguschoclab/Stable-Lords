@@ -12,7 +12,7 @@ import { applyFlatMitigation } from '@/engine/combat/mechanics/weaponArmor';
 import { WEAPON_ARMOR_SOAK_BONUS, ARMOR_TYPE_BONUS } from '@/constants/combat';
 
 const through = (dmg: number, armor: string, weapon: string) =>
-  applyFlatMitigation(dmg, armor, undefined, undefined, weapon);
+  applyFlatMitigation({ damage: dmg, armorId: armor, weaponId: weapon });
 
 describe('WEAPON_ARMOR_SOAK_BONUS structure', () => {
   it('is keyed by weapon id → canon armor id → positive integer bonus', () => {

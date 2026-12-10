@@ -51,7 +51,7 @@ describe('AB — inherent called shot (armor bypass)', () => {
     const weaponId = 'longsword'; // slash
     const armorId = 'APA'; // soak 14+12+slash 2+weapon 1 = 29 → mitigated 21
 
-    const mitigated = applyFlatMitigation(rawDamage, armorId, undefined, undefined, weaponId);
+    const mitigated = applyFlatMitigation({ damage: rawDamage, armorId: armorId, weaponId: weaponId });
     expect(mitigated).toBe(21);
 
     // AB with DF=15: bypass = 15/50 = 0.3
@@ -65,7 +65,7 @@ describe('AB — inherent called shot (armor bypass)', () => {
     const rawDamage = 50;
     const weaponId = 'longsword';
     const armorId = 'APA';
-    const mitigated = applyFlatMitigation(rawDamage, armorId, undefined, undefined, weaponId);
+    const mitigated = applyFlatMitigation({ damage: rawDamage, armorId: armorId, weaponId: weaponId });
 
     // Use rawDamage=50 so the bypass differences survive Math.round
     const bypassDF5 = Math.max(0, Math.min(0.4, 5 / 50));
@@ -93,12 +93,12 @@ describe('AB — inherent called shot (armor bypass)', () => {
     const bypass = Math.max(0, Math.min(0.4, 15 / 50)); // DF=15
 
     // Light armor (padded leather): soak 4+12 = 16
-    const lightMitigated = applyFlatMitigation(rawDamage, 'APL', undefined, undefined, weaponId);
+    const lightMitigated = applyFlatMitigation({ damage: rawDamage, armorId: 'APL', weaponId });
     const lightAB = Math.round(lightMitigated + bypass * (rawDamage - lightMitigated));
     const lightAdvantage = lightAB - lightMitigated;
 
     // Heavy armor (plate): soak 14+12+2+1 = 29
-    const heavyMitigated = applyFlatMitigation(rawDamage, 'APA', undefined, undefined, weaponId);
+    const heavyMitigated = applyFlatMitigation({ damage: rawDamage, armorId: 'APA', weaponId });
     const heavyAB = Math.round(heavyMitigated + bypass * (rawDamage - heavyMitigated));
     const heavyAdvantage = heavyAB - heavyMitigated;
 

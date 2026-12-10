@@ -20,8 +20,8 @@ describe('dagger vs armor tiers (Jalopy + Assur, reconciled)', () => {
     // Additive canon model: ASM/ACM carry +2 weapon-specific soak vs dagger,
     // so less damage penetrates than with an unpenalized blade of the same type.
     for (const armor of ['ASM', 'ACM']) {
-      expect(applyFlatMitigation(100, armor, undefined, undefined, 'dagger')).toBeLessThan(
-        applyFlatMitigation(100, armor, undefined, undefined, 'epee')
+      expect(applyFlatMitigation({ damage: 100, armorId: armor, weaponId: 'dagger' })).toBeLessThan(
+        applyFlatMitigation({ damage: 100, armorId: armor, weaponId: 'epee' })
       );
     }
   });
@@ -30,8 +30,8 @@ describe('dagger vs armor tiers (Jalopy + Assur, reconciled)', () => {
     // No weapon-specific soak vs the plate tiers — the dagger is the
     // weak-spot weapon, paying only the shared type baseline.
     for (const armor of ['APM', 'APA']) {
-      expect(applyFlatMitigation(100, armor, undefined, undefined, 'dagger')).toBeGreaterThanOrEqual(
-        applyFlatMitigation(100, armor, undefined, undefined, 'epee')
+      expect(applyFlatMitigation({ damage: 100, armorId: armor, weaponId: 'dagger' })).toBeGreaterThanOrEqual(
+        applyFlatMitigation({ damage: 100, armorId: armor, weaponId: 'epee' })
       );
     }
   });

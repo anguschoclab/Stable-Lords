@@ -197,31 +197,31 @@ describe('combatDamage engine', () => {
   describe('armor soak — additive type interactions (V22-D3 canon model)', () => {
     it('padded leather resists bash damage', () => {
       // mace -> bash; APL weight 4 + base 12 + bash bonus 1 = soak 17 -> 100-17 = 83
-      expect(applyFlatMitigation(100, 'APL', undefined, undefined, 'mace')).toBe(83);
+      expect(applyFlatMitigation({ damage: 100, armorId: 'APL', weaponId: 'mace' })).toBe(83);
     });
 
     it('padded leather grants no bonus vs pierce damage', () => {
       // dagger -> pierce; soak 16 -> 84
-      expect(applyFlatMitigation(100, 'APL', undefined, undefined, 'dagger')).toBe(84);
+      expect(applyFlatMitigation({ damage: 100, armorId: 'APL', weaponId: 'dagger' })).toBe(84);
     });
 
     it('plate armor resists slash damage at least as well as platemail', () => {
       // longsword slash vs APM: 12+12+1+weapon 1 = soak 26 -> 74
       // vs APA: 14+12+2+weapon 1 = soak 29 -> 71
-      const plateMailResult = applyFlatMitigation(100, 'APM', undefined, undefined, 'longsword');
-      const plateArmorResult = applyFlatMitigation(100, 'APA', undefined, undefined, 'longsword');
+      const plateMailResult = applyFlatMitigation({ damage: 100, armorId: 'APM', weaponId: 'longsword' });
+      const plateArmorResult = applyFlatMitigation({ damage: 100, armorId: 'APA', weaponId: 'longsword' });
       expect(plateArmorResult).toBeLessThanOrEqual(plateMailResult);
       expect(plateArmorResult).toBe(71);
     });
 
     it('plate armor resists bash damage least of all (shells smash)', () => {
       // mace bash vs APA: soak 14+12+1 = 27 -> 73 — more gets through than slash/pierce
-      expect(applyFlatMitigation(100, 'APA', undefined, undefined, 'mace')).toBe(73);
+      expect(applyFlatMitigation({ damage: 100, armorId: 'APA', weaponId: 'mace' })).toBe(73);
     });
 
     it('plate armor resists pierce damage', () => {
       // dagger pierce vs APA: soak 14+12+2 = 28 -> 72
-      expect(applyFlatMitigation(100, 'APA', undefined, undefined, 'dagger')).toBe(72);
+      expect(applyFlatMitigation({ damage: 100, armorId: 'APA', weaponId: 'dagger' })).toBe(72);
     });
   });
 });

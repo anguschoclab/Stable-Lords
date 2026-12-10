@@ -73,7 +73,7 @@ export function executeRiposte(args: ExecuteRiposteArgs) {
     weaponId: defender.weaponId,
     location: ripLoc,
   });
-  ripDmgRaw = applyFlatMitigation(ripDmgRaw, attacker.armorId, attacker.helmId, undefined, defender.weaponId);
+  ripDmgRaw = applyFlatMitigation({ damage: ripDmgRaw, armorId: attacker.armorId, helmId: attacker.helmId, weaponId: defender.weaponId, location: ripLoc });
   ripDmgRaw = Math.round(ripDmgRaw * RIPOSTE_DAMAGE_MULT * specialtyRiposteMult);
   const ripDmgRaw2 = applyProtectMod(ripDmgRaw, ripLoc, attacker.activePlan.protect);
   // Master damage scale (DAMAGE_MODEL.SCALE) applies to ripostes as it does

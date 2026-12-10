@@ -437,12 +437,13 @@ describe('simulateFight — disarm integration', () => {
   });
 
   it('disarms surface in real bouts — projected into exchangeLog + reasonCodes', () => {
-    // Seed 51 (ST mirror): A is disarmed and never re-arms. (Re-seeded for
+    // Seed 177 (ST mirror): A is disarmed and never re-arms. (Re-seeded for
     // V23/V24: weapon-side gating means only weapon-arm hits can disarm;
     // re-seeded again post-F2 for the corrected armor-type matrix; re-seeded
     // 609→656 after blocked-hit guard break, 656→903 after opposed
-    // skill checks, 903→51 for the V22-D3 canon damage model re-roll.)
-    const out = runBout(51);
+    // skill checks, 903→51 for the V22-D3 canon damage model re-roll,
+    // 51→177 after V22-D3b location-aware soak re-rolled trajectories.)
+    const out = runBout(177);
     const log = out.exchangeLog ?? [];
     const disarmEntry = log.find((e) => e.disarm);
     expect(disarmEntry?.disarm).toBe('A');
@@ -451,12 +452,13 @@ describe('simulateFight — disarm integration', () => {
   });
 
   it('the swap is mechanical, not cosmetic — post-disarm attacks use the fist pool', () => {
-    // Seed 614 (ST mirror): after the drop, A_ST's strikes come out of
+    // Seed 19 (ST mirror): after the drop, A_ST's strikes come out of
     // pbp.attacks.fist (knuckles/haymakers/uppercuts) — only reachable via
     // weaponId === 'fist'. Re-seeded from 609 after RIPOSTE_DAMAGE_MULT
     // shortened the post-disarm bout (the downed fighter dropped before
-    // throwing fist-pool strikes).
-    const out = runBout(614);
+    // throwing fist-pool strikes); 614→19 after V22-D3b location-aware
+    // soak re-rolled trajectories.
+    const out = runBout(19);
     const texts = (out.log ?? []).map((l) => l.text ?? '');
     expect(texts.some((t) => /fist|knuckle|haymaker|uppercut|punch/i.test(t))).toBe(true);
   });

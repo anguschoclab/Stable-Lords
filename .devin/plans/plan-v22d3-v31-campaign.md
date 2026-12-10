@@ -397,3 +397,32 @@ endurance economy still never binds; the exhaustion-design doc comment and
 the world evidence (0% exhaustion endings) both stand. Endurance rework
 remains a candidate future lever for the shell-economy campaign.
 
+## V22-D3b LANDED + combined-lever measurement in flight (2026-12-09 late)
+
+`fee38e848` pushed: location-aware soak + all fallout adjudications.
+Fast suite 1081 files / 11503 tests green; typecheck/lint clean.
+
+**Parallel-session convergence**: another session landed `714906ee5` —
+canon worn-mass endurance drain (ARMOR_WORN_ENDURANCE_COEFF 0.1/mass-point/
+exchange, activity-INDEPENDENT — exactly the dead-channel fix this campaign's
+endurance probe pointed at). Their isolated measurement: TP 62.4→54.6,
+PR 62.1→58.9, LU 34.9→41.7, ST 37.4→44.0. Our soak isolated measurement:
+TP 62.4→56.4. BOTH levers are now live in main simultaneously — neither
+measurement accounts for the other.
+
+**IN FLIGHT — the decisive measurement**: fresh 1000-week world-diag
+(seed 12345) with BOTH levers active:
+  `bun run scripts/world-diag.ts 1000 12345`
+then re-skill through balance-lab as before. Question: does the combined
+armor-economy restoration break the duopoly for real? Watch for:
+- TP/PR aggregate vs LU/SL/ST/BA — target: spread compression beyond either
+  isolated lever, ideally no hard inversions in world cells
+- kill rate staying in [8,14] band (two lethality-adjacent levers stacking
+  could overshoot — the soak raises penetration AND the drain exhausts
+  shells into vulnerability)
+- end-cause texture: more Exhaustion endings is canon-true; watch for
+  lethality cascade
+- if the duopoly persists even combined → the hit-rate layer asymmetry
+  (shells simply not getting hit) is confirmed as the remaining binding
+  constraint — that is the next lever hunt either way.
+

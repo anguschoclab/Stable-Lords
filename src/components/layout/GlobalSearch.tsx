@@ -12,7 +12,7 @@ import { Search, User, Landmark, Building2, GraduationCap } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useGameStore } from '@/state/useGameStore';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { searchEntities, type SearchEntry } from '@/engine/core/entityIndex';
 
 const EMPTY: SearchEntry[] = [];
@@ -152,7 +152,11 @@ interface ResultsPanelProps {
 
 /** Grouped results dropdown — overlay (desktop rail) or inline (drawer). */
 function SearchResultsPanel({ listboxId, variant, query, results, selection }: ResultsPanelProps) {
-  let flatIndex = -1;
+  const groups = groupByType(results);
+  // Keyboard selection indexes the results in the order they render (grouped).
+  const displayIndex = new Map(
+    groups.flatMap(([, entries]) => entries).map((entry, index) => [entry, index])
+  );
   return (
     <div
       id={listboxId}
@@ -168,7 +172,7 @@ function SearchResultsPanel({ listboxId, variant, query, results, selection }: R
           No souls answer to “{query}”
         </p>
       ) : (
-        groupByType(results).map(([type, entries]) => {
+        groups.map(([type, entries]) => {
           const { label, icon: Icon } = TYPE_CONFIG[type];
           return (
             <div key={type}>
@@ -178,18 +182,14 @@ function SearchResultsPanel({ listboxId, variant, query, results, selection }: R
                   {label}
                 </span>
               </div>
-              {entries.map((entry) => {
-                flatIndex += 1;
-                const idx = flatIndex;
-                return (
-                  <ResultOption
-                    key={`${entry.type}:${entry.id}`}
-                    entry={entry}
-                    index={idx}
-                    selection={selection}
-                  />
-                );
-              })}
+              {entries.map((entry) => (
+                <ResultOption
+                  key={`${entry.type}:${entry.id}`}
+                  entry={entry}
+                  index={displayIndex.get(entry) ?? 0}
+                  selection={selection}
+                />
+              ))}
             </div>
           );
         })

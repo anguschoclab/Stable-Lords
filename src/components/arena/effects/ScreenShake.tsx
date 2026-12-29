@@ -30,7 +30,7 @@ export default function ScreenShake({
 
   useEffect(() => {
     if (!trigger || disabled) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset shake state when trigger cleared
+      // oxlint-disable-next-line react/set-state-in-effect -- reset shake state when trigger cleared
       setIsShaking(false);
       return undefined;
     }

@@ -58,7 +58,7 @@ function usePrepDialog(isTournamentReadyToStart: boolean, hasAlreadyStarted: boo
 
   React.useEffect(() => {
     if (isTournamentReadyToStart && !hasShownPrep && !hasAlreadyStarted) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- auto-open prep dialog when tournament is ready
+      // oxlint-disable-next-line react/set-state-in-effect -- auto-open prep dialog when tournament is ready
       setIsPrepOpen(true);
       setHasShownPrep(true);
       audioManager.play('clash'); // Thematic entrance sound

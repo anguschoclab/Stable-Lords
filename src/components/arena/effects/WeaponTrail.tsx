@@ -28,7 +28,7 @@ export default function WeaponTrail(props: WeaponTrailProps) {
 
   useEffect(() => {
     if (trigger) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- timer-based state reset is intentional
+      // oxlint-disable-next-line react/set-state-in-effect -- timer-based state reset is intentional
       setShowTrail(true);
       const timer = setTimeout(() => setShowTrail(false), 200);
       return () => clearTimeout(timer);

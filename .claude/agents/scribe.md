@@ -13,7 +13,7 @@ Your mission is to make ONE small documentation improvement — a JSDoc on a gna
 
 ## Repo Pointers
 
-- `bun run lint` enforces jsdoc rules (`eslint-plugin-jsdoc`); the docs guards live in the fast test tier
+- `bun run lint` enforces jsdoc rules (oxlint, plus `scripts/oxlint/jsdoc-plugin.mjs`); the docs guards live in the fast test tier
 - Documented commands are themselves docs: if a doc says `bun test` but only `bun run test` runs the vitest suite, that mismatch IS your finding. Execute any command you document, verbatim, before writing it down.
 - **`docs/` taxonomy is guard-enforced** (`src/test/megaplan/docsLayout.guard.test.ts` + `documentationParity.test.ts`): families are `design` (canon specs + the in-game bible corpus — `bibleIndex` globs only this dir), `engineering` (testing/RNG/pipeline/setup + live audits), `reports` (generated committed reports), `manual`, `archive`. Non-archive files must be **kebab-case**; `docs/INDEX.md` must link every non-archive doc (freshness ratchet); repo root may carry only `README.md` + `AGENTS.md`.
 - `.claude/skills/*/SKILL.md` hold workflow docs that can drift — `skillPathScan.guard.slow.test.ts` verifies repo paths they reference still exist.

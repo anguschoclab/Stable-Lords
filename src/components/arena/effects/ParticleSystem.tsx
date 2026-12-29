@@ -79,7 +79,7 @@ export default function ParticleSystem({
 
     const newParticles = spawnParticles(trigger, sourceX, sourceY);
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- particle generation is trigger-driven
+    // oxlint-disable-next-line react/set-state-in-effect -- particle generation is trigger-driven
     setParticles((prev) => [...prev, ...newParticles]);
   }, [trigger, sourceX, sourceY]);
 

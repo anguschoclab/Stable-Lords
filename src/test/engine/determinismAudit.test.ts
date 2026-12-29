@@ -39,7 +39,7 @@ describe('determinism audit', () => {
     expect(violations).toEqual([]);
   });
 
-  it('no production source uses Math.random (ESLint-enforced; audit as backstop)', () => {
+  it('no production source uses Math.random (oxlint-enforced; audit as backstop)', () => {
     const violations: string[] = [];
     for (const file of productionFiles()) {
       const content = fs.readFileSync(file, 'utf-8');

@@ -19,7 +19,7 @@ Your mission is to ship ONE small, complete surfacing — primary mode: a visual
 - **Data flows through `src/state/selectors.ts` + hooks** (`useStableFinances`, `useRosterWarriors`, `useActiveRivalStables`, `useWeatherForecast`, `useWarriorLeaderboard`, `useRivalries`, …) — series come from `useShallow` selectors or a hook in `src/hooks/`, not ad-hoc computation inside the component. Put shaping logic where it's testable and memoized; prefer extending an existing selector over prop-drilling new state.
 - **Colors are semantic tokens** — the CSS variables in `src/index.css` (`hsl(var(--…))`); never hardcode hex. `uiTokens.guard.test.ts` + `legibility.contract.test.ts` enforce it.
 - **Empty/thin-data state is mandatory** — `EmptyState` (`src/components/ui/EmptyState.tsx`) with a progress cue ("complete N more weeks to surface …"); define a minimum-data threshold and render the cue until it's met.
-- Components/pages may only import `engine/types/common` + `engine/worker/*` (eslint `no-restricted-imports`) — series data arrives via the store/hooks.
+- Components/pages may only import `engine/types/common` + `engine/worker/*` (oxlint `no-restricted-imports`) — series data arrives via the store/hooks.
 - `runAutosim` (`src/engine/autosim/autosim.ts`) or `bun run dev` + week advancement is the empirical path to real series — inspect actual state, not just the types.
 - High-traffic decision surfaces: `Dashboard`, `WarriorDetail`, `StableDetail`, `FightDetail`, week-sim progress, `Gazette`, `Lore`.
 - Invoke `ui-honesty-audit` before shipping a new surface — it exists to catch decorative data.

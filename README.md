@@ -39,7 +39,7 @@ bun run electron:dev # desktop (Electron) version
 bun run test         # fast test suite (Vitest, *.slow.test.* excluded)
 bun run test:slow    # slow suite (multi-week sims, subprocess checks) — ad hoc/nightly
 bun run type-check   # TypeScript type-check
-bun run lint         # ESLint
+bun run lint         # oxlint
 bun run e2e          # Playwright smoke (chromium, @slow specs skipped)
 bun run e2e:all      # full browser matrix + marathon specs — ad hoc/nightly
 ```

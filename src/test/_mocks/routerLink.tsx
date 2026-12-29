@@ -1,5 +1,5 @@
 // Shared test mocks intentionally export hook stubs alongside Link.
-/* eslint-disable react-refresh/only-export-components */
+/* oxlint-disable react/only-export-components */
 import { vi } from 'vitest';
 
 /** Shared flat mock for @tanstack/react-router's Link — renders a plain anchor. */

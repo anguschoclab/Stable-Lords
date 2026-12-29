@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useGameStore } from '@/state/useGameStore';
 import { getAllArenas } from '@/data/arenas';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import {
   calculateArenaLeaderboard,
   calculateArenaStyleLeaders,
@@ -59,7 +59,7 @@ export function useArenaBoards(
   );
   const stableStandings = useMemo(
     () => (arena ? calculateArenaStableStandings(state, arenaId) : []),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
     [arena, arenaId, store.roster, store.rivals, store.arenaChampions]
   );
   return { lb, styleLeaders, stableStandings };

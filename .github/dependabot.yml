@@ -30,7 +30,7 @@ updates:
         patterns:
           - '@tanstack/react-router'
           - '@tanstack/router-cli'
-          - '@tanstack/router-vite-plugin'
+          - '@tanstack/router-plugin'
       radix-ui:
         patterns:
           - '@radix-ui/*'
@@ -44,10 +44,13 @@ updates:
           - 'fast-check'
       lint-toolchain:
         patterns:
-          - 'eslint'
-          - '@eslint/*'
-          - 'typescript-eslint'
-          - 'eslint-plugin-*'
+          - 'oxlint'
+          - 'oxlint-*'
+    ignore:
+      # `typescript` stays on 6.x: the AST guard scripts need its JS API, which
+      # TypeScript 7 does not ship. Type-checking uses the `typescript7` alias.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
     commit-message:
       prefix: 'deps'
     labels:

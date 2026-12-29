@@ -1,6 +1,6 @@
 /**
  * Simple logger to centralize console output.
- * Console usage is permitted by ESLint config for this file only.
+ * Console usage is permitted by oxlint config for this file only.
  */
 export const logger = {
   /**

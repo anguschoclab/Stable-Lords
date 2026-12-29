@@ -53,7 +53,7 @@ export function useListShell<T>(items: T[], opts: ListShellOptions<T>): ListShel
     return sort ? [...matched].sort(sort.compare) : matched;
     // searchText/sorts are stable per call site — items + query + sortId are
     // the real inputs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [items, query, sortId]);
 
   const visible = showAll ? filtered : filtered.slice(0, pageSize);

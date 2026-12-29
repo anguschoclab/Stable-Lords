@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { type GameStore } from '@/state/useGameStore';
 import type { GameState } from '@/types/state.types';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { respondToBoutOffer } from '@/engine/bout/mutations/contractMutations';
 import type { BoutOfferId, WarriorId } from '@/types/shared.types';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { filterAndSortOffers } from '@/engine/matchmaking/boutOfferFilters';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { isExhausted, getFatigueBand } from '@/engine/core/fatigueUtils';
 import { toast } from 'sonner';
 import type { InjuryData, Warrior } from '@/types/warrior.types';
@@ -88,7 +88,7 @@ export function useWeekReset(
   const [trackedWeek, setTrackedWeek] = useState(week);
   useEffect(() => {
     if (week !== trackedWeek) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset state on week change
+      // oxlint-disable-next-line react/set-state-in-effect -- reset state on week change
       setTrackedWeek(week);
       setSignedOfferIds(new Set());
       setSelectedWarriorId(null);

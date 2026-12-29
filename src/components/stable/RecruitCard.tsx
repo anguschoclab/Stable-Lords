@@ -1,14 +1,14 @@
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { type PoolWarrior, type RecruitTier, TIER_STARS } from '@/engine/recruitment/recruitment';
 import { TIER_CONFIG } from './recruitTierConfig';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { type PotentialScoutReport } from '@/engine/recruitment/recruitScouting';
 import { ATTRIBUTE_KEYS, ATTRIBUTE_LABELS } from '@/types/game';
 import type { ScoutQuality } from '@/types/shared.types';
 import { SCOUT_QUALITIES } from '@/types/enumSources';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { getScoutCost } from '@/engine/scouting/scouting';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { canTransact } from '@/engine/economy/utils';
 import { BONUS_COST } from '@/constants/recruitment';
 import { Badge } from '@/components/ui/badge';

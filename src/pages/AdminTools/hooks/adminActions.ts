@@ -3,11 +3,11 @@ import { cryptoRandomInt } from '@/utils/cryptoRandom';
 import type { GameState, RivalStableData } from '@/types/state.types';
 import { GameStateSchema } from '@/schemas/gameStateSchema';
 import { toast } from 'sonner';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { engineProxy } from '@/engine/runtime/workerProxy';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { engineSession } from '@/engine/runtime/session';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { archiveBoutLogs } from '@/engine/pipeline/adapters/opfsArchiver';
 import { stripNonSerializable } from '@/state/serialization';
 import { MAX_FILE_INPUT_BYTES } from '@/utils/fileInput';
@@ -133,6 +133,7 @@ export async function skipToMonthEnd(): Promise<void> {
  * Regenerate the entire rival ecosystem with a fresh seed.
  */
 export function regenerateRivals(setState: (fn: (draft: GameStore) => void) => void): void {
+  // oxlint-disable-next-line no-restricted-imports -- lazy-loaded admin reset needs the generator
   import('@/engine/rivals').then(({ generateRivalStables }) => {
     const newRivals = generateRivalStables(23, cryptoRandomInt(0, 2147483647)) as RivalStableData[];
     setState((draft) => {

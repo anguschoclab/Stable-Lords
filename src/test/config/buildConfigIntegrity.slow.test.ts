@@ -76,11 +76,6 @@ describe('buildConfigIntegrity', () => {
     expect(allDeps.react).toBeDefined();
     expect(allDeps.zustand).toBeDefined();
   });
-
-  it('stripWorkerRefresh plugin is defined in vite config', () => {
-    const viteConfig = fs.readFileSync(path.join(projectRoot, 'vite.config.ts'), 'utf-8');
-    expect(viteConfig).toContain('stripWorkerRefresh');
-  });
 });
 
 describe('tsconfig reference graph', () => {

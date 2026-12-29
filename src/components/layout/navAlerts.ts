@@ -28,7 +28,7 @@ export function useNavAlerts(options: UseNavAlertsOptions = {}) {
   );
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- sync last seen week when user visits stable section
+    // oxlint-disable-next-line react/set-state-in-effect -- sync last seen week when user visits stable section
     if (trackWeek && onStableSection) setLastSeenStableWeek(week);
   }, [onStableSection, week, trackWeek]);
 

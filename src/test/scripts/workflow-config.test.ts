@@ -113,7 +113,7 @@ describe('workflow-config', () => {
 
   it('package.json declares the canonical Bun version', () => {
     const pkg = JSON.parse(readFile('package.json'));
-    expect(pkg.packageManager).toBe('bun@1.4.5');
+    expect(pkg.packageManager).toBe('bun@1.5.0');
   });
 
   it('.devin/config.json keeps project rules and Claude imports enabled', () => {

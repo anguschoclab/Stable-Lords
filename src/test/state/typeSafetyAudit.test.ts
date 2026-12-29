@@ -37,7 +37,7 @@ describe('typeSafetyAudit', () => {
       const content = fs.readFileSync(file, 'utf-8');
       const lines = content.split('\n');
       for (let i = 0; i < lines.length; i++) {
-        if (lines[i]!.includes(' as any') && !lines[i]!.includes('eslint-disable')) {
+        if (lines[i]!.includes(' as any') && !lines[i]!.includes('oxlint-disable')) {
           violations.push(`${path.basename(file)}:${i + 1}`);
         }
       }
@@ -55,7 +55,7 @@ describe('typeSafetyAudit', () => {
       const content = fs.readFileSync(file, 'utf-8');
       const lines = content.split('\n');
       for (let i = 0; i < lines.length; i++) {
-        if (lines[i]!.includes(' as any') && !lines[i]!.includes('eslint-disable')) {
+        if (lines[i]!.includes(' as any') && !lines[i]!.includes('oxlint-disable')) {
           violations.push(`${path.basename(file)}:${i + 1}`);
         }
       }

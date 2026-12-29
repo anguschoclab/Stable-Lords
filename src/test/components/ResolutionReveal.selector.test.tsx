@@ -63,7 +63,7 @@ vi.mock('@/components/ui/button', () => ({
 
 vi.mock('@/components/ui/badge', () => __SHARED_MOCKS.uiBadge);
 
-// eslint-disable-next-line prefer-const
+// oxlint-disable-next-line prefer-const
 let useTestStore: any;
 
 // Mock useGameStore to use our test store

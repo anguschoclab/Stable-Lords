@@ -305,7 +305,7 @@ describe('useRivalriesList', () => {
 
 function useRivalWarriorStableResult(state: RivalryStateSlice) {
   const { result } = renderHook(() =>
-    // eslint-disable-next-line react-hooks/rules-of-hooks
+    // oxlint-disable-next-line react/rules-of-hooks
     useRivalWarriorStable(state)
   );
   return result.current;
@@ -313,7 +313,7 @@ function useRivalWarriorStableResult(state: RivalryStateSlice) {
 
 function useNameResolverResult(state: RivalryStateSlice) {
   const { result } = renderHook(() =>
-    // eslint-disable-next-line react-hooks/rules-of-hooks
+    // oxlint-disable-next-line react/rules-of-hooks
     useNameResolver(state)
   );
   return result.current;

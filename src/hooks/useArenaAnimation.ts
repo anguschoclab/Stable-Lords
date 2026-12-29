@@ -64,7 +64,7 @@ export function useArenaAnimation(args: UseArenaAnimationArgs): UseArenaAnimatio
     if (visibleCount > 0 && visibleCount <= log.length) {
       const event = log[visibleCount - 1];
       if (event) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- event-driven animation state update
+        // oxlint-disable-next-line react/set-state-in-effect -- event-driven animation state update
         processEvent(event, visibleCount - 1);
       }
     }
@@ -73,7 +73,7 @@ export function useArenaAnimation(args: UseArenaAnimationArgs): UseArenaAnimatio
   // Handle completion - set victory poses
   useEffect(() => {
     if (isComplete && winner) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- victory pose is completion-driven
+      // oxlint-disable-next-line react/set-state-in-effect -- victory pose is completion-driven
       setState((prev) => applyVictoryPoses(prev, winner));
     }
   }, [isComplete, winner]);

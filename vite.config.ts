@@ -1,37 +1,9 @@
 import { defineConfig, Plugin } from 'vite';
-import react from '@vitejs/plugin-react-swc';
+import react from '@vitejs/plugin-react';
 import path from 'path';
 import fs from 'fs';
-import { TanStackRouterVite } from '@tanstack/router-vite-plugin';
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import { VitePWA } from 'vite-plugin-pwa';
-
-// Strips the react-refresh runtime preamble that @vitejs/plugin-react-swc
-// injects into every transformed file. Web workers crash on it because they
-// have no `window`. Must run AFTER the react plugin (enforce: "post").
-function stripWorkerRefresh(): Plugin {
-  return {
-    name: 'strip-worker-refresh',
-    enforce: 'post',
-    transform(code, id) {
-      if (
-        !id.match(/engine\/(worker|storage\/archiveWorker)\.ts/) &&
-        !id.match(/engine\/(worker|storage\/archiveWorker)\?/)
-      )
-        return;
-      // Remove the RefreshRuntime preamble block inserted by the SWC plugin
-      return {
-        code: code
-          .replace(
-            /import\s+\*\s+as\s+\w+\s+from\s+["']@react-refresh["'];?[\s\S]*?\/\/ (end of [^\n]*\n)?/g,
-            ''
-          )
-          .replace(/import\s+\{[^}]*\}\s+from\s+["']@react-refresh["'];?[^\n]*/g, '')
-          .replace(/if\s*\(import\.meta\.hot\)[\s\S]*?}\s*\n/g, ''),
-        map: null,
-      };
-    },
-  };
-}
 
 // Fixes howler.js spatial plugin scoping issue.
 // howler's dist/howler.js has two IIFEs: the core IIFE declares
@@ -112,11 +84,11 @@ export default defineConfig({
   },
   plugins: [
     fixHowler(),
-    TanStackRouterVite({
+    tanstackRouter({
+      target: 'react',
       autoCodeSplitting: true,
     }),
     react(),
-    stripWorkerRefresh(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'icons/icon-192.png', 'icons/icon-512.png'],

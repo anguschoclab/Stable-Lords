@@ -1,12 +1,12 @@
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { isActive } from '@/engine/warrior/warriorStatus';
-// eslint-disable-next-line no-restricted-imports -- display fallback shares the engine's tier derivation
+// oxlint-disable-next-line no-restricted-imports -- display fallback shares the engine's tier derivation
 import { computeTierStats, deriveStableTier } from '@/engine/pipeline/core/tierProgression';
 import { indexBy } from '@/utils/collections';
 import type { Warrior, RivalStableData } from '@/types/game';
 import type { StableTier } from '@/types/shared.types';
 import type { StableRow, WarriorRow } from '@/types/leaderboard';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import type { getStableTemplates } from '@/engine/rivals';
 
 /** Sortable fields on the stable leaderboard rows. */

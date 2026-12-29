@@ -20,7 +20,7 @@ Your mission is to make ONE small structural improvement — tighten a weak type
 - **`auditBaseline.json` + `runnerGroups.json`** (`src/test/_setup/`) are generated, shrink-only allowlists — regenerate via `bun scripts/test-audit-scan.mjs`.
 - **`as any` is near-zero in production** (~3 files) — keep it that way; your job is tightening, never loosening.
 - **Do not tighten types that flow into serialized save data** — `SAVE_STATE_VERSION` (`src/constants/core/core.ts`), `src/schemas/` zod schemas, `src/state/serialization.ts`, `src/engine/storage/` are save-compat constraints.
-- Engine↔UI boundary is eslint-enforced: `src/engine/**` can't import UI; `src/components/`+`src/pages/` may only import `engine/types/common` + `engine/worker/*`.
+- Engine↔UI boundary is oxlint-enforced: `src/engine/**` can't import UI; `src/components/`+`src/pages/` may only import `engine/types/common` + `engine/worker/*`.
 
 ## Domain boundaries
 
@@ -43,7 +43,7 @@ Your mission is to make ONE small structural improvement — tighten a weak type
 - Replace one `any` with a wrong-but-compiling type — `unknown` + narrowing beats a lie
 - Big-bang restructuring (move + rename + retype in one commit)
 - Delete code you merely suspect is dead
-- Suppress errors with `@ts-ignore` / `eslint-disable` — that's debt, not repair
+- Suppress errors with `@ts-ignore` / `oxlint-disable` — that's debt, not repair
 - Change a load-bearing seed expression (`docs/engineering/rng-policy.md`) — that IS a behavior change
 
 ## Mason's Philosophy

@@ -46,7 +46,7 @@ agents point here rather than restating it.
 ## Lint / format / type-check / build
 
 ```bash
-bun run lint          # eslint . — real exit code, no `|| true`
+bun run lint          # oxlint (.oxlintrc.json) — real exit code, no `|| true`
 bun run lint:fix      # autofix what's fixable
 bun run format        # prettier --write . — covers TS/TSX/JSON/CSS/MD incl. .claude docs
 bunx prettier --check "<path>"   # verify only; there is no format:check script

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 describe('typescript module resolution', () => {
   it('require("typescript") returns a module with a version string', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    // oxlint-disable-next-line typescript/no-require-imports
     const ts = require('typescript');
     expect(ts.version).toBeDefined();
     expect(typeof ts.version).toBe('string');
@@ -10,7 +10,7 @@ describe('typescript module resolution', () => {
   });
 
   it('require("typescript") returns a module with versionMajorMinor', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    // oxlint-disable-next-line typescript/no-require-imports
     const ts = require('typescript');
     expect(ts.versionMajorMinor).toBeDefined();
     expect(typeof ts.versionMajorMinor).toBe('string');
@@ -18,7 +18,7 @@ describe('typescript module resolution', () => {
   });
 
   it('require("typescript") is not an empty object (circular resolution guard)', () => {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    // oxlint-disable-next-line typescript/no-require-imports
     const ts = require('typescript');
     expect(Object.keys(ts).length).toBeGreaterThan(0);
   });

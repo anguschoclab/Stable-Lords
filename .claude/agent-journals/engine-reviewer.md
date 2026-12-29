@@ -55,3 +55,8 @@ red tree.
 never reads `ctx.rootRng` — the `new SeededRNG(0)` in `syncedShardState.ts`
 is a placeholder (fragile if finalize ever draws from it — worth a comment
 someday).
+
+**Update (oxlint migration).** `eslint.config.js` is gone; the boundary now
+lives in `.oxlintrc.json`, and `@/engine/...` alias imports ARE matched and
+reported (verified with a probe file). The "boundary is inert" note above no
+longer holds.

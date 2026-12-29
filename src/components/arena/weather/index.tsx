@@ -41,7 +41,7 @@ import {
  * is intentionally neutral (no particle effect). The compiler enforces that
  * every {@link WeatherType} has an entry.
  */
-// eslint-disable-next-line react-refresh/only-export-components -- intentional registry export consumed by tests
+// oxlint-disable-next-line react/only-export-components -- intentional registry export consumed by tests
 export const WEATHER_VISUALS: Record<WeatherType, (() => JSX.Element) | null> = {
   'Cosmic Anomaly': () => <ArcaneStormEffect />,
   'Abyssal Tempest': () => <ArcaneStormEffect />,

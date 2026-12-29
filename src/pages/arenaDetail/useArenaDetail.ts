@@ -1,17 +1,17 @@
 import { useMemo } from 'react';
 import { tryGetArenaById, getArenaLore } from '@/data/arenas';
 import { getPackArenaLore } from '@/lib/contentPacks';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { describeArenaEffects } from '@/engine/narrative/arenaNarrative';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import {
   CHAMPIONSHIP_EXCLUDED_ARENAS,
   owningStableOf,
   topContenders,
 } from '@/engine/championship/arenaChampionship';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { findWarriorById } from '@/engine/core/warriorLookup';
-// eslint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
+// oxlint-disable-next-line no-restricted-imports -- grandfathered pre-boundary-fix import
 import { getFightsForArena } from '@/engine/core/historyUtils';
 import type { GameState } from '@/types/state.types';
 import { statusBadge, useArenaDetailStore, useArenaBoards } from './useArenaSelectors';
@@ -47,7 +47,7 @@ export function useArenaDetail(arenaId: string) {
   // championship pass books title bouts from.
   const ladder = useMemo(
     () => (arena && !isExcluded ? topContenders(state, arenaId, 5) : []),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
     [arena, arenaId, isExcluded, store.roster, store.rivals, store.arenaChampions]
   );
 

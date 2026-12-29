@@ -31,15 +31,12 @@ describe('build config audit', () => {
     expect(viteConfig).toContain('autoCodeSplitting');
   });
 
-  it('eslint config does not globally disable no-explicit-any', () => {
-    const eslintPath = path.join(projectRoot, 'eslint.config.js');
-    if (fs.existsSync(eslintPath)) {
-      const content = fs.readFileSync(eslintPath, 'utf-8');
-      // Check that no-explicit-any is not globally turned off via rules config
-      // Allow mentions in comments or per-file overrides
-      const globalOff = content.match(/['"]no-explicit-any['"]\s*:\s*['"]off['"]/);
-      expect(globalOff).toBeNull();
-    }
+  it('oxlint config does not globally disable no-explicit-any', () => {
+    const config = JSON.parse(fs.readFileSync(path.join(projectRoot, '.oxlintrc.json'), 'utf-8'));
+    const base = config.overrides.find((o: { files: string[] }) =>
+      o.files.includes('**/*.{ts,tsx}')
+    );
+    expect(base.rules['typescript/no-explicit-any']).toBe('warn');
   });
 
   it('package.json has required scripts', () => {

@@ -1,6 +1,6 @@
 # RNG Policy
 
-`Math.random` is banned repo-wide — enforced by ESLint (`no-restricted-properties`)
+`Math.random` is banned repo-wide — enforced by oxlint (`no-restricted-properties`)
 and by `src/test/engine/determinismAudit.test.ts`. Never add it back.
 
 ## Rules

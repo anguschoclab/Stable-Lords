@@ -2,7 +2,7 @@
  * Simple logger to centralize console output in the Electron main process.
  * Mirrors src/utils/logger.ts — kept local because the electron tsconfig
  * project cannot import from src/ without breaking its composite file list.
- * Console usage is permitted by ESLint config for this file only.
+ * Console usage is permitted by oxlint config for this file only.
  */
 export const logger = {
   /**
